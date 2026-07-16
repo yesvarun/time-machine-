@@ -1,5 +1,12 @@
 exports.handler = async (event) => {
-  if (event.httpMethod !== "POST") return { statusCode: 405, body: "POST only" };
+  if (event.httpMethod !== "POST") {
+    return {
+      statusCode: 200,
+      body: process.env.ANTHROPIC_API_KEY
+        ? "READY: key found (" + process.env.ANTHROPIC_API_KEY.slice(0, 10) + "...)"
+        : "NOT READY: ANTHROPIC_API_KEY missing in this deploy"
+    };
+  }
 
   let prompt = "", recent = false;
   try { ({ prompt, recent } = JSON.parse(event.body || "{}")); } catch (e) {}
