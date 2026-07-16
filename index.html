@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Time Machine · ਸਮਾਂ ਯੰਤਰ</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wood:#2b1a10; --wood2:#3a2517; --panel:#1f1209;
+  --brass:#c9a227; --brass-hi:#f0d98a; --brass-lo:#7a5f16;
+  --paper:#efe3c6; --paper2:#e4d3ac; --ink:#2a231a; --ink-soft:#5a4d38;
+  --stamp:#a5322a; --nixie:#ff9a3c; --nixie-dim:#5a3312;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  background:
+    radial-gradient(ellipse at 50% -10%, #4a3018 0%, transparent 55%),
+    repeating-linear-gradient(90deg, var(--wood) 0px, var(--wood2) 90px, var(--wood) 180px);
+  color:var(--paper); font-family:'Special Elite', monospace;
+  min-height:100vh; overflow-x:hidden;
+}
+.wrap{max-width:520px;margin:0 auto;padding:14px 12px 60px}
+
+/* ===== MACHINE PANEL ===== */
+.machine{
+  background:linear-gradient(160deg,var(--wood2),var(--panel));
+  border:3px solid var(--brass-lo);
+  outline:1px solid var(--brass);
+  border-radius:22px; padding:16px 12px 20px;
+  box-shadow:0 10px 40px #000a, inset 0 2px 0 #ffffff14;
+  position:relative;
+}
+.screws b{position:absolute;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,var(--brass-hi),var(--brass-lo));
+  box-shadow:inset 0 -1px 2px #000}
+.screws b:nth-child(1){top:8px;left:8px}.screws b:nth-child(2){top:8px;right:8px}
+.screws b:nth-child(3){bottom:8px;left:8px}.screws b:nth-child(4){bottom:8px;right:8px}
+
+.plate{
+  text-align:center;
+  background:linear-gradient(180deg,var(--brass-hi),var(--brass) 40%,var(--brass-lo));
+  color:#241703; border-radius:8px; padding:7px 10px 5px;
+  box-shadow:inset 0 1px 0 #fff8, 0 2px 4px #0008;
+  margin:0 22px 4px;
+}
+.plate h1{font-family:'Playfair Display',serif;font-weight:900;font-size:21px;letter-spacing:3px;text-transform:uppercase}
+.plate small{font-size:11px;letter-spacing:2px}
+.mute{position:absolute;top:14px;right:14px;z-index:5;background:none;border:1px solid var(--brass-lo);
+  color:var(--brass);border-radius:6px;font-size:15px;padding:3px 7px;cursor:pointer}
+
+/* nixie readout */
+.readout{
+  margin:14px auto 4px; width:fit-content;
+  background:#0c0602; border:2px solid var(--brass-lo); border-radius:10px;
+  padding:6px 16px; box-shadow:inset 0 0 18px #000;
+}
+.readout span{
+  font-family:'VT323',monospace; font-size:38px; letter-spacing:3px;
+  color:var(--nixie); text-shadow:0 0 8px #ff7b00cc, 0 0 22px #ff5e0055;
+}
+
+/* dials */
+.dials{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.dcol{flex:1;text-align:center;min-width:0}
+.dial{
+  position:relative; width:100%; aspect-ratio:1; max-width:150px; margin:0 auto;
+  border-radius:50%; touch-action:none; cursor:grab; user-select:none;
+  background:radial-gradient(circle at 50% 42%, #4d3a1c 0%, #241804 62%, #120b02 100%);
+  border:4px solid;
+  border-color:var(--brass-hi) var(--brass-lo) var(--brass-lo) var(--brass);
+  box-shadow:0 4px 10px #000b, inset 0 3px 8px #000;
+}
+.dial:active{cursor:grabbing}
+.dial svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);pointer-events:none}
+.dial .ticks line{stroke:var(--brass);stroke-width:1.6;opacity:.85}
+.dial .ticks line.maj{stroke:var(--brass-hi);stroke-width:2.4}
+.notch{position:absolute;top:-3px;left:50%;transform:translateX(-50%);
+  width:0;height:0;border:8px solid transparent;border-top:12px solid var(--stamp);
+  filter:drop-shadow(0 1px 1px #000);z-index:3}
+.dval{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'VT323',monospace;font-size:32px;color:var(--nixie);
+  text-shadow:0 0 8px #ff7b0099;pointer-events:none;
+}
+.dlab{margin-top:7px;font-size:11px;letter-spacing:2px;color:var(--brass)}
+.dlab i{display:block;font-style:normal;font-size:12px;color:var(--brass-hi)}
+.steps{margin-top:5px;display:flex;justify-content:center;gap:6px}
+.steps button{
+  width:34px;height:30px;font-size:16px;color:var(--brass-hi);cursor:pointer;
+  background:linear-gradient(180deg,#4d3a1c,#241804);
+  border:1px solid var(--brass-lo);border-radius:6px;
+}
+.steps button:active{transform:translateY(1px)}
+
+/* travel plunger */
+.gobox{text-align:center;margin-top:20px}
+#go{
+  font-family:'Playfair Display',serif;font-weight:900;letter-spacing:3px;
+  font-size:19px;color:#ffe9d2;text-transform:uppercase;cursor:pointer;
+  background:radial-gradient(circle at 50% 30%, #d4574c, var(--stamp) 60%, #611711);
+  border:4px solid;border-color:#e9b9a9 #57120c #57120c #c17d6f;
+  border-radius:50%;width:118px;height:118px;
+  box-shadow:0 8px 18px #000c, inset 0 -6px 12px #0008, inset 0 4px 6px #fff5;
+  transition:transform .08s;
+}
+#go:active,#go.busy{transform:translateY(4px);box-shadow:0 3px 8px #000c, inset 0 -3px 8px #000a}
+#go:disabled{filter:grayscale(.4) brightness(.8)}
+.status{margin-top:12px;font-size:13px;color:var(--brass-hi);min-height:18px;letter-spacing:1px}
+.status.on{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+
+/* ===== PAPER RESULTS ===== */
+.paper{
+  display:none; margin-top:26px; color:var(--ink);
+  background:
+    radial-gradient(ellipse at 20% 0%, #fff3 0%, transparent 40%),
+    linear-gradient(180deg,var(--paper),var(--paper2));
+  border-radius:4px; padding:18px 14px 26px;
+  box-shadow:0 12px 30px #000b;
+  position:relative;
+}
+.paper:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:4px;
+  background:repeating-linear-gradient(0deg,#00000005 0 2px,transparent 2px 4px)}
+.mast{text-align:center;border-bottom:3px double var(--ink);padding-bottom:8px}
+.mast h2{font-family:'Playfair Display',serif;font-weight:900;font-size:30px;letter-spacing:1px}
+.mast .line{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-soft);
+  border-top:1px solid var(--ink);margin-top:6px;padding-top:4px;letter-spacing:1px}
+.overview{font-size:15px;line-height:1.55;margin:14px 2px 6px}
+.vibe{
+  display:inline-block;margin:10px 0 4px;transform:rotate(-2deg);
+  border:3px solid var(--stamp);color:var(--stamp);border-radius:4px;
+  padding:4px 10px;font-size:13px;letter-spacing:1px;text-transform:uppercase;
+  font-weight:bold;opacity:.9;
+}
+.sect{
+  font-family:'Playfair Display',serif;font-weight:900;font-size:15px;
+  letter-spacing:3px;text-transform:uppercase;text-align:center;
+  border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
+  padding:5px 0;margin:20px 0 14px;
+}
+.clip{
+  background:#f7edd4;border:1px solid #c9b892;padding:12px 12px 9px;margin:0 0 14px;
+  box-shadow:2px 3px 6px #0003;
+}
+.clip:nth-child(odd){transform:rotate(-.7deg)}
+.clip:nth-child(even){transform:rotate(.6deg)}
+.clip .tag{
+  display:inline-block;font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  background:var(--ink);color:var(--paper);padding:2px 7px;margin-bottom:6px;
+}
+.clip h3{font-family:'Playfair Display',serif;font-weight:700;font-size:18px;line-height:1.2;margin-bottom:6px}
+.clip p{font-size:13.5px;line-height:1.5}
+.clip .src{display:block;text-align:right;font-size:11px;color:var(--ink-soft);margin-top:6px;font-style:italic}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pm{
+  background:linear-gradient(180deg,#3a2517,#241505);color:var(--paper);
+  border:1px solid var(--brass-lo);border-radius:8px;padding:8px 9px;
+  box-shadow:inset 0 1px 0 #ffffff18;
+}
+.pm b{display:block;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brass);margin-bottom:3px}
+.pm span{font-family:'VT323',monospace;font-size:17px;color:var(--nixie);line-height:1.15;display:block;text-shadow:0 0 6px #ff7b0066}
+.err{display:none;margin-top:20px;background:var(--paper);color:var(--stamp);
+  border:3px solid var(--stamp);border-radius:6px;padding:14px;font-size:14px}
+.foot{text-align:center;font-size:11px;color:#a08a5c;margin-top:22px;letter-spacing:1px}
+@media (prefers-reduced-motion: reduce){.status.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="machine">
+    <span class="screws"><b></b><b></b><b></b><b></b></span>
+    <button class="mute" id="mute" title="Sound">🔊</button>
+    <div class="plate">
+      <h1>Time Machine</h1>
+      <small>ਸਮਾਂ ਯੰਤਰ · RAMPURA PHUL · EST. 1947</small>
+    </div>
+
+    <div class="readout"><span id="rd">-- --- ----</span></div>
+
+    <div class="dials">
+      <div class="dcol">
+        <div class="dial" id="d_day"><span class="notch"></span></div>
+        <div class="dlab">DAY<i>ਦਿਨ</i></div>
+        <div class="steps"><button data-d="d_day" data-v="-1">‹</button><button data-d="d_day" data-v="1">›</button></div>
+      </div>
+      <div class="dcol">
+        <div class="dial" id="d_mon"><span class="notch"></span></div>
+        <div class="dlab">MONTH<i>ਮਹੀਨਾ</i></div>
+        <div class="steps"><button data-d="d_mon" data-v="-1">‹</button><button data-d="d_mon" data-v="1">›</button></div>
+      </div>
+      <div class="dcol">
+        <div class="dial" id="d_yr"><span class="notch"></span></div>
+        <div class="dlab">YEAR<i>ਸਾਲ</i></div>
+        <div class="steps"><button data-d="d_yr" data-v="-1">‹</button><button data-d="d_yr" data-v="1">›</button></div>
+      </div>
+    </div>
+
+    <div class="gobox">
+      <button id="go">Travel</button>
+      <div class="status" id="status">SET THE DIALS · PULL TRAVEL</div>
+    </div>
+  </div>
+
+  <div class="paper" id="paper">
+    <div class="mast">
+      <h2>The Malwa Time Gazette</h2>
+      <div class="line"><span id="m_place">RAMPURA PHUL · PUNJAB</span><span id="m_date"></span></div>
+    </div>
+    <p class="overview" id="overview"></p>
+    <div class="vibe" id="vibe"></div>
+    <div class="sect">Clippings of the Day</div>
+    <div id="clips"></div>
+    <div class="sect">Era Meter · ਸਮੇਂ ਦਾ ਪੈਮਾਨਾ</div>
+    <div class="params" id="params"></div>
+  </div>
+
+  <div class="err" id="err"></div>
+  <div class="foot">DIAL · TRAVEL · READ — history for Bathinda, Punjab &amp; Bharat</div>
+</div>
+
+<script>
+/* ====== CONFIG ======
+   On Netlify: calls /.netlify/functions/ask (your ANTHROPIC_API_KEY env var).
+   Inside Claude artifact: function is absent -> falls back to keyless direct call. */
+const FN_URL = "/.netlify/functions/ask";
+const DIRECT_URL = "https://api.anthropic.com/v1/messages";
+const MODEL = "claude-sonnet-4-6";
+const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const NOW = new Date();
+const Y_MAX = NOW.getFullYear();
+
+/* ====== SOUND (Web Audio, no external files) ====== */
+let AC=null, muted=false;
+function ac(){ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended")AC.resume(); return AC; }
+function tick(){
+  if(muted) return; const a=ac(), t=a.currentTime;
+  const o=a.createOscillator(), g=a.createGain();
+  o.type="square"; o.frequency.value=1400+Math.random()*300;
+  g.gain.setValueAtTime(.09,t); g.gain.exponentialRampToValueAtTime(.0001,t+.03);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+.04);
+}
+function whoosh(){
+  if(muted) return; const a=ac(), t=a.currentTime;
+  const o=a.createOscillator(), g=a.createGain();
+  o.type="sawtooth";
+  o.frequency.setValueAtTime(90,t);
+  o.frequency.exponentialRampToValueAtTime(950,t+1.1);
+  o.frequency.exponentialRampToValueAtTime(140,t+2.1);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(.14,t+.25);
+  g.gain.exponentialRampToValueAtTime(.0001,t+2.2);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+2.3);
+}
+function ding(){
+  if(muted) return; const a=ac(), t=a.currentTime;
+  [880,1320].forEach((f,i)=>{
+    const o=a.createOscillator(), g=a.createGain();
+    o.type="sine"; o.frequency.value=f;
+    g.gain.setValueAtTime(.12/(i+1),t); g.gain.exponentialRampToValueAtTime(.0001,t+.9);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t+1);
+  });
+}
+document.getElementById("mute").onclick=function(){ muted=!muted; this.textContent=muted?"🔇":"🔊"; };
+
+/* ====== DIALS ====== */
+const dials={};
+function makeDial(id,min,max,start,fmt){
+  const el=document.getElementById(id);
+  const steps=max-min+1, stepDeg=360/steps;
+  const svgNS="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(svgNS,"svg"); svg.setAttribute("viewBox","0 0 100 100");
+  const gr=document.createElementNS(svgNS,"g"); gr.setAttribute("class","ticks");
+  gr.setAttribute("transform-origin","50 50");
+  const n=Math.min(steps,48);
+  for(let i=0;i<n;i++){
+    const L=document.createElementNS(svgNS,"line");
+    const ang=i*360/n*Math.PI/180, maj=i%(n/12||4)<1;
+    const r1=maj?38:42, r2=47;
+    L.setAttribute("x1",50+r1*Math.sin(ang)); L.setAttribute("y1",50-r1*Math.cos(ang));
+    L.setAttribute("x2",50+r2*Math.sin(ang)); L.setAttribute("y2",50-r2*Math.cos(ang));
+    if(maj)L.setAttribute("class","maj");
+    gr.appendChild(L);
+  }
+  svg.appendChild(gr); el.appendChild(svg);
+  const dv=document.createElement("div"); dv.className="dval"; el.appendChild(dv);
+
+  const d={min,max,value:start,ring:0,fmt,gr,dv};
+  dials[id]=d;
+  const paint=()=>{ gr.setAttribute("transform",`rotate(${d.ring})`); dv.textContent=fmt(d.value); readout(); };
+  d.set=(v,spin)=>{ d.value=((v-min)%steps+steps)%steps+min; if(spin)d.ring+=spin*stepDeg; paint(); };
+
+  let a0=null;
+  const angOf=e=>{const r=el.getBoundingClientRect();
+    return Math.atan2(e.clientY-(r.top+r.height/2), e.clientX-(r.left+r.width/2))*180/Math.PI;};
+  el.addEventListener("pointerdown",e=>{ el.setPointerCapture(e.pointerId); a0=angOf(e); d.acc=0; ac(); });
+  el.addEventListener("pointermove",e=>{
+    if(a0===null)return;
+    let a1=angOf(e), da=a1-a0;
+    if(da>180)da-=360; if(da<-180)da+=360;
+    a0=a1; d.ring+=da; d.acc=(d.acc||0)+da;
+    while(d.acc>=stepDeg){ d.acc-=stepDeg; d.set(d.value+1); tick(); }
+    while(d.acc<=-stepDeg){ d.acc+=stepDeg; d.set(d.value-1); tick(); }
+    paint();
+  });
+  const end=()=>{a0=null;};
+  el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end);
+  paint();
+  return d;
+}
+function readout(){
+  const D=dials.d_day, M=dials.d_mon, Y=dials.d_yr;
+  if(!D||!M||!Y)return;
+  document.getElementById("rd").textContent =
+    String(D.value).padStart(2,"0")+" "+MONTHS[M.value-1]+" "+Y.value;
+}
+makeDial("d_day",1,31,15,v=>String(v).padStart(2,"0"));
+makeDial("d_mon",1,12,8,v=>MONTHS[v-1]);
+makeDial("d_yr",1947,Y_MAX,1947,v=>v);
+
+document.querySelectorAll(".steps button").forEach(b=>{
+  b.onclick=()=>{ const d=dials[b.dataset.d]; d.set(d.value+ +b.dataset.v, +b.dataset.v); tick(); };
+});
+
+/* ====== TRAVEL ====== */
+const go=document.getElementById("go"), status=document.getElementById("status");
+const paper=document.getElementById("paper"), errBox=document.getElementById("err");
+let scramble=null;
+
+function daysIn(m,y){ return new Date(y,m,0).getDate(); }
+
+go.onclick=async()=>{
+  let d=dials.d_day.value, m=dials.d_mon.value, y=dials.d_yr.value;
+  const dim=daysIn(m,y); if(d>dim){ d=dim; dials.d_day.set(d); }
+  const sel=new Date(y,m-1,d);
+  if(sel>NOW){ y=NOW.getFullYear(); m=NOW.getMonth()+1; d=NOW.getDate();
+    dials.d_yr.set(y); dials.d_mon.set(m); dials.d_day.set(d); }
+
+  const dateStr=String(d).padStart(2,"0")+" "+MONTHS[m-1]+" "+y;
+  go.disabled=true; go.classList.add("busy");
+  paper.style.display="none"; errBox.style.display="none";
+  status.textContent="TRAVELLING TO "+dateStr+" …"; status.classList.add("on");
+  whoosh();
+  const rd=document.getElementById("rd");
+  scramble=setInterval(()=>{ rd.textContent=String(1+Math.floor(Math.random()*28)).padStart(2,"0")
+    +" "+MONTHS[Math.floor(Math.random()*12)]+" "+(1947+Math.floor(Math.random()*(Y_MAX-1946))); },70);
+
+  try{
+    const data=await ask(d,m,y);
+    render(data,dateStr);
+    ding();
+    status.textContent="ARRIVED · "+dateStr;
+  }catch(e){
+    errBox.style.display="block";
+    errBox.innerHTML="<b>TEMPORAL FAULT.</b> "+esc(e.message||"Signal lost in the time stream.")
+      +"<br><br>Pull TRAVEL again.";
+    status.textContent="FAULT · RETRY";
+  }finally{
+    clearInterval(scramble); readout();
+    go.disabled=false; go.classList.remove("busy"); status.classList.remove("on");
+  }
+};
+
+function buildPrompt(d,m,y,recent){
+  return `You are the archive engine of a retro "Time Machine" for a user in Rampura Phul, Bathinda district, Punjab, India.
+Target date: ${d} ${MONTHS[m-1]} ${y}.
+${recent?"This date is recent: use web search to verify key facts.":"Use your historical knowledge; approximate figures with ~ where exact daily data is unknown. If the exact day is obscure, describe that month/period honestly."}
+Give the true feel of THAT time for this user: local (Bathinda/Malwa/Rampura Phul if anything known), Punjab regional, national India, plus era colour. Punjab context matters (e.g. PEPSU pre-1956, undivided Punjab pre-1966, militancy years, Green Revolution, farm movements) — reflect it when relevant.
+
+Respond with ONLY valid JSON, no markdown, no preamble. Be brief — every string short. Schema:
+{
+ "overview": "2 sentences: what life felt like around that date in this region",
+ "vibe": "max 6 word era stamp",
+ "clippings": [ 6 items, each {"tag":"LOCAL|PUNJAB|NATIONAL|WORLD|POLITICS|CINEMA|SPORT|SOCIETY","headline":"max 8 words","body":"max 16 words, period-accurate","source":"plausible outlet of that era e.g. The Tribune, Ajit, Milap, All India Radio, Doordarshan, Times of India"} — must include at least one Punjab/local, one national politics, one entertainment/cinema, one world, one sport/society ],
+ "params": [ 12 items, each {"label":"...","value":"very short"} — exactly these: Prime Minister of India; Punjab CM / status; President of India; Gold (10g); Petrol (1 litre); ₹1 could buy; USD→INR; India population; Top film in cinemas; Song on the radio; Cricket / sport note; Everyday tech ]
+}`;
+}
+
+async function ask(d,m,y){
+  const recent = y >= 2024;
+  const prompt = buildPrompt(d,m,y,recent);
+  let text = null;
+
+  /* 1) Netlify function (deployed site, uses your API key) */
+  try{
+    const r = await fetch(FN_URL,{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt,recent})
+    });
+    if(r.ok){ text = (await r.json()).text; }
+    else if(r.status!==404) throw new Error("Archive line busy ("+r.status+").");
+  }catch(e){ /* fall through to direct */ }
+
+  /* 2) Keyless direct call (works inside Claude artifact) */
+  if(!text){
+    const r = await fetch(DIRECT_URL,{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:MODEL, max_tokens:1000,
+        messages:[{role:"user",content:prompt}],
+        ...(recent?{tools:[{type:"web_search_20250305",name:"web_search"}]}:{})
+      })
+    });
+    if(!r.ok) throw new Error("Archive line busy ("+r.status+").");
+    const data=await r.json();
+    text=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
+  }
+  return parseLoose(text);
+}
+
+/* Forgiving JSON parser: repairs replies cut off mid-stream */
+function parseLoose(s){
+  s=(s||"").replace(/```json|```/g,"").trim();
+  const start=s.indexOf("{");
+  if(start<0) throw new Error("Empty archive page — retry.");
+  s=s.slice(start);
+  try{ return JSON.parse(s.slice(0, s.lastIndexOf("}")+1)); }catch(e){}
+  let cut=s.lastIndexOf("}");
+  while(cut>0){
+    let t=s.slice(0,cut+1);
+    const ob=(t.match(/{/g)||[]).length-(t.match(/}/g)||[]).length;
+    const ar=(t.match(/\[/g)||[]).length-(t.match(/]/g)||[]).length;
+    t=t + "]".repeat(Math.max(0,ar)) + "}".repeat(Math.max(0,ob));
+    try{ return JSON.parse(t); }catch(e){ cut=s.lastIndexOf("}",cut-1); }
+  }
+  throw new Error("Archive page torn — retry.");
+}
+
+function esc(s){const t=document.createElement("i");t.textContent=s==null?"":String(s);return t.innerHTML;}
+
+function render(o,dateStr){
+  document.getElementById("m_date").textContent=dateStr;
+  document.getElementById("overview").textContent=o.overview||"";
+  document.getElementById("vibe").textContent="★ "+(o.vibe||"ANOTHER TIME");
+  document.getElementById("clips").innerHTML=(o.clippings||[]).map(c=>
+    `<div class="clip"><span class="tag">${esc(c.tag)}</span>
+      <h3>${esc(c.headline)}</h3><p>${esc(c.body)}</p>
+      <span class="src">— ${esc(c.source)}</span></div>`).join("");
+  document.getElementById("params").innerHTML=(o.params||[]).map(p=>
+    `<div class="pm"><b>${esc(p.label)}</b><span>${esc(p.value)}</span></div>`).join("");
+  paper.style.display="block";
+  paper.scrollIntoView({behavior:"smooth",block:"start"});
+}
+</script>
+</body>
+</html>
