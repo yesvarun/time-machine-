@@ -380,7 +380,7 @@ Respond with ONLY valid JSON, no markdown, no preamble. Be brief — every strin
 async function ask(d,m,y){
   const recent = y >= 2024;
   const prompt = buildPrompt(d,m,y,recent);
-  let text = null;
+  let fnErr = null;
 
   /* 1) Netlify function (deployed site, uses your API key) */
   try{
@@ -388,12 +388,24 @@ async function ask(d,m,y){
       method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({prompt,recent})
     });
-    if(r.ok){ text = (await r.json()).text; }
-    else if(r.status!==404) throw new Error("Archive line busy ("+r.status+").");
-  }catch(e){ /* fall through to direct */ }
+    const raw = await r.text();
+    if(r.ok){
+      const j = JSON.parse(raw);
+      return parseLoose(j.text);
+    }
+    if(r.status===404){
+      fnErr = "ask.js not found (404). In GitHub the file must be exactly netlify/functions/ask.js";
+    } else if(/authentication|api.key|x-api-key/i.test(raw)){
+      fnErr = "API key missing or wrong. Netlify \u2192 Environment variables \u2192 ANTHROPIC_API_KEY, then Trigger deploy.";
+    } else if(/credit|billing/i.test(raw)){
+      fnErr = "Anthropic account has no credit \u2014 add credit at console.anthropic.com \u2192 Billing.";
+    } else {
+      fnErr = "Function error "+r.status+": "+raw.slice(0,180);
+    }
+  }catch(e){ fnErr = "Cannot reach function: "+e.message; }
 
-  /* 2) Keyless direct call (works inside Claude artifact) */
-  if(!text){
+  /* 2) Keyless direct call (works only inside Claude artifact) */
+  try{
     const r = await fetch(DIRECT_URL,{
       method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
@@ -402,11 +414,13 @@ async function ask(d,m,y){
         ...(recent?{tools:[{type:"web_search_20250305",name:"web_search"}]}:{})
       })
     });
-    if(!r.ok) throw new Error("Archive line busy ("+r.status+").");
+    if(!r.ok) throw new Error("direct "+r.status);
     const data=await r.json();
-    text=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
+    const text=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
+    return parseLoose(text);
+  }catch(e){
+    throw new Error(fnErr || ("Archive line busy: "+e.message));
   }
-  return parseLoose(text);
 }
 
 /* Forgiving JSON parser: repairs replies cut off mid-stream */
