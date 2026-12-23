@@ -422,7 +422,7 @@ $("locGps").onclick=()=>{
   };
   const failed=err=>locBusy(false, err.code===1
       ? "Location is blocked. Allow it in the browser's site settings, or search for the place."
-      : "Could not get a GPS fix. Turn on Location, or search for the place."));
+      : "Could not get a GPS fix. Turn on Location, or search for the place.");
   /* quick fix from mobile/Wi-Fi first; if there is none, switch on the real GPS */
   navigator.geolocation.getCurrentPosition(found, err=>{
     if(err.code===1){ failed(err); return; }
