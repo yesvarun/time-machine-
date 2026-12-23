@@ -186,6 +186,7 @@ body{
 }
 .pm b{display:block;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brass);margin-bottom:3px}
 .pm span{font-family:'VT323',monospace;font-size:17px;color:var(--nixie);line-height:1.15;display:block;text-shadow:0 0 6px #ff7b0066}
+.srcs{font-size:12px;line-height:1.5;color:var(--ink-soft);margin-top:14px}.srcs a{color:var(--ink);display:block;overflow-wrap:anywhere}.srcs iframe{width:100%;height:60px;border:0;margin-top:6px}
 .err{display:none;margin-top:20px;background:var(--paper);color:var(--stamp);
   border:3px solid var(--stamp);border-radius:6px;padding:14px;font-size:14px}
 .foot{text-align:center;font-size:11px;color:#a08a5c;margin-top:22px;letter-spacing:1px}
@@ -252,6 +253,7 @@ body{
     <div id="clips"></div>
     <div class="sect">Era Meter · ਸਮੇਂ ਦਾ ਪੈਮਾਨਾ</div>
     <div class="params" id="params"></div>
+    <div class="srcs" id="srcs"></div>
   </div>
 
   <div class="err" id="err"></div>
@@ -259,12 +261,6 @@ body{
 </div>
 
 <script>
-/* ====== CONFIG ======
-   On Netlify: calls /.netlify/functions/ask (your ANTHROPIC_API_KEY env var).
-   Inside Claude artifact: function is absent -> falls back to keyless direct call. */
-const FN_URL = "/.netlify/functions/ask";
-const DIRECT_URL = "https://api.anthropic.com/v1/messages";
-const MODEL = "claude-sonnet-4-6";
 const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 const NOW = new Date();
 const Y_MIN = 1890, Y_MAX = NOW.getFullYear();
@@ -472,112 +468,15 @@ go.onclick=async()=>{
   }
 };
 
-/* The 12 meters change with the era and the country, so 1890 never asks for a Prime Minister of India. */
-function meterLabels(d,m,y,p){
-  const n=y*10000+m*100+d, L=[];
-  const india=p.cc==="in"||((p.cc==="pk"||p.cc==="bd")&&n<19470815);   // one British India before Partition
-  if(india){
-    const st=p.state||"State";
-    if(n<19470815) L.push("Viceroy of India","Province or princely state, and its ruler / governor","British monarch");
-    else if(n<19500126) L.push("Prime Minister of India",st+" premier / status","Governor-General of India");
-    else L.push("Prime Minister of India",st+" CM / status","President of India");
-    L.push("Gold (10g)", y<1930?"Wheat (1 maund)":"Petrol (1 litre)", "\u20B91 could buy", n<19470815?"\u00A31 \u2192 rupees":"USD\u2192INR", "India population");
-  }else{
-    const c=p.country||"the country";
-    L.push("Head of government, "+c,"Local / regional leader","Head of state, "+c,"Gold (10g, local money)", y<1930?"Wheat or bread price":"Petrol (1 litre)","1 unit of local money could buy","US dollar rate",c+" population");
-  }
-  L.push(y<1913?"Popular stage show / fair":"Top film in cinemas", y<1927?"Popular song / folk tune":"Song on the radio", india?"Cricket / sport note":"Sport note", "Everyday tech");
-  return L;
-}
-
-function buildPrompt(d,m,y,recent,p){
-  const where=placeParts(p).join(", ");
-  const british=y<1947&&(p.cc==="pk"||p.cc==="bd");
-  const inPunjab=(p.cc==="in"||british) && /punjab/i.test(p.state||"");
-  const region=(p.state||p.district||p.country||"region").toUpperCase();
-  const india=(p.cc==="in"||british)
-    ? "Name the place's real status then: British India province, princely state, or Indian state with the borders of that year. "
-    : "Name the country, ruler and borders as they really were that year. ";
-  const punjab=inPunjab
-    ? "Punjab context matters (e.g. Phulkian princely states and British Punjab pre-1947, canal colonies, Gadar and Gurdwara reform movements, Partition, PEPSU pre-1956, undivided Punjab pre-1966, Green Revolution, militancy years, farm movements): reflect it when relevant. "
-    : "";
-  return `You are the archive engine of a retro "Time Machine".
-Place: ${where}.
-Target date: ${d} ${MONTHS[m-1]} ${y}.
-${recent?"This date is recent: use web search to verify key facts.":"Use your historical knowledge; approximate figures with ~ where exact daily data is unknown. If the exact day or place is obscure, describe that district, region, month or period honestly. Never invent a specific local event, name or number; write \"not recorded\" if unknown."}
-Give the true feel of THAT time in THAT place: local first, then district/region, national, world, plus era colour. ${india}${punjab}Mention only things, technology, films, radio and institutions that existed by that date.
-
-Respond with ONLY valid JSON, no markdown, no preamble. Be brief — every string short. Schema:
-{
- "overview": "2 sentences: what life felt like around that date in this place",
- "vibe": "max 6 word era stamp",
- "clippings": [ 6 items, each {"tag":"LOCAL|${region}|NATIONAL|WORLD|POLITICS|CINEMA|CULTURE|SPORT|SOCIETY","headline":"max 8 words","body":"max 16 words, period-accurate","source":"outlet that existed then and served this place${inPunjab?(y<1947?", e.g. The Tribune (Lahore), Civil & Military Gazette, Khalsa Akhbar":", e.g. The Tribune, Ajit, Milap, All India Radio, Doordarshan"):""}"} — must include at least one local/regional, one national politics, one entertainment/culture, one world, one sport/society ],
- "params": [ 12 items, each {"label":"...","value":"very short"} — exactly these: ${meterLabels(d,m,y,p).join("; ")} ]
-}`;
-}
-
+/* The server (netlify/functions/page.mjs) writes the prompt and calls Gemini; the page sends only a date and a place. */
 async function ask(d,m,y,p){
-  const recent = y >= 2024;
-  const prompt = buildPrompt(d,m,y,recent,p);
-  let fnErr = null;
-
-  /* 1) Netlify function (deployed site, uses your API key) */
-  try{
-    const r = await fetch(FN_URL,{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({prompt,recent})
-    });
-    const raw = await r.text();
-    if(r.ok){
-      const j = JSON.parse(raw);
-      return parseLoose(j.text);
-    }
-    if(r.status===404){
-      fnErr = "ask.js not found (404). In GitHub the file must be exactly netlify/functions/ask.js";
-    } else if(/authentication|api.key|x-api-key/i.test(raw)){
-      fnErr = "API key missing or wrong. Netlify \u2192 Environment variables \u2192 ANTHROPIC_API_KEY, then Trigger deploy.";
-    } else if(/credit|billing/i.test(raw)){
-      fnErr = "Anthropic account has no credit \u2014 add credit at console.anthropic.com \u2192 Billing.";
-    } else {
-      fnErr = "Function error "+r.status+": "+raw.slice(0,180);
-    }
-  }catch(e){ fnErr = "Cannot reach function: "+e.message; }
-
-  /* 2) Keyless direct call (works only inside Claude artifact) */
-  try{
-    const r = await fetch(DIRECT_URL,{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        model:MODEL, max_tokens:1000,
-        messages:[{role:"user",content:prompt}],
-        ...(recent?{tools:[{type:"web_search_20250305",name:"web_search"}]}:{})
-      })
-    });
-    if(!r.ok) throw new Error("direct "+r.status);
-    const data=await r.json();
-    const text=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
-    return parseLoose(text);
-  }catch(e){
-    throw new Error(fnErr || ("Archive line busy: "+e.message));
-  }
-}
-
-/* Forgiving JSON parser: repairs replies cut off mid-stream */
-function parseLoose(s){
-  s=(s||"").replace(/```json|```/g,"").trim();
-  const start=s.indexOf("{");
-  if(start<0) throw new Error("Empty archive page — retry.");
-  s=s.slice(start);
-  try{ return JSON.parse(s.slice(0, s.lastIndexOf("}")+1)); }catch(e){}
-  let cut=s.lastIndexOf("}");
-  while(cut>0){
-    let t=s.slice(0,cut+1);
-    const ob=(t.match(/{/g)||[]).length-(t.match(/}/g)||[]).length;
-    const ar=(t.match(/\[/g)||[]).length-(t.match(/]/g)||[]).length;
-    t=t + "]".repeat(Math.max(0,ar)) + "}".repeat(Math.max(0,ob));
-    try{ return JSON.parse(t); }catch(e){ cut=s.lastIndexOf("}",cut-1); }
-  }
-  throw new Error("Archive page torn — retry.");
+  const q=new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||""});
+  let r;
+  try{ r=await fetch("/api/page?"+q); }
+  catch(e){ throw new Error("Cannot reach the time stream. Check the internet."); }
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok) throw new Error((j&&j.error)|| (r.status===429?"Too many trips at once. Wait a minute.":"The archive did not answer ("+r.status+")."));
+  return j;
 }
 
 function esc(s){const t=document.createElement("i");t.textContent=s==null?"":String(s);return t.innerHTML;}
@@ -594,6 +493,13 @@ function render(o,dateStr,p){
       <span class="src">— ${esc(c.source)}</span></div>`).join("");
   document.getElementById("params").innerHTML=(o.params||[]).map(p=>
     `<div class="pm"><b>${esc(p.label)}</b><span>${esc(p.value)}</span></div>`).join("");
+  const S=document.getElementById("srcs"); S.innerHTML="";
+  if(o.unchecked) S.textContent="Recent date: this page was not checked on the web, so facts may be missing or out of date.";
+  if((o.sources||[]).length){
+    S.textContent="Checked on the web:";
+    o.sources.forEach(x=>{ if(!/^https:/.test(x.uri))return; const l=document.createElement("a"); l.href=x.uri; l.target="_blank"; l.rel="noopener"; l.textContent=x.title||x.uri; S.appendChild(l); });
+  }
+  if(o.searchHtml){ const f=document.createElement("iframe"); f.setAttribute("sandbox","allow-popups allow-popups-to-escape-sandbox"); f.title="Google Search suggestions"; f.srcdoc=o.searchHtml; S.appendChild(f); }
   paper.style.display="block";
   paper.scrollIntoView({behavior:"smooth",block:"start"});
 }
