@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">Time Machine</string>
+    <string name="launchUrl" translatable="false">https://machinet.netlify.app/</string>
+    <string name="providerAuthority" translatable="false">com.yesvarun.timemachine.fileprovider</string>
+    <string name="assetStatements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://machinet.netlify.app\"}}]</string>
+</resources>
