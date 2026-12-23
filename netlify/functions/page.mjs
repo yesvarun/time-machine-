@@ -41,7 +41,7 @@ function buildPrompt(d,m,y,recent,p){
 Place: ${where}.
 Target date: ${d} ${MONTHS[m-1]} ${y}.
 ${recent?"This date is recent. Verify key facts with web search if you have it; leave out anything you are not sure of, and never guess who holds an office or a price: write \"not recorded\".":"Use your historical knowledge; approximate figures with ~ where exact daily data is unknown. If the exact day or place is obscure, describe that district, region, month or period honestly. Never invent a specific local event, name or number; write \"not recorded\" if unknown."}
-Give the true feel of THAT time in THAT place: local first, then district/region, national, world, plus era colour. ${india}${punjab}Mention only things, technology, films, radio and institutions that existed by that date.
+Give the true feel of THAT time in THAT place: local first, then district/region, national, world, plus era colour. ${india}${punjab}Politics, world and sport items must be real events you are confident happened close to that date (check the year and who toured whom); otherwise describe ordinary conditions instead. Mention only things, technology, films, radio and institutions that existed by that date.
 
 Respond with ONLY valid JSON, no markdown, no preamble. Be brief — every string short. Schema:
 {
@@ -67,11 +67,11 @@ function parseLoose(s) {
 const reply = (status, body, headers = {}) => new Response(JSON.stringify(body),
   { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
 
-async function gemini(model, prompt, search, ms) {
+async function gemini(model, prompt, search, signal) {
   const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": env("GEMINI_API_KEY") },
-    signal: AbortSignal.timeout(ms),
+    signal,
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { maxOutputTokens: 6000, thinkingConfig: { thinkingLevel: "low" }, ...(search ? {} : { responseMimeType: "application/json" }) },
@@ -85,6 +85,34 @@ async function gemini(model, prompt, search, ms) {
   return page && Array.isArray(page.clippings) ? { page, g: c.groundingMetadata } : { status: 0, msg: "unreadable reply" };
 }
 
+/* Start with the best model. If it fails, or is still thinking after HEDGE ms, start the next one too; first good page wins.
+   Netlify drops a request that stays silent for about half a minute, so everything ends by LIMIT. */
+const HEDGE = +env("HEDGE_MS") || 8000, LIMIT = +env("LIMIT_MS") || 24000;
+function race(tries, prompt) {
+  return new Promise(resolve => {
+    const t0 = Date.now(), out = { limited: false, last: "no answer in time" }, stop = [];
+    let i = 0, open = 0, done = false, hedge;
+    const finish = x => { if (done) return; done = true; clearTimeout(hedge); clearTimeout(limit); stop.forEach(c => c.abort()); resolve({ ...out, ...x }); };
+    const limit = setTimeout(finish, LIMIT, {});
+    const next = () => {
+      clearTimeout(hedge); if (done) return;
+      if (i >= tries.length) { if (!open) finish({}); return; }
+      const [model, search] = tries[i++], c = new AbortController(); stop.push(c); open++;
+      gemini(model, prompt, search, c.signal).catch(e => ({ status: 0, msg: "connection: " + e.message })).then(r => {
+        open--; if (done) return;
+        const by = model + (search ? "+search " : " ") + (Date.now() - t0) + "ms";
+        console.log(by, r.page ? "ok" : r.status + " " + r.msg.slice(0, 200));
+        if (r.page) return finish({ win: { ...r, by } });
+        if (!search && (r.status === 401 || r.status === 403 || /api key/i.test(r.msg))) return finish({ badKey: true });
+        if (r.status === 429) out.limited = true;
+        out.last = r.msg; next();
+      });
+      hedge = setTimeout(next, HEDGE);
+    };
+    next();
+  });
+}
+
 export default async req => {
   const u = new URL(req.url).searchParams, int = k => parseInt(u.get(k), 10);
   const d = int("d"), m = int("m"), y = int("y"), date = new Date(Date.UTC(y, m - 1, d));
@@ -93,28 +121,20 @@ export default async req => {
   if (!p.name) return reply(400, { error: "Choose a place first." });
   if (!env("GEMINI_API_KEY")) return reply(503, { error: KEY_HELP });
 
-  const recent = y >= 2025, prompt = buildPrompt(d, m, y, recent, p), end = Date.now() + 52000;
+  const recent = y >= 2025, prompt = buildPrompt(d, m, y, recent, p);
   const tries = MODELS.map(x => [x, false]); if (recent) tries.unshift([MODELS[0], true]);
-  let limited = false, last = "";
-  for (const [model, search] of tries) {
-    const left = end - Date.now(); if (left < 5000) break;
-    let r; try { r = await gemini(model, prompt, search, Math.min(left, 28000)); } catch (e) { r = { status: 0, msg: "no answer in time" }; }
-    if (r.page) {
-      const o = { overview: r.page.overview, vibe: r.page.vibe, clippings: r.page.clippings, params: r.page.params };
-      const src = ((r.g && r.g.groundingChunks) || []).map(x => x.web).filter(Boolean).slice(0, 6).map(w => ({ uri: w.uri, title: w.title }));
-      if (src.length) { o.sources = src; o.searchHtml = (r.g.searchEntryPoint || {}).renderedContent; }
-      else if (recent) o.unchecked = true;
-      console.log("page by", model, search ? "with search" : "");
-      // The same date and place is served from Netlify's cache, so it costs no Gemini quota.
-      return reply(200, o, { "Netlify-CDN-Cache-Control": "public, durable, max-age=" + (recent ? 86400 : 2592000), "Netlify-Vary": "query=d|m|y|n|t|s|c|cc" });
-    }
-    console.log(model, search ? "search" : "", r.status, r.msg.slice(0, 200));
-    if (r.status === 401 || r.status === 403 || /api key/i.test(r.msg)) { if (!search) return reply(503, { error: KEY_HELP }); }
-    if (r.status === 429) limited = true;
-    last = r.msg;
+  const { win, badKey, limited, last } = await race(tries, prompt);
+  if (win) {
+    const o = { overview: win.page.overview, vibe: win.page.vibe, clippings: win.page.clippings, params: win.page.params };
+    const src = ((win.g && win.g.groundingChunks) || []).map(x => x.web).filter(Boolean).slice(0, 6).map(w => ({ uri: w.uri, title: w.title }));
+    if (src.length) { o.sources = src; o.searchHtml = (win.g.searchEntryPoint || {}).renderedContent; }
+    else if (recent) o.unchecked = true;
+    // The same date and place is served from Netlify's cache, so it costs no Gemini quota.
+    return reply(200, o, { "x-page-by": win.by, "Netlify-CDN-Cache-Control": "public, durable, max-age=" + (recent ? 86400 : 2592000), "Netlify-Vary": "query=d|m|y|n|t|s|c|cc" });
   }
+  if (badKey) return reply(503, { error: KEY_HELP });
   return limited ? reply(429, { error: "Gemini's free limit is used up for now. Try again in a minute; if it repeats, tomorrow." })
-                 : reply(502, { error: "Gemini did not answer (" + last.slice(0, 120) + ")." });
+                 : reply(502, { error: "Gemini is slow right now. Pull TRAVEL again in a moment. (" + last.slice(0, 120) + ")" });
 };
 
 export const config = { path: "/api/page", method: "GET", rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] } };
