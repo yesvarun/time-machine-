@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Time Machine as an Android app: a Trusted Web Activity that opens https://machinet.netlify.app/ in Chrome,
-     so background play and lock-screen controls work as they do in Chrome. -->
+<!-- Time Machine as an Android app: a Trusted Web Activity that opens https://machinet.netlify.app/ in Chrome. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
 
