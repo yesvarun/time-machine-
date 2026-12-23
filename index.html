@@ -115,7 +115,7 @@ body{
   background:linear-gradient(180deg,#4d3a1c,#241804);
   border:1px solid var(--brass-lo);border-radius:6px;
 }
-.steps.yr{flex-wrap:wrap}.steps.yr .ten{font-family:'VT323',monospace;font-size:18px}
+.steps.yr{display:grid;grid-template-columns:34px 34px}.steps.yr .ten{font-family:'VT323',monospace;font-size:18px}
 .steps button:active{transform:translateY(1px)}
 
 /* travel plunger */
@@ -414,15 +414,21 @@ $("locForm").onsubmit=async e=>{
 $("locGps").onclick=()=>{
   if(!navigator.geolocation){ locBusy(false,"This browser has no GPS. Search for the place instead."); return; }
   $("locHits").innerHTML=""; locBusy(true,"Finding your location…");
-  navigator.geolocation.getCurrentPosition(async pos=>{
+  const found=async pos=>{
     try{
       const c=pos.coords, p=toPlace(await osm("reverse?zoom=14&lat="+c.latitude.toFixed(4)+"&lon="+c.longitude.toFixed(4)));
       locBusy(false,""); if(p) setPlace(p); else locBusy(false,"No named place here. Search for the nearest town.");
     }catch(err){ locBusy(false,"Got your GPS position, but could not look up the place name. Try again."); }
-  },err=>locBusy(false, err.code===1
+  };
+  const failed=err=>locBusy(false, err.code===1
       ? "Location is blocked. Allow it in the browser's site settings, or search for the place."
-      : "Could not get a GPS fix. Turn on Location, or search for the place."),
-  {enableHighAccuracy:false,timeout:20000,maximumAge:300000});
+      : "Could not get a GPS fix. Turn on Location, or search for the place."));
+  /* quick fix from mobile/Wi-Fi first; if there is none, switch on the real GPS */
+  navigator.geolocation.getCurrentPosition(found, err=>{
+    if(err.code===1){ failed(err); return; }
+    locBusy(true,"Switching on GPS… this can take half a minute.");
+    navigator.geolocation.getCurrentPosition(found, failed, {enableHighAccuracy:true,timeout:40000,maximumAge:300000});
+  }, {enableHighAccuracy:false,timeout:8000,maximumAge:300000});
 };
 showPlace();
 
