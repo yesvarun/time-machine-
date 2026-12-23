@@ -471,12 +471,18 @@ go.onclick=async()=>{
 /* The server (netlify/functions/page.mjs) writes the prompt and calls Gemini; the page sends only a date and a place. */
 async function ask(d,m,y,p){
   const q=new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||""});
-  let r;
-  try{ r=await fetch("/api/page?"+q); }
-  catch(e){ throw new Error("Cannot reach the time stream. Check the internet."); }
-  let j=null; try{ j=await r.json(); }catch(e){}
-  if(!r.ok) throw new Error((j&&j.error)|| (r.status===429?"Too many trips at once. Wait a minute.":"The archive did not answer ("+r.status+")."));
-  return j;
+  /* Gemini is sometimes busy: try up to 3 times before giving up */
+  for(let n=1;;n++){
+    let r=null, j=null;
+    try{ r=await fetch("/api/page?"+q); }
+    catch(e){ if(n===3) throw new Error("Cannot reach the time stream. Check the internet."); }
+    if(r){ try{ j=await r.json(); }catch(e){} }
+    if(r&&r.ok&&j) return j;
+    if(r&&r.status<500||j&&!j.retry||n===3)
+      throw new Error((j&&j.error)||(r.status===429?"Too many trips at once. Wait a minute.":"The archive did not answer. Try again in a few minutes."));
+    status.textContent="TIME STREAM BUSY · TRY "+(n+1)+" OF 3 …";
+    await new Promise(z=>setTimeout(z,2000));
+  }
 }
 
 function esc(s){const t=document.createElement("i");t.textContent=s==null?"":String(s);return t.innerHTML;}

@@ -26,6 +26,14 @@ function meterLabels(d,m,y,p){
   return L;
 }
 
+/* Checked local history, so the AI does not have to guess. */
+function localFacts(p,y){
+  if(p.cc==="in" && /bathinda/i.test(p.district) && /^(rampura|phul)\b/i.test(p.name))
+    return y<1948 ? "Known fact: this area was in the princely state of Nabha (a Phulkian state), not Patiala and not British Punjab. "
+         : y<1957 ? "Known fact: this area, formerly Nabha State, was in PEPSU from 1948 until PEPSU merged into Punjab in November 1956. " : "";
+  return "";
+}
+
 function buildPrompt(d,m,y,recent,p){
   const where=placeParts(p).join(", ");
   const british=y<1947&&(p.cc==="pk"||p.cc==="bd");
@@ -41,7 +49,7 @@ function buildPrompt(d,m,y,recent,p){
 Place: ${where}.
 Target date: ${d} ${MONTHS[m-1]} ${y}.
 ${recent?"This date is recent. Verify key facts with web search if you have it; leave out anything you are not sure of, and never guess who holds an office or a price: write \"not recorded\".":"Use your historical knowledge; approximate figures with ~ where exact daily data is unknown. If the exact day or place is obscure, describe that district, region, month or period honestly. Never invent a specific local event, name or number; write \"not recorded\" if unknown."}
-Give the true feel of THAT time in THAT place: local first, then district/region, national, world, plus era colour. ${india}${punjab}Politics, world and sport items must be real events you are confident happened close to that date (check the year and who toured whom); otherwise describe ordinary conditions instead. Mention only things, technology, films, radio and institutions that existed by that date.
+Give the true feel of THAT time in THAT place: local first, then district/region, national, world, plus era colour. ${localFacts(p,y)}${india}${punjab}Politics, world and sport items must be real events you are confident happened close to that date (check the year and who toured whom); otherwise describe ordinary conditions instead. Mention only things, technology, films, radio and institutions that existed by that date.
 
 Respond with ONLY valid JSON, no markdown, no preamble. Be brief — every string short. Schema:
 {
@@ -87,25 +95,30 @@ async function gemini(model, prompt, search, signal) {
 
 /* Start with the best model. If it fails, or is still thinking after HEDGE ms, start the next one too; first good page wins.
    Netlify drops a request that stays silent for about half a minute, so everything ends by LIMIT. */
-const HEDGE = +env("HEDGE_MS") || 8000, LIMIT = +env("LIMIT_MS") || 24000;
+const HEDGE = +env("HEDGE_MS") || 5000, LIMIT = +env("LIMIT_MS") || 24000;
 function race(tries, prompt) {
   return new Promise(resolve => {
-    const t0 = Date.now(), out = { limited: false, last: "no answer in time" }, stop = [];
-    let i = 0, open = 0, done = false, hedge;
+    const t0 = Date.now(), out = { limited: false }, stop = [];
+    let i = 0, open = 0, left = tries, again = [], done = false, hedge;
     const finish = x => { if (done) return; done = true; clearTimeout(hedge); clearTimeout(limit); stop.forEach(c => c.abort()); resolve({ ...out, ...x }); };
     const limit = setTimeout(finish, LIMIT, {});
     const next = () => {
       clearTimeout(hedge); if (done) return;
-      if (i >= tries.length) { if (!open) finish({}); return; }
-      const [model, search] = tries[i++], c = new AbortController(); stop.push(c); open++;
+      if (i >= left.length) {                        // all tried: go round again with the ones that were only busy
+        if (open) return;
+        if (!again.length) return finish({ limited: true });
+        if (Date.now() - t0 > LIMIT - 6000) return finish({});
+        left = again; again = []; i = 0; hedge = setTimeout(next, 1000); return;
+      }
+      const [model, search] = left[i++], c = new AbortController(); stop.push(c); open++;
       gemini(model, prompt, search, c.signal).catch(e => ({ status: 0, msg: "connection: " + e.message })).then(r => {
         open--; if (done) return;
         const by = model + (search ? "+search " : " ") + (Date.now() - t0) + "ms";
         console.log(by, r.page ? "ok" : r.status + " " + r.msg.slice(0, 200));
         if (r.page) return finish({ win: { ...r, by } });
         if (!search && (r.status === 401 || r.status === 403 || /api key/i.test(r.msg))) return finish({ badKey: true });
-        if (r.status === 429) out.limited = true;
-        out.last = r.msg; next();
+        if (r.status !== 429 && !search) again.push([model, search]);   // 429 = this model's free limit is used up
+        next();
       });
       hedge = setTimeout(next, HEDGE);
     };
@@ -123,7 +136,7 @@ export default async req => {
 
   const recent = y >= 2025, prompt = buildPrompt(d, m, y, recent, p);
   const tries = MODELS.map(x => [x, false]); if (recent) tries.unshift([MODELS[0], true]);
-  const { win, badKey, limited, last } = await race(tries, prompt);
+  const { win, badKey, limited } = await race(tries, prompt);
   if (win) {
     const o = { overview: win.page.overview, vibe: win.page.vibe, clippings: win.page.clippings, params: win.page.params };
     const src = ((win.g && win.g.groundingChunks) || []).map(x => x.web).filter(Boolean).slice(0, 6).map(w => ({ uri: w.uri, title: w.title }));
@@ -134,7 +147,7 @@ export default async req => {
   }
   if (badKey) return reply(503, { error: KEY_HELP });
   return limited ? reply(429, { error: "Gemini's free limit is used up for now. Try again in a minute; if it repeats, tomorrow." })
-                 : reply(502, { error: "Gemini is slow right now. Pull TRAVEL again in a moment. (" + last.slice(0, 120) + ")" });
+                 : reply(502, { error: "Gemini is very busy right now. Try again in a few minutes.", retry: true });
 };
 
 export const config = { path: "/api/page", method: "GET", rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] } };
