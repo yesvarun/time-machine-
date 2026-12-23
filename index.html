@@ -49,6 +49,26 @@ body{
 .mute{position:absolute;top:14px;right:14px;z-index:5;background:none;border:1px solid var(--brass-lo);
   color:var(--brass);border-radius:6px;font-size:15px;padding:3px 7px;cursor:pointer}
 
+/* destination */
+.loc{margin:12px 4px 0;background:#0c0602;border:2px solid var(--brass-lo);border-radius:10px;padding:9px 10px;box-shadow:inset 0 0 14px #000}
+.loc .cap{font-size:10px;letter-spacing:2px;color:var(--brass)}
+.loc .now{font-family:'VT323',monospace;font-size:23px;line-height:1.1;color:var(--nixie);text-shadow:0 0 8px #ff7b0099;margin:2px 0 8px;overflow-wrap:anywhere}
+.loc form{display:flex;gap:6px}
+.loc input{flex:1;min-width:0;height:42px;font-family:'Special Elite',monospace;font-size:16px;color:var(--paper);
+  background:#1f1209;border:1px solid var(--brass-lo);border-radius:6px;padding:0 10px}
+.loc input::placeholder{color:#a08a5c}
+.loc input:focus{outline:2px solid var(--brass)}
+.loc button{font-family:'Special Elite',monospace;cursor:pointer;color:var(--brass-hi);
+  background:linear-gradient(180deg,#4d3a1c,#241804);border:1px solid var(--brass-lo);border-radius:6px}
+.loc form button{height:42px;padding:0 12px;font-size:14px;white-space:nowrap}
+.loc button:disabled{opacity:.5}
+#locGps{width:100%;height:40px;margin-top:6px;font-size:14px}
+.hits button{display:block;width:100%;text-align:left;padding:10px;margin-top:6px;font-size:14px;line-height:1.35}
+.hits small{display:block;color:#c9b27a;font-size:12px}
+.locmsg{font-size:12px;line-height:1.4;color:#c9b27a;margin-top:6px}
+.locmsg:empty{display:none}
+.locmsg a{color:inherit}
+
 /* nixie readout */
 .readout{
   margin:14px auto 4px; width:fit-content;
@@ -91,6 +111,7 @@ body{
   background:linear-gradient(180deg,#4d3a1c,#241804);
   border:1px solid var(--brass-lo);border-radius:6px;
 }
+.steps.yr{flex-wrap:wrap}.steps.yr .ten{font-family:'VT323',monospace;font-size:18px}
 .steps button:active{transform:translateY(1px)}
 
 /* travel plunger */
@@ -123,7 +144,8 @@ body{
 .paper:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:4px;
   background:repeating-linear-gradient(0deg,#00000005 0 2px,transparent 2px 4px)}
 .mast{text-align:center;border-bottom:3px double var(--ink);padding-bottom:8px}
-.mast h2{font-family:'Playfair Display',serif;font-weight:900;font-size:30px;letter-spacing:1px}
+.mast .line{gap:12px}.mast .line span:last-child{white-space:nowrap}
+.mast h2{overflow-wrap:anywhere;font-family:'Playfair Display',serif;font-weight:900;font-size:30px;letter-spacing:1px}
 .mast .line{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-soft);
   border-top:1px solid var(--ink);margin-top:6px;padding-top:4px;letter-spacing:1px}
 .overview{font-size:15px;line-height:1.55;margin:14px 2px 6px}
@@ -174,7 +196,19 @@ body{
     <button class="mute" id="mute" title="Sound">🔊</button>
     <div class="plate">
       <h1>Time Machine</h1>
-      <small>ਸਮਾਂ ਯੰਤਰ · RAMPURA PHUL · EST. 1947</small>
+      <small>ਸਮਾਂ ਯੰਤਰ · 1890 – <span id="ymax"></span></small>
+    </div>
+
+    <div class="loc">
+      <div class="cap">PLACE · ਥਾਂ</div>
+      <div class="now" id="locNow"></div>
+      <form id="locForm">
+        <input id="locQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Village, town or city" aria-label="Search for a place">
+        <button type="submit" id="locGo">Search</button>
+      </form>
+      <button type="button" id="locGps">📍 Use my location</button>
+      <div class="hits" id="locHits"></div>
+      <div class="locmsg" id="locMsg" role="status"></div>
     </div>
 
     <div class="readout"><span id="rd">-- --- ----</span></div>
@@ -193,7 +227,7 @@ body{
       <div class="dcol">
         <div class="dial" id="d_yr"><span class="notch"></span></div>
         <div class="dlab">YEAR<i>ਸਾਲ</i></div>
-        <div class="steps"><button data-d="d_yr" data-v="-1">‹</button><button data-d="d_yr" data-v="1">›</button></div>
+        <div class="steps yr"><button data-d="d_yr" data-v="-1" aria-label="Back 1 year">‹</button><button data-d="d_yr" data-v="1" aria-label="Forward 1 year">›</button><button class="ten" data-d="d_yr" data-v="-10" aria-label="Back 10 years">-10</button><button class="ten" data-d="d_yr" data-v="10" aria-label="Forward 10 years">+10</button></div>
       </div>
     </div>
 
@@ -205,7 +239,7 @@ body{
 
   <div class="paper" id="paper">
     <div class="mast">
-      <h2>The Malwa Time Gazette</h2>
+      <h2 id="m_title">The Malwa Time Gazette</h2>
       <div class="line"><span id="m_place">RAMPURA PHUL · PUNJAB</span><span id="m_date"></span></div>
     </div>
     <p class="overview" id="overview"></p>
@@ -217,7 +251,7 @@ body{
   </div>
 
   <div class="err" id="err"></div>
-  <div class="foot">DIAL · TRAVEL · READ — history for Bathinda, Punjab &amp; Bharat</div>
+  <div class="foot">DIAL · TRAVEL · READ — any place, 1890 to today<br>Pages are recreated by AI, not real newspaper clippings.<br>Places © OpenStreetMap contributors</div>
 </div>
 
 <script>
@@ -229,7 +263,8 @@ const DIRECT_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = "claude-sonnet-4-6";
 const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 const NOW = new Date();
-const Y_MAX = NOW.getFullYear();
+const Y_MIN = 1890, Y_MAX = NOW.getFullYear();
+document.getElementById("ymax").textContent = Y_MAX;
 
 /* ====== SOUND (Web Audio, no external files) ====== */
 let AC=null, muted=false;
@@ -268,7 +303,7 @@ document.getElementById("mute").onclick=function(){ muted=!muted; this.textConte
 const dials={};
 function makeDial(id,min,max,start,fmt){
   const el=document.getElementById(id);
-  const steps=max-min+1, stepDeg=360/steps;
+  const steps=max-min+1, stepDeg=Math.max(360/steps,7.5);  // long dials take several turns, so each year stays easy to hit
   const svgNS="http://www.w3.org/2000/svg";
   const svg=document.createElementNS(svgNS,"svg"); svg.setAttribute("viewBox","0 0 100 100");
   const gr=document.createElementNS(svgNS,"g"); gr.setAttribute("class","ticks");
@@ -317,11 +352,75 @@ function readout(){
 }
 makeDial("d_day",1,31,15,v=>String(v).padStart(2,"0"));
 makeDial("d_mon",1,12,8,v=>MONTHS[v-1]);
-makeDial("d_yr",1947,Y_MAX,1947,v=>v);
+makeDial("d_yr",Y_MIN,Y_MAX,1947,v=>v);
 
 document.querySelectorAll(".steps button").forEach(b=>{
-  b.onclick=()=>{ const d=dials[b.dataset.d]; d.set(d.value+ +b.dataset.v, +b.dataset.v); tick(); };
+  b.onclick=()=>{ const d=dials[b.dataset.d], v=+b.dataset.v; let n=d.value+v;
+    if(Math.abs(v)>1) n=Math.max(d.min,Math.min(d.max,n));  // ten-year jumps stop at the ends
+    d.set(n,v); tick(); };
 });
+
+/* ====== PLACE (search or GPS, names from OpenStreetMap) ====== */
+const HOME = {name:"Rampura Phul",district:"Bathinda",state:"Punjab",country:"India",cc:"in"};
+const OSM = "https://nominatim.openstreetmap.org/";
+let place = HOME;
+try{ const s=JSON.parse(localStorage.getItem("tm_place")); if(s&&s.name) place=s; }catch(e){}
+const $=id=>document.getElementById(id);
+
+function toPlace(o){
+  const a=o.address||{};
+  const name=a.village||a.town||a.city||a.hamlet||a.municipality||a.suburb||a.city_district||a.county||a.state_district||a.state||o.name||a.country;
+  if(!name) return null;
+  const clean=s=>(s||"").replace(/\s+(District|Tahsil|Tehsil)$/i,"");
+  return {name, district:clean(a.state_district||a.county), state:a.state||a.region||"", country:a.country||"", cc:a.country_code||""};
+}
+function placeParts(p){ return [p.name,p.district,p.state,p.country].filter((x,i,l)=>x&&l.indexOf(x)===i); }
+function showPlace(){ $("locNow").textContent=placeParts(place).join(", "); }
+function setPlace(p){
+  place=p; showPlace(); $("locHits").innerHTML=""; $("locQ").value=""; $("locMsg").textContent="";
+  try{ localStorage.setItem("tm_place",JSON.stringify(p)); }catch(e){}
+  tick();
+}
+function locBusy(on,msg){ $("locGo").disabled=$("locGps").disabled=on; $("locMsg").textContent=msg||""; }
+async function osm(path){
+  const r=await fetch(OSM+path+"&format=jsonv2&addressdetails=1&accept-language=en");
+  if(!r.ok) throw new Error("map "+r.status);
+  return r.json();
+}
+$("locForm").onsubmit=async e=>{
+  e.preventDefault();
+  const q=$("locQ").value.trim(); if(!q) return;
+  $("locQ").blur(); $("locHits").innerHTML=""; locBusy(true,"Searching…");
+  try{
+    const seen={}, hits=[];
+    (await osm("search?limit=8&q="+encodeURIComponent(q))).forEach(o=>{
+      const p=toPlace(o); if(!p) return;
+      const k=placeParts(p).join("|"); if(!seen[k]){ seen[k]=1; hits.push(p); }
+    });
+    if(!hits.length){ locBusy(false,"No place found. Check the spelling, or add the district."); return; }
+    locBusy(false,"");
+    hits.slice(0,5).forEach(p=>{
+      const b=document.createElement("button"); b.type="button";
+      const parts=placeParts(p); b.textContent=parts[0];
+      const s=document.createElement("small"); s.textContent=parts.slice(1).join(", "); b.appendChild(s);
+      b.onclick=()=>setPlace(p); $("locHits").appendChild(b);
+    });
+  }catch(err){ locBusy(false,"Place search is not reachable. Check the internet and try again."); }
+};
+$("locGps").onclick=()=>{
+  if(!navigator.geolocation){ locBusy(false,"This browser has no GPS. Search for the place instead."); return; }
+  $("locHits").innerHTML=""; locBusy(true,"Finding your location…");
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const c=pos.coords, p=toPlace(await osm("reverse?zoom=14&lat="+c.latitude.toFixed(4)+"&lon="+c.longitude.toFixed(4)));
+      locBusy(false,""); if(p) setPlace(p); else locBusy(false,"No named place here. Search for the nearest town.");
+    }catch(err){ locBusy(false,"Got your GPS position, but could not look up the place name. Try again."); }
+  },err=>locBusy(false, err.code===1
+      ? "Location is blocked. Allow it in the browser's site settings, or search for the place."
+      : "Could not get a GPS fix. Turn on Location, or search for the place."),
+  {enableHighAccuracy:false,timeout:20000,maximumAge:300000});
+};
+showPlace();
 
 /* ====== TRAVEL ====== */
 const go=document.getElementById("go"), status=document.getElementById("status");
@@ -337,18 +436,19 @@ go.onclick=async()=>{
   if(sel>NOW){ y=NOW.getFullYear(); m=NOW.getMonth()+1; d=NOW.getDate();
     dials.d_yr.set(y); dials.d_mon.set(m); dials.d_day.set(d); }
 
+  const at=place;
   const dateStr=String(d).padStart(2,"0")+" "+MONTHS[m-1]+" "+y;
   go.disabled=true; go.classList.add("busy");
   paper.style.display="none"; errBox.style.display="none";
-  status.textContent="TRAVELLING TO "+dateStr+" …"; status.classList.add("on");
+  status.textContent="TRAVELLING TO "+at.name.toUpperCase()+", "+dateStr+" …"; status.classList.add("on");
   whoosh();
   const rd=document.getElementById("rd");
   scramble=setInterval(()=>{ rd.textContent=String(1+Math.floor(Math.random()*28)).padStart(2,"0")
-    +" "+MONTHS[Math.floor(Math.random()*12)]+" "+(1947+Math.floor(Math.random()*(Y_MAX-1946))); },70);
+    +" "+MONTHS[Math.floor(Math.random()*12)]+" "+(Y_MIN+Math.floor(Math.random()*(Y_MAX-Y_MIN+1))); },70);
 
   try{
-    const data=await ask(d,m,y);
-    render(data,dateStr);
+    const data=await ask(d,m,y,at);
+    render(data,dateStr,at);
     ding();
     status.textContent="ARRIVED · "+dateStr;
   }catch(e){
@@ -362,24 +462,53 @@ go.onclick=async()=>{
   }
 };
 
-function buildPrompt(d,m,y,recent){
-  return `You are the archive engine of a retro "Time Machine" for a user in Rampura Phul, Bathinda district, Punjab, India.
+/* The 12 meters change with the era and the country, so 1890 never asks for a Prime Minister of India. */
+function meterLabels(d,m,y,p){
+  const n=y*10000+m*100+d, L=[];
+  const india=p.cc==="in"||((p.cc==="pk"||p.cc==="bd")&&n<19470815);   // one British India before Partition
+  if(india){
+    const st=p.state||"State";
+    if(n<19470815) L.push("Viceroy of India","Province or princely state, and its ruler / governor","British monarch");
+    else if(n<19500126) L.push("Prime Minister of India",st+" premier / status","Governor-General of India");
+    else L.push("Prime Minister of India",st+" CM / status","President of India");
+    L.push("Gold (10g)", y<1930?"Wheat (1 maund)":"Petrol (1 litre)", "\u20B91 could buy", n<19470815?"\u00A31 \u2192 rupees":"USD\u2192INR", "India population");
+  }else{
+    const c=p.country||"the country";
+    L.push("Head of government, "+c,"Local / regional leader","Head of state, "+c,"Gold (10g, local money)", y<1930?"Wheat or bread price":"Petrol (1 litre)","1 unit of local money could buy","US dollar rate",c+" population");
+  }
+  L.push(y<1913?"Popular stage show / fair":"Top film in cinemas", y<1927?"Popular song / folk tune":"Song on the radio", india?"Cricket / sport note":"Sport note", "Everyday tech");
+  return L;
+}
+
+function buildPrompt(d,m,y,recent,p){
+  const where=placeParts(p).join(", ");
+  const british=y<1947&&(p.cc==="pk"||p.cc==="bd");
+  const inPunjab=(p.cc==="in"||british) && /punjab/i.test(p.state||"");
+  const region=(p.state||p.district||p.country||"region").toUpperCase();
+  const india=(p.cc==="in"||british)
+    ? "Name the place's real status then: British India province, princely state, or Indian state with the borders of that year. "
+    : "Name the country, ruler and borders as they really were that year. ";
+  const punjab=inPunjab
+    ? "Punjab context matters (e.g. Phulkian princely states and British Punjab pre-1947, canal colonies, Gadar and Gurdwara reform movements, Partition, PEPSU pre-1956, undivided Punjab pre-1966, Green Revolution, militancy years, farm movements): reflect it when relevant. "
+    : "";
+  return `You are the archive engine of a retro "Time Machine".
+Place: ${where}.
 Target date: ${d} ${MONTHS[m-1]} ${y}.
-${recent?"This date is recent: use web search to verify key facts.":"Use your historical knowledge; approximate figures with ~ where exact daily data is unknown. If the exact day is obscure, describe that month/period honestly."}
-Give the true feel of THAT time for this user: local (Bathinda/Malwa/Rampura Phul if anything known), Punjab regional, national India, plus era colour. Punjab context matters (e.g. PEPSU pre-1956, undivided Punjab pre-1966, militancy years, Green Revolution, farm movements) — reflect it when relevant.
+${recent?"This date is recent: use web search to verify key facts.":"Use your historical knowledge; approximate figures with ~ where exact daily data is unknown. If the exact day or place is obscure, describe that district, region, month or period honestly. Never invent a specific local event, name or number; write \"not recorded\" if unknown."}
+Give the true feel of THAT time in THAT place: local first, then district/region, national, world, plus era colour. ${india}${punjab}Mention only things, technology, films, radio and institutions that existed by that date.
 
 Respond with ONLY valid JSON, no markdown, no preamble. Be brief — every string short. Schema:
 {
- "overview": "2 sentences: what life felt like around that date in this region",
+ "overview": "2 sentences: what life felt like around that date in this place",
  "vibe": "max 6 word era stamp",
- "clippings": [ 6 items, each {"tag":"LOCAL|PUNJAB|NATIONAL|WORLD|POLITICS|CINEMA|SPORT|SOCIETY","headline":"max 8 words","body":"max 16 words, period-accurate","source":"plausible outlet of that era e.g. The Tribune, Ajit, Milap, All India Radio, Doordarshan, Times of India"} — must include at least one Punjab/local, one national politics, one entertainment/cinema, one world, one sport/society ],
- "params": [ 12 items, each {"label":"...","value":"very short"} — exactly these: Prime Minister of India; Punjab CM / status; President of India; Gold (10g); Petrol (1 litre); ₹1 could buy; USD→INR; India population; Top film in cinemas; Song on the radio; Cricket / sport note; Everyday tech ]
+ "clippings": [ 6 items, each {"tag":"LOCAL|${region}|NATIONAL|WORLD|POLITICS|CINEMA|CULTURE|SPORT|SOCIETY","headline":"max 8 words","body":"max 16 words, period-accurate","source":"outlet that existed then and served this place${inPunjab?(y<1947?", e.g. The Tribune (Lahore), Civil & Military Gazette, Khalsa Akhbar":", e.g. The Tribune, Ajit, Milap, All India Radio, Doordarshan"):""}"} — must include at least one local/regional, one national politics, one entertainment/culture, one world, one sport/society ],
+ "params": [ 12 items, each {"label":"...","value":"very short"} — exactly these: ${meterLabels(d,m,y,p).join("; ")} ]
 }`;
 }
 
-async function ask(d,m,y){
+async function ask(d,m,y,p){
   const recent = y >= 2024;
-  const prompt = buildPrompt(d,m,y,recent);
+  const prompt = buildPrompt(d,m,y,recent,p);
   let fnErr = null;
 
   /* 1) Netlify function (deployed site, uses your API key) */
@@ -443,7 +572,9 @@ function parseLoose(s){
 
 function esc(s){const t=document.createElement("i");t.textContent=s==null?"":String(s);return t.innerHTML;}
 
-function render(o,dateStr){
+function render(o,dateStr,p){
+  document.getElementById("m_title").textContent="The "+(p.name===HOME.name?"Malwa":p.name)+" Time Gazette";
+  document.getElementById("m_place").textContent=[p.name,p.state||p.country].filter((x,i,l)=>x&&l.indexOf(x)===i).join(" · ").toUpperCase();
   document.getElementById("m_date").textContent=dateStr;
   document.getElementById("overview").textContent=o.overview||"";
   document.getElementById("vibe").textContent="★ "+(o.vibe||"ANOTHER TIME");
