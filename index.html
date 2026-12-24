@@ -197,6 +197,9 @@ body{
 .cine .now{display:block;background:var(--ink);color:var(--paper);font-size:13px;letter-spacing:4px;padding:6px 0 5px;margin:10px -12px 0}
 .cine .film{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(34px,12vw,54px);line-height:1;color:var(--stamp);text-shadow:2px 2px 0 var(--ink);transform:rotate(-3deg);margin:22px 0 16px;overflow-wrap:anywhere;text-transform:uppercase}
 .cine .stars{font-weight:700;font-size:16px;line-height:1.4}.cine .maker{font-size:12.5px;margin-top:3px}
+.cine .poster{display:block;width:100%;max-width:300px;height:auto;margin:14px auto 0;border:2px solid var(--ink)}
+.cine.pic .film{font-size:24px;transform:none;text-shadow:none;margin:12px 0 6px}
+#cineBox .note a{color:inherit}
 .cine .strip{display:inline-block;background:var(--stamp);color:#fff;font-size:14px;letter-spacing:1px;padding:6px 14px 5px;margin:12px 0 2px;transform:rotate(1.5deg)}
 .cine .shows{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:8px 0;margin:12px 0 8px;font-size:15px}
 .cine .seat{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:4px 6px;border-bottom:1px dotted var(--ink);text-align:left}.cine .seat b{white-space:nowrap}
@@ -405,7 +408,7 @@ document.querySelectorAll(".steps button").forEach(b=>{
 });
 
 /* ====== PLACE (search or GPS, names from OpenStreetMap) ====== */
-const HOME = {name:"Rampura Phul",district:"Bathinda",state:"Punjab",country:"India",cc:"in"};
+const HOME = {name:"Rampura Phul",district:"Bathinda",state:"Punjab",country:"India",cc:"in",at:"30.3,75.2"};
 const OSM = "https://nominatim.openstreetmap.org/";
 let place = HOME;
 try{ const s=JSON.parse(localStorage.getItem("tm_place")); if(s&&s.name) place=s; }catch(e){}
@@ -416,7 +419,7 @@ function toPlace(o){
   const name=a.village||a.town||a.city||a.hamlet||a.municipality||a.suburb||a.city_district||a.county||a.state_district||a.state||o.name||a.country;
   if(!name) return null;
   const clean=s=>(s||"").replace(/\s+(District|Tahsil|Tehsil)$/i,"");
-  return {name, district:clean(a.state_district||a.county), state:a.state||a.region||"", country:a.country||"", cc:a.country_code||""};
+  return {name, district:clean(a.state_district||a.county), state:a.state||a.region||"", country:a.country||"", cc:a.country_code||"",at:o.lat?(+o.lat).toFixed(1)+","+(+o.lon).toFixed(1):""};
 }
 function placeParts(p){ return [p.name,p.district,p.state,p.country].filter((x,i,l)=>x&&l.indexOf(x)===i); }
 function showPlace(){ $("locNow").textContent=placeParts(place).join(", "); }
@@ -514,7 +517,7 @@ go.onclick=async()=>{
 };
 
 /* The server (netlify/functions/page.mjs) writes the prompt and calls Gemini; the page sends only a date and a place. */
-const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",...x});
+const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",...x});
 async function ask(d,m,y,p){ return getPage(query(d,m,y,p), s=>status.textContent=s); }
 async function getPage(q,busy){
   /* Gemini is sometimes busy: try up to 3 times before giving up */
@@ -586,10 +589,15 @@ async function loadMore(d,m,y,at){
     $("darkBox").innerHTML=!o.dark?`<p class="wait">No well-documented statewide event was found for this date.</p>`:`<div class="dark"><span class="tag">${esc((at.state||at.country||"").toUpperCase())}</span><h3>${esc(k.title)}</h3><div class="when">${esc([k.date,k.where].filter(Boolean).join(" · "))}</div><p>${esc(k.story)}</p>${k.why?`<p class="why">${esc(k.why)}</p>`:""}</div>`;
     $("hitsBox").innerHTML=(o.hits||[]).map(h=>`<div class="hit"><b>${esc(h.label)}</b><strong>${esc(h.title&&!/not recorded/i.test(h.title)?h.title:"Not recorded")}</strong><p>${esc([h.by,h.note].filter(x=>x&&!/not recorded/i.test(x)).join(". "))}</p></div>`).join("");
     const c=o.cinema; $("cineWrap").hidden=!c;
-    if(c) $("cineBox").innerHTML=`<div class="cine"><div class="hall">${esc(c.hall)}</div><div class="town">${esc(c.town)}</div><span class="now">${y<1914?"TONIGHT":"NOW SHOWING"}</span>
-      <div class="film">${esc(c.film)}</div>${c.stars?`<div class="stars">${esc(c.stars)}</div>`:""}<div class="maker">${esc([c.maker,c.lang].filter(Boolean).join(" · "))}</div>${c.strip?`<div class="strip">${esc(c.strip)}</div>`:""}
+    if(c){
+      const safe=u=>/^https:\/\//.test(u||"")?u:"", pic=c.poster&&/^https:\/\/upload\.wikimedia\.org\//.test(c.poster.src||"")?c.poster:null;
+      const names=`<div class="film">${esc(c.film)}</div>${c.stars?`<div class="stars">${esc(c.stars)}</div>`:""}<div class="maker">${esc([c.maker,c.lang].filter(Boolean).join(" · "))}</div>`;
+      $("cineBox").innerHTML=`<div class="cine${pic?" pic":""}">${c.hall?`<div class="hall">${esc(c.hall)}</div><div class="town">${esc(c.town)}</div>`:`<div class="town">${y<1916?"TRAVELLING SHOW":"AT THE CINEMA"}</div>`}<span class="now">${y<1916?"TONIGHT":"NOW SHOWING"}</span>
+      ${pic?`<img class="poster" src="${esc(pic.src)}" width="${+pic.w||300}" height="${+pic.h||420}" alt="Original poster of ${esc(c.film)}">`:""}${names}
       <div class="shows">Daily: ${esc((Array.isArray(c.shows)?c.shows:[]).join(" · "))}</div>${c.tickets.map(k=>`<div class="seat"><span>${esc(k.seat)}</span><b>${esc(k.price)}</b></div>`).join("")}</div>
-      <div class="note">Recreated ad. The theatre name may be a guess, and ticket rates are estimates.</div>`;
+      <div class="note">${esc(c.hallNote||"")} ${c.hallSrc&&safe(c.hallSrc.uri)?`<a href="${esc(safe(c.hallSrc.uri))}" target="_blank" rel="noopener">Source: ${esc(c.hallSrc.title)}</a>.`:""} ${pic?`Original film poster, from <a href="${esc(safe(c.filmUri))}" target="_blank" rel="noopener">Wikipedia</a>.`:y<1916?"":"No original poster of this film was found."} The pairing of film and hall, show times and ticket rates are recreated.</div>`;
+      const im=$("cineBox").querySelector(".poster"); if(im) im.onerror=()=>{ im.parentNode.classList.remove("pic"); im.remove(); };
+    }
     showLife(o.life,more); showRefs(o.refs); $("moreWait").textContent=""; $("moreBox").hidden=false;
   }catch(e){
     if(id!==trip) return; const w=$("moreWait"); w.textContent="The rest of the page did not arrive. "+e.message;
