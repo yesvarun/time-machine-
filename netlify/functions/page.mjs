@@ -1,6 +1,7 @@
 import { listedHall, kmApart } from "../../lib/halls.mjs";
 import { findPlaces, pinPlaces, namedCount } from "../../lib/places.mjs";
 import { LAST, isFuture, BASIS, futureWorld, futureMeters, futureHard, FUTURE_NAMES, FUTURE_WORK, HIT_LABELS, lang3, REAL_PEOPLE } from "../../lib/future.mjs";
+import { storySeeds, papers } from "../../lib/stories.mjs";
 import { wrongLanguage, oneScript } from "../../lib/script.mjs";
 // Time Machine: writes one "page" of history with Google Gemini (key: GEMINI_API_KEY in Netlify).
 // The browser sends only a date and a place, so nobody can use this address to run their own prompts.
@@ -81,7 +82,7 @@ Respond with ONLY valid JSON, no markdown, no preamble. Keep everything but the 
  "overview": "2 sentences: what life felt like around that date in this place",
  "vibe": "max 6 word era stamp",
  "clippings": [ 6 items, each {"tag":"LOCAL|${region}|NATIONAL|WORLD|POLITICS|CINEMA|CULTURE|SPORT|SOCIETY","headline":"max 8 words","body":"2 or 3 full sentences, 30 to 45 words, period-accurate. Say who, where and what came of it. Give the real names of the people, places, teams or organisations in it whenever you are sure of them; never made-up names","source":"outlet that existed then and served this place${inPunjab?(y<1947?", e.g. The Tribune (Lahore), Civil & Military Gazette, Khalsa Akhbar":", e.g. The Tribune, Ajit, Milap, All India Radio, Doordarshan"):""}"} — must include at least one local/regional, one national politics, one entertainment/culture, one world, one sport/society ],
- "params": [ 12 items, each {"label":"...","value":"very short"} — exactly these, in this order${TONGUE[lang]?", the label itself translated":""}: ${meterLabels(d,m,y,p).join("; ")} ]
+ "params": [ 12 items, each {"label":"...","value":"very short"} — the value of "\u20B91 could buy" names one or two exact things; exactly these, in this order${TONGUE[lang]?", the label itself translated":""}: ${meterLabels(d,m,y,p).join("; ")} ]
 }`;
 }
 
@@ -265,7 +266,7 @@ function hallNote(h, y, p, lang) {
 const seats = (y, p, h) => isIndia(p, y) && y >= 1916 && !(h && /Mall/.test(h.hall)) ? ["Dress Circle", "Balcony", "Box"] : null;
 
 /* The front page of a day that has not come yet */
-function futurePrompt(d, m, y, p, lang, world, places) {
+function futurePrompt(d, m, y, p, lang, world, places, seeds) {
   const region = (p.state || p.country || "region").toUpperCase(), tg = TONGUE[lang], ind = p.cc === "in";
   return `${world}
 Place: ${placeParts(p).join(", ")}. Date: ${d} ${MONTHS[m-1]} ${y}. Mind the season and any festival near this date.
@@ -275,9 +276,10 @@ Respond with ONLY valid JSON, no markdown, no preamble. Schema:
 {${tg ? `
  "place": "${p.name}, spelt in ${tg[1]}",
  "region": "${p.state || p.country}, spelt in ${tg[1]}",` : ""}
- "overview": "2 or 3 sentences: what life feels like in this place on that day",
+ "overview": "3 sentences: what this place looks, sounds and smells like on that day, one thing that is gone, one thing that never changed",
  "vibe": "max 6 word era stamp",
- "clippings": [ 6 items, each {"tag":"LOCAL|${region}|NATIONAL|WORLD|POLITICS|CINEMA|CULTURE|SPORT|SOCIETY","headline":"max 9 words","body":"2 or 3 full sentences, 35 to 50 words, with at least one invented person by full name, age or job, and one exact detail or number","source":"an invented paper, channel or feed of that time"} — in this order: two from this very place and its surroundings (one about farms, water, trade or work; one about people), one from ${p.state || "the region"}, one from ${ind ? "India" : p.country}, one from the world or space, one of sport, film or music ],
+ "clippings": [ 6 items, each {"tag":"LOCAL|${region}|NATIONAL|WORLD|POLITICS|CINEMA|CULTURE|SPORT|SOCIETY","headline":"max 9 words","body":"2 or 3 full sentences, 35 to 50 words, with at least one invented person by full name, age or job, and one exact detail or number"} — write them from these six ideas, in this order, one item each. Make each idea happen here and now: keep its odd, exact detail, add who, which street, village or office, how many, and what people say. Items 1 and 2 happen in ${p.name} or a village beside it.
+   ${seeds.map((x, i) => (i + 1) + ". " + ["LOCAL", "LOCAL", region, "NATIONAL", "WORLD", "SPORT or CULTURE or CINEMA"][i] + ": " + x).join("\n   ")} ],
  "params": [ 4 items, each {"value":"max 5 words"}: the top film or show; the song on every lip (title, singer); a sport note; the newest thing in every home. All invented. ]
 }`;
 }
@@ -448,9 +450,10 @@ export default async req => {
   if (future) {
     const [about, places] = await Promise.all([aboutHere(), findPlaces(d, m, now, p, y % 50, null, here, 2500).catch(() => [])]), t0 = Date.now();
     const world = futureWorld(d, m, y, p, inIndia, inPunjab, about);
-    const res = await race(MODELS.map(x => [x, false]), futurePrompt(d, m, y, p, lang, world, places.slice(0, 9)), x => Array.isArray(x.clippings) && x.clippings.length >= 5 && Array.isArray(x.params) && tongueOk(x), LIMIT - 3500);
+    const res = await race(MODELS.map(x => [x, false]), futurePrompt(d, m, y, p, lang, world, places.slice(0, 9), storySeeds(d, m, y, p.name, inIndia, inPunjab)), x => Array.isArray(x.clippings) && x.clippings.length >= 5 && Array.isArray(x.params) && tongueOk(x), LIMIT - 3500);
     if (!res.win) return fail(res);
-    const w = oneScript(digits(res.win.page), lang), own = ["Top film in cinemas", "Song on the radio", "Cricket / sport note", "Everyday tech"].map((k, i) => ({ label: lang === "en" ? k : meterWord(k, lang), value: String((w.params[i] || {}).value || "") })).filter(x => x.value);
+    const w = oneScript(digits(res.win.page), lang), press = papers(d, m, y, p.name, inIndia, inPunjab, lang === "pa" ? 1 : lang === "hi" ? 2 : 0); w.clippings.forEach((c, i) => { if (c) c.source = press[i % 6]; });
+    const own = ["Top film in cinemas", "Song on the radio", "Cricket / sport note", "Everyday tech"].map((k, i) => ({ label: lang === "en" ? k : meterWord(k, lang), value: String((w.params[i] || {}).value || "") })).filter(x => x.value);
     return reply(200, { future, place: w.place, region: String(w.region || "").split(",")[0], overview: w.overview, vibe: w.vibe, clippings: w.clippings, params: [...futureMeters(y, inIndia, inPunjab, lang), ...own], basis: BASIS.map(x => ({ title: lang3(lang, x), uri: x[3] })) },
       { "x-page-by": res.win.by, "Netlify-CDN-Cache-Control": "public, durable, max-age=2592000", ...VARY });
   }
