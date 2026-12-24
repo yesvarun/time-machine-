@@ -152,7 +152,7 @@ body{
 .mast h2{overflow-wrap:anywhere;font-family:'Playfair Display',var(--ind);font-weight:900;font-size:30px;letter-spacing:1px}
 .mast .line{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-soft);
   border-top:1px solid var(--ink);margin-top:6px;padding-top:4px;letter-spacing:1px}
-.overview{font-size:15px;line-height:1.55;margin:14px 2px 6px}
+.overview{font-size:calc(17.5px*var(--z,1));line-height:1.65;margin:14px 2px 6px}
 .vibe{
   display:inline-block;margin:10px 0 4px;transform:rotate(-2deg);
   border:3px solid var(--stamp);color:var(--stamp);border-radius:4px;
@@ -176,7 +176,7 @@ body{
   background:var(--ink);color:var(--paper);padding:2px 7px;margin-bottom:6px;
 }
 .clip h3{font-family:'Playfair Display',var(--ind);font-weight:700;font-size:18px;line-height:1.2;margin-bottom:6px}
-.clip p{font-size:13.5px;line-height:1.5}
+.clip p{font-size:calc(16.5px*var(--z,1));line-height:1.6}
 .clip .src{display:block;text-align:right;font-size:11px;color:var(--ink-soft);margin-top:6px;font-style:italic}
 .params{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .pm{
@@ -189,7 +189,7 @@ body{
 .hit{border-left:4px solid var(--stamp);padding:2px 0 2px 11px;margin:0 2px 13px}
 .hit b{display:block;font-size:11px;letter-spacing:1px;color:var(--ink-soft);font-weight:400;text-transform:uppercase}
 .hit strong{font-family:'Playfair Display',var(--ind);font-size:18px;line-height:1.25;display:block}
-.hit p{font-size:13.5px;line-height:1.45}
+.hit p{font-size:calc(16px*var(--z,1));line-height:1.55}
 .cine{position:relative;margin:4px 2px 8px;padding:14px 12px 12px;border:3px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;text-align:center;overflow:hidden;
   background:radial-gradient(#2a231a33 1px,transparent 1.5px) 0 0/6px 6px,linear-gradient(180deg,#f3e8cd,#dcc793)}
 .cine .hall{font-family:'Playfair Display',var(--ind);font-weight:900;font-size:22px;line-height:1.15;letter-spacing:1px;text-transform:uppercase}
@@ -207,19 +207,18 @@ body{
 .dark .tag{display:inline-block;background:var(--stamp);color:#fff;font-size:10px;letter-spacing:1.5px;padding:3px 7px;margin-bottom:8px}
 .dark h3{font-family:'Playfair Display',var(--ind);font-weight:900;font-size:23px;line-height:1.15}
 .dark .when{font-size:12px;color:#d9c48f;margin:6px 0 9px}
-.dark p{font-size:14.5px;line-height:1.55}.dark .why{margin-top:9px;border-top:1px solid #6b5a3a;padding-top:9px;font-style:italic}
+.dark p{font-size:calc(17px*var(--z,1));line-height:1.65}.dark .why{margin-top:9px;border-top:1px solid #6b5a3a;padding-top:9px;font-style:italic}
 .life h3{font-family:'Playfair Display',var(--ind);font-weight:900;font-size:25px;line-height:1.15;margin:0 2px 6px}
-.life .who{font-size:13px;line-height:1.5;color:var(--ink-soft);margin:0 2px 10px}
-.life p{font-size:15px;line-height:1.6;margin:0 2px 10px}
-.mom{margin:0 2px 14px;padding-top:10px;border-top:1px dashed #a08a5c}
-.mom time{font-family:'VT323',var(--ind);font-size:21px;color:var(--stamp);display:block}
-.mom p{margin:2px 0 0}
-.pin{display:block;margin:8px 0 2px;padding:7px 10px;border-left:4px solid var(--stamp);background:rgba(0,0,0,.05);color:inherit;text-decoration:none;font-size:14px;line-height:1.35}.pin b{display:block}.pin span{font-size:12.5px;opacity:.8}
+.life .who{font-size:calc(16px*var(--z,1));line-height:1.5;color:var(--ink-soft);margin:0 2px 14px}
+.life p{font-size:calc(20px*var(--z,1));line-height:1.7;margin:0 2px 18px;overflow-wrap:break-word}
+.life p b{color:var(--stamp);font-weight:700}
 #lifeBox .note a{color:inherit}
-.cost{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;margin-top:6px;background:#0000000f;padding:6px 9px;border-radius:3px}
-.cost span:last-child{white-space:nowrap;font-weight:700}
-.total{display:flex;justify-content:space-between;gap:12px;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:9px 2px;margin:6px 2px 12px;font-size:16px}
-.note{font-size:12px;line-height:1.5;color:var(--ink-soft);margin:0 2px 10px}
+.total{display:flex;justify-content:space-between;gap:12px;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:9px 2px;margin:6px 2px 14px;font-size:calc(18px*var(--z,1))}
+.size{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:10px;font-size:14px;color:var(--ink-soft)}
+.size button{width:48px;height:44px;font:700 17px/1 Georgia,serif;color:var(--ink);background:#0000000d;border:1px solid var(--ink-soft);border-radius:6px;cursor:pointer}
+.size button:last-child{font-size:23px}.size button:disabled{opacity:.35}
+@media (max-width:400px){.wrap{padding-left:6px;padding-right:6px}.paper{padding-left:11px;padding-right:11px}}
+.note{font-size:13px;line-height:1.5;color:var(--ink-soft);margin:0 2px 10px}
 .wait{font-size:14px;line-height:1.5;color:var(--ink-soft);margin:6px 2px 14px}
 .again{font-family:'Special Elite',var(--ind);font-size:15px;width:100%;min-height:46px;cursor:pointer;color:var(--paper);background:linear-gradient(180deg,#4d3a1c,#241804);border:1px solid var(--brass-lo);border-radius:6px;margin:4px 0 10px}
 .again:disabled{opacity:.55}
@@ -329,6 +328,7 @@ body.on-air.sings{padding-bottom:146px}
       <div class="line"><span id="m_place">RAMPURA PHUL · PUNJAB</span><span id="m_date"></span></div>
     </div>
     <p class="futnote" id="futNote" hidden></p>
+    <div class="size"><span data-t="Text size">Text size</span><button type="button" id="zLess" aria-label="Smaller text">A</button><button type="button" id="zMore" aria-label="Bigger text">A</button></div>
     <p class="overview" id="overview"></p>
     <div class="vibe" id="vibe"></div>
     <div class="sect" data-t="Clippings of the Day">Clippings of the Day</div>
@@ -398,7 +398,7 @@ const WORDS={
 "The places are real; his visits are imagined.":["ਥਾਵਾਂ ਅਸਲੀ ਹਨ; ਉਸ ਦਾ ਉੱਥੇ ਜਾਣਾ ਕਲਪਨਾ ਹੈ।","जगहें असली हैं; उसका वहाँ जाना कल्पना है।"],"Wikidata may miss when a place closed.":["ਵਿਕੀਡਾਟਾ ਵਿੱਚ ਸ਼ਾਇਦ ਇਹ ਨਾ ਹੋਵੇ ਕਿ ਕੋਈ ਥਾਂ ਕਦੋਂ ਬੰਦ ਹੋਈ।","विकिडाटा में शायद यह न हो कि कोई जगह कब बंद हुई।"],"No source found says it was already there in {0}.":["ਕਿਸੇ ਸਰੋਤ ਤੋਂ ਪੱਕਾ ਨਹੀਂ ਹੋਇਆ ਕਿ ਇਹ {0} ਵਿੱਚ ਵੀ ਸੀ।","किसी स्रोत से पक्का नहीं हुआ कि यह {0} में थी।"],"Sources:":["ਸਰੋਤ:","स्रोत:"],"Source:":["ਸਰੋਤ:","स्रोत:"],
 "Earns:":["ਕਮਾਈ:","कमाई:"],"Spent in the day":["ਦਿਨ ਦਾ ਖ਼ਰਚਾ","दिन का ख़र्च"],"about {0}":["ਲਗਭਗ {0}","लगभग {0}"],"He is an imagined man. Prices are estimates for that time and place.":["ਇਹ ਬੰਦਾ ਕਲਪਨਾ ਹੈ। ਕੀਮਤਾਂ ਉਸ ਵੇਲੇ ਤੇ ਥਾਂ ਦਾ ਅੰਦਾਜ਼ਾ ਹਨ।","यह आदमी कल्पना है। दाम उस समय और जगह का अंदाज़ा हैं।"],"Background reading:":["ਹੋਰ ਪੜ੍ਹੋ:","और पढ़ें:"],
 "Composing the new song of this day …":["ਇਸ ਦਿਨ ਦਾ ਨਵਾਂ ਗੀਤ ਬਣ ਰਿਹਾ ਹੈ …","इस दिन का नया गीत बन रहा है …"],"New song of that day":["ਉਸ ਦਿਨ ਦਾ ਨਵਾਂ ਗੀਤ","उस दिन का नया गीत"],"New and old mix":["ਨਵਾਂ-ਪੁਰਾਣਾ ਮਿਕਸ","नया-पुराना मिक्स"],"This song was made by the app for this day and place. The singer is a machine voice; the song and its singer are imagined.":["ਇਹ ਗੀਤ ਐਪ ਨੇ ਇਸ ਦਿਨ ਤੇ ਥਾਂ ਲਈ ਆਪ ਬਣਾਇਆ ਹੈ। ਆਵਾਜ਼ ਮਸ਼ੀਨ ਦੀ ਹੈ; ਗੀਤ ਤੇ ਗਾਇਕ ਕਲਪਨਾ ਹਨ।","यह गीत ऐप ने इस दिन और जगह के लिए ख़ुद बनाया है। आवाज़ मशीन की है; गीत और गायक कल्पना हैं।"],
-"Playing":["ਚੱਲ ਰਿਹਾ","चल रहा है"],"Paused":["ਰੁਕਿਆ","रुका हुआ"],"Song of the time":["ਉਸ ਵੇਲੇ ਦਾ ਗੀਤ","उस समय का गीत"],"On the radio":["ਰੇਡੀਓ ’ਤੇ","रेडियो पर"],"The radio":["ਰੇਡੀਓ","रेडियो"],"Tuning in …":["ਰੇਡੀਓ ਲੱਗ ਰਿਹਾ …","रेडियो लग रहा है …"],"Tap ▶ to play the song":["ਗੀਤ ਲਈ ▶ ਦਬਾਓ","गीत के लिए ▶ दबाएँ"],"No song on record":["ਕੋਈ ਗੀਤ ਦਰਜ ਨਹੀਂ","कोई गीत दर्ज नहीं"],"No recording could be streamed.":["ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲੀ।","रिकॉर्डिंग नहीं चली।"],"Look on YouTube":["ਯੂਟਿਊਬ ’ਤੇ ਵੇਖੋ","यूट्यूब पर देखें"],"Song: {0}, played by YouTube.":["ਗੀਤ: {0}। ਯੂਟਿਊਬ ਤੋਂ।","गीत: {0}। यूट्यूब से।"],"30-second preview":["30 ਸਕਿੰਟ ਦਾ ਨਮੂਨਾ","30 सेकंड का नमूना"],"full song":["ਪੂਰਾ ਗੀਤ","पूरा गीत"],"On the gramophone":["ਗ੍ਰਾਮੋਫ਼ੋਨ ’ਤੇ","ग्रामोफ़ोन पर"],"Song on the radio":["ਰੇਡੀਓ ਦਾ ਗੀਤ","रेडियो का गीत"],"No Indian song was recorded before 1902; this is one of the first.":["1902 ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਭਾਰਤੀ ਗੀਤ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਇਆ; ਇਹ ਸਭ ਤੋਂ ਪਹਿਲਿਆਂ ਵਿੱਚੋਂ ਹੈ।","1902 से पहले कोई भारतीय गीत रिकॉर्ड नहीं हुआ; यह सबसे पहले गीतों में से है।"],
+"Text size":["ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ","अक्षरों का आकार"],"Playing":["ਚੱਲ ਰਿਹਾ","चल रहा है"],"Paused":["ਰੁਕਿਆ","रुका हुआ"],"Song of the time":["ਉਸ ਵੇਲੇ ਦਾ ਗੀਤ","उस समय का गीत"],"On the radio":["ਰੇਡੀਓ ’ਤੇ","रेडियो पर"],"The radio":["ਰੇਡੀਓ","रेडियो"],"Tuning in …":["ਰੇਡੀਓ ਲੱਗ ਰਿਹਾ …","रेडियो लग रहा है …"],"Tap ▶ to play the song":["ਗੀਤ ਲਈ ▶ ਦਬਾਓ","गीत के लिए ▶ दबाएँ"],"No song on record":["ਕੋਈ ਗੀਤ ਦਰਜ ਨਹੀਂ","कोई गीत दर्ज नहीं"],"No recording could be streamed.":["ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲੀ।","रिकॉर्डिंग नहीं चली।"],"Look on YouTube":["ਯੂਟਿਊਬ ’ਤੇ ਵੇਖੋ","यूट्यूब पर देखें"],"Song: {0}, played by YouTube.":["ਗੀਤ: {0}। ਯੂਟਿਊਬ ਤੋਂ।","गीत: {0}। यूट्यूब से।"],"30-second preview":["30 ਸਕਿੰਟ ਦਾ ਨਮੂਨਾ","30 सेकंड का नमूना"],"full song":["ਪੂਰਾ ਗੀਤ","पूरा गीत"],"On the gramophone":["ਗ੍ਰਾਮੋਫ਼ੋਨ ’ਤੇ","ग्रामोफ़ोन पर"],"Song on the radio":["ਰੇਡੀਓ ਦਾ ਗੀਤ","रेडियो का गीत"],"No Indian song was recorded before 1902; this is one of the first.":["1902 ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਭਾਰਤੀ ਗੀਤ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਇਆ; ਇਹ ਸਭ ਤੋਂ ਪਹਿਲਿਆਂ ਵਿੱਚੋਂ ਹੈ।","1902 से पहले कोई भारतीय गीत रिकॉर्ड नहीं हुआ; यह सबसे पहले गीतों में से है।"],
 "Setting the rest of the page: the big headline, song, TV, cinema and one man's day …":["ਬਾਕੀ ਪੰਨਾ ਬਣ ਰਿਹਾ ਹੈ: ਵੱਡੀ ਖ਼ਬਰ, ਗੀਤ, ਟੀਵੀ, ਸਿਨੇਮਾ ਤੇ ਇੱਕ ਬੰਦੇ ਦਾ ਦਿਨ …","बाकी पन्ना बन रहा है: बड़ी ख़बर, गीत, टीवी, सिनेमा और एक आदमी का दिन …"],
 "No well-documented statewide event was found for this date.":["ਇਸ ਤਾਰੀਖ਼ ਲਈ ਕੋਈ ਪੱਕੀ ਵੱਡੀ ਘਟਨਾ ਨਹੀਂ ਮਿਲੀ।","इस तारीख़ के लिए कोई पक्की बड़ी घटना नहीं मिली।"],
 "TRAVELLING SHOW":["ਘੁੰਮਦਾ ਤਮਾਸ਼ਾ","घूमता तमाशा"],"AT THE CINEMA":["ਸਿਨੇਮੇ ਵਿੱਚ","सिनेमा में"],"TONIGHT":["ਅੱਜ ਰਾਤ","आज रात"],"NOW SHOWING":["ਚੱਲ ਰਹੀ ਹੈ","चल रही है"],"Daily:":["ਰੋਜ਼:","रोज़:"],"Wikipedia":["ਵਿਕੀਪੀਡੀਆ","विकिपीडिया"],"Original film poster, from {0}.":["ਫ਼ਿਲਮ ਦਾ ਅਸਲੀ ਪੋਸਟਰ, {0} ਤੋਂ।","फ़िल्म का असली पोस्टर, {0} से।"],"No original poster of this film was found.":["ਇਸ ਫ਼ਿਲਮ ਦਾ ਅਸਲੀ ਪੋਸਟਰ ਨਹੀਂ ਮਿਲਿਆ।","इस फ़िल्म का असली पोस्टर नहीं मिला।"],"The pairing of film and hall, show times and ticket rates are recreated.":["ਫ਼ਿਲਮ ਤੇ ਹਾਲ ਦਾ ਮੇਲ, ਸ਼ੋਅ ਦੇ ਵੇਲੇ ਤੇ ਟਿਕਟਾਂ ਦੇ ਰੇਟ ਅੰਦਾਜ਼ੇ ਨਾਲ ਬਣਾਏ ਹਨ।","फ़िल्म और हॉल का मेल, शो के समय और टिकट के दाम अंदाज़े से बनाए हैं।"],
@@ -637,7 +637,7 @@ go.onclick=async()=>{
 /* The server (netlify/functions/page.mjs) writes the prompt and calls Gemini; the page sends only a date and a place. */
 /* every trip gets its own address, so a shared cache can never mix two of them up */
 const tripKey=s=>{ let a=2166136261,b=5381; for(const c of s){ const n=c.codePointAt(0); a=Math.imul(a^n,16777619)>>>0; b=(Math.imul(b,33)^n)>>>0; } return a.toString(36)+b.toString(36); };
-const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",r:x&&/more|rest/.test(x.part)&&isFut(d,m,y)?4:3,...(lang==="en"?{}:{lang}),...x});
+const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",r:x&&x.part?5:3,...(lang==="en"?{}:{lang}),...x});
 async function ask(d,m,y,p){ return getPage(query(d,m,y,p), s=>status.textContent=s); }
 async function getPage(q,busy){
   /* Gemini is sometimes busy: try up to 3 times before giving up */
@@ -704,19 +704,40 @@ function clock(s){
 /* In Punjabi and Hindi the links are numbered, as the sources' own names are in English. */
 const srcName=(x,i)=>lang==="en"?x:String(i+1);
 const okLink=u=>/^https?:\/\//.test(u||"")?u:"";
-const pins=l=>(Array.isArray(l)?l:[]).map(q=>`<div class="pin"><b>${esc(q.name)}${q.sure?"":" *"}</b><span>${esc(q.addr)}</span></div>`).join("");
 function placeNote(day,y,fut){
   const l=day.flatMap(k=>Array.isArray(k.places)?k.places:[]).filter((q,i,a)=>a.findIndex(z=>z.name===q.name)===i); if(!l.length) return "";
   const src=l.map(q=>q.src||{}).filter((q,i,a)=>okLink(q.uri)&&a.findIndex(z=>z.uri===q.uri)===i);
-  return ` ${t(fut?"The places are real today; what becomes of them is imagined.":"The places are real; his visits are imagined.")}${src.some(q=>q.title==="Wikidata")?" "+t("Wikidata may miss when a place closed."):""}${l.some(q=>!q.sure)?" * "+t("No source found says it was already there in {0}.",y):""} ${t("Sources:")} ${src.map((q,i)=>`<a href="${esc(q.uri)}" target="_blank" rel="noopener">${esc(srcName(q.title,i))}</a>`).join(", ")}.`;
+  return ` ${t(fut?"The places are real today; what becomes of them is imagined.":"The places are real; his visits are imagined.")}${src.some(q=>q.title==="Wikidata")?" "+t("Wikidata may miss when a place closed."):""}${l.some(q=>!q.sure)?" "+esc(l.filter(q=>!q.sure).map(q=>q.name).join(", "))+": "+t("No source found says it was already there in {0}.",y):""} ${t("Sources:")} ${src.map((q,i)=>`<a href="${esc(q.uri)}" target="_blank" rel="noopener">${esc(srcName(q.title,i))}</a>`).join(", ")}.`;
 }
 const priced=(t,cur)=>/^[\d.,]+$/.test(String(t).trim())&&cur?cur+String(t).trim():t;
+/* Text size of the page, remembered on this phone */
+const SIZES=[.85,1,1.15,1.3,1.5]; let zi=1; try{ const v=parseInt(localStorage.getItem("tm_size"),10); if(v>=0&&v<SIZES.length) zi=v; }catch(e){}
+function setSize(n){ zi=Math.max(0,Math.min(SIZES.length-1,n)); document.documentElement.style.setProperty("--z",SIZES[zi]); $("zLess").disabled=!zi; $("zMore").disabled=zi===SIZES.length-1; }
+[["zLess",-1],["zMore",1]].forEach(([b,n])=>{ $(b).onclick=()=>{ setSize(zi+n); try{ localStorage.setItem("tm_size",zi); }catch(e){} }; }); setSize(zi);
+/* The story runs as plain paragraphs. A place or a price is added in brackets only if the sentence itself leaves it out. */
+const says=(text,name)=>{ const w=String(name).toLowerCase().split(/[\s,.'\u2019()-]+/).filter(v=>v.length>2), s=String(text).toLowerCase(); return !w.length||w.filter(v=>s.includes(v)).length*2>=w.length; };
+/* "Mani Dhaba, Ajit Road, Bathinda, watching" reads as "Mani Dhaba, watching": the address after a place's name is left out */
+const rx=v=>v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function plain(k,at){
+  let s=String(k.text||"").trim();
+  for(const q of Array.isArray(k.places)?k.places:[]){
+    const bits=[...new Set([...String(q.addr||"").split(/\s*,\s*/),at.name,at.district])].filter(v=>v&&v.length>2&&v!==q.name).sort((a,b)=>b.length-a.length).map(rx);
+    if(q.name&&bits.length) s=s.replace(new RegExp("("+rx(q.name)+")(?:\\s*,\\s*(?:"+bits.join("|")+")(?![\\p{L}\\p{M}]))+","giu"),"$1");
+  }
+  return s;
+}
+function extra(k,cur,told){
+  const num=s=>(String(s).match(/\d[\d,.]*\d|\d/g)||[]).map(v=>v.replace(/,/g,"")), text=String(k.text||""), all=num(text), p=k.buy&&k.price?String(priced(k.price,cur)):"";
+  const l=(Array.isArray(k.places)?k.places:[]).map(q=>q.name).filter(n=>{ const old=told.has(n); told.add(n); return !old&&!says(text,n); }); if(p&&!num(p).some(v=>all.includes(v))) l.push(k.buy+" "+p);
+  return l.length?" ("+esc(l.join(", "))+")":"";
+}
 function showLife(l,x){
-  const day=(l.day||[]), sum=day.reduce((s,k)=>s+(+k.amt>0?+k.amt:0),0);
+  if(/^(inr|rs\.?|rupees?)$/i.test(l.cur||"")) l.cur="\u20B9";
+  const told=new Set(), day=(l.day||[]), sum=day.reduce((s,k)=>s+(+k.amt>0?+k.amt:0),0);
   const india=x.at.cc==="in"||(x.y<1947&&(x.at.cc==="pk"||x.at.cc==="bd")), early=x.y*10000+x.m*100+x.d<19570401;
   $("lifeBox").innerHTML=`<h3>${esc(l.title)}</h3>
-    <div class="who">${esc([l.name,l.age,l.work].filter(Boolean).join(", "))}<br>${esc(l.home)}${l.earns?"<br>"+t("Earns:")+" "+esc(l.earns):""}</div>
-    <p>${esc(l.intro)}</p>`+day.map(k=>`<div class="mom"><time>${esc(clock(k.time))}</time><p>${esc(k.text)}</p>${pins(k.places)}${k.buy&&k.price?`<div class="cost"><span>${esc(k.buy)}</span><span>${esc(priced(k.price,l.cur))}</span></div>`:""}</div>`).join("")+
+    <div class="who">${esc([l.name,l.age,l.work].filter(Boolean).join(", "))}${l.earns?"<br>"+t("Earns:")+" "+esc(l.earns):""}</div>
+    <p>${esc(l.intro)}</p>`+day.map(k=>`<p><b>${esc(clock(k.time))}</b> \u00b7 ${esc(plain(k,x.at))}${extra(k,l.cur,told)}</p>`).join("")+
     (sum>0?`<div class="total"><span>${t("Spent in the day")}</span><b>${t("about {0}",esc(money(sum,l.cur,india,early)))}</b></div>`:"")+
     `<p>${esc(l.close)}</p><div class="note">${t(isFut(x.d,x.m,x.y)?"He is an imagined man in an imagined time.":"He is an imagined man. Prices are estimates for that time and place.")}${placeNote(day,x.y,isFut(x.d,x.m,x.y))}</div>`;
 }
