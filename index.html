@@ -228,6 +228,23 @@ body{
   border:3px solid var(--stamp);border-radius:6px;padding:14px;font-size:14px}
 .foot{text-align:center;font-size:11px;color:#a08a5c;margin-top:22px;letter-spacing:1px}
 @media (prefers-reduced-motion: reduce){.status.on{animation:none}}
+/* ====== RADIO BAR ====== */
+.radio{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#3a2517,#1f1209);border-top:2px solid var(--brass);box-shadow:0 -6px 18px #0009;font-family:'Special Elite',monospace}
+.radio[hidden]{display:none}
+.radio .in{max-width:640px;margin:0 auto}
+.radio .song{display:flex;align-items:center;gap:10px}
+.radio #rPlay{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--brass-hi);background:radial-gradient(circle at 50% 30%,#d4574c,var(--stamp) 60%,#611711);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.radio .what{flex:1;min-width:0}
+.radio .what b{display:block;font-weight:400;font-size:15px;line-height:1.25;color:var(--nixie);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio .what span{display:block;font-size:12px;line-height:1.3;color:var(--brass-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio .what a{color:inherit}
+.radio .scenes{display:flex;gap:6px;margin-top:8px}
+.radio .scenes button{flex:1;min-width:0;height:36px;font-family:inherit;font-size:13px;color:var(--brass-hi);background:#0c0602;border:1px solid var(--brass-lo);border-radius:6px;cursor:pointer;padding:0}
+.radio .scenes button[aria-pressed=true]{background:var(--brass);color:#1f1209;border-color:var(--brass-hi)}
+.radio .scenes button.live{box-shadow:inset 0 -3px 0 var(--nixie)}
+body.on-air{padding-bottom:118px}
+.tube{margin:8px 0 14px;aspect-ratio:16/9;min-height:200px;width:100%;background:#0c0602}
+.tube iframe{width:100%;height:100%;border:0;display:block}
 </style>
 </head>
 <body>
@@ -294,6 +311,8 @@ body{
       <div id="darkBox"></div>
       <div class="sect">Song · TV · Ad</div>
       <div id="hitsBox"></div>
+      <div id="tubeBox"></div>
+      <div class="note" id="soundNote"></div>
       <div id="cineWrap"><div class="sect">Now Showing</div><div id="cineBox"></div></div>
       <div class="sect">One Man, One Day</div>
       <div id="lifeBox" class="life"></div>
@@ -308,6 +327,11 @@ body{
   <div class="err" id="err"></div>
   <div class="foot">DIAL · TRAVEL · READ — any place, 1890 to today<br>Pages are recreated by AI, not real newspaper clippings.<br>Places © OpenStreetMap contributors</div>
 </div>
+
+<div class="radio" id="radio" role="region" aria-label="Radio and street sounds" hidden><div class="in">
+  <div class="song"><button type="button" id="rPlay" aria-label="Play">▶</button><div class="what"><b id="rTitle"></b><span id="rBy"></span></div></div>
+  <div class="scenes" id="rScenes"><button type="button" data-s="auto">Auto</button><button type="button" data-s="bazaar">Bazaar</button><button type="button" data-s="farm">Farm</button><button type="button" data-s="street">Street</button><button type="button" data-s="off">Off</button></div>
+</div></div>
 
 <script>
 const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
@@ -346,7 +370,7 @@ function ding(){
     o.connect(g).connect(a.destination); o.start(t); o.stop(t+1);
   });
 }
-document.getElementById("mute").onclick=function(){ muted=!muted; this.textContent=muted?"🔇":"🔊"; };
+document.getElementById("mute").onclick=function(){ muted=!muted; this.textContent=muted?"🔇":"🔊"; if(muted) pauseAll(); };
 
 /* ====== DIALS ====== */
 const dials={};
@@ -585,7 +609,7 @@ function showLife(l,x){
   const india=x.at.cc==="in"||(x.y<1947&&(x.at.cc==="pk"||x.at.cc==="bd")), early=x.y*10000+x.m*100+x.d<19570401;
   $("lifeBox").innerHTML=`<h3>${esc(l.title)}</h3>
     <div class="who">${esc([l.name,l.age,l.work].filter(Boolean).join(", "))}<br>${esc(l.home)}${l.earns?"<br>Earns: "+esc(l.earns):""}</div>
-    <p>${esc(l.intro)}</p>`+day.map(k=>`<div class="mom"><time>${esc(k.time)}</time><p>${esc(k.text)}</p>${pins(k.places)}${k.buy&&k.price?`<div class="cost"><span>${esc(k.buy)}</span><span>${esc(priced(k.price,l.cur))}</span></div>`:""}</div>`).join("")+
+    <p>${esc(l.intro)}</p>`+day.map(k=>`<div class="mom" data-scene="${sceneOf(k)}"><time>${esc(k.time)}</time><p>${esc(k.text)}</p>${pins(k.places)}${k.buy&&k.price?`<div class="cost"><span>${esc(k.buy)}</span><span>${esc(priced(k.price,l.cur))}</span></div>`:""}</div>`).join("")+
     (sum>0?`<div class="total"><span>Spent in the day</span><b>about ${esc(money(sum,l.cur,india,early))}</b></div>`:"")+
     `<p>${esc(l.close)}</p><div class="note">He is an imagined man. Prices are estimates for that time and place.${placeNote(day,x.y)}</div>`;
 }
@@ -593,8 +617,108 @@ function showRefs(list){
   const R=$("refs"); R.innerHTML=""; if(!(list||[]).length) return; R.textContent="Background reading:";
   list.forEach(k=>{ if(!/^https:/.test(k.uri))return; const a=document.createElement("a"); a.href=k.uri; a.target="_blank"; a.rel="noopener"; a.textContent=k.title+" (Wikipedia)"; R.appendChild(a); });
 }
+/* ====== RADIO: the song of that day, with bazaar, farm or street sounds behind it. Everything is streamed, nothing is stored. ====== */
+/* Open field recordings from the radio aporee sound map on archive.org. The second one in a row is used if the first cannot be reached. */
+const IA="https://archive.org/download/";
+const SOUNDS={
+  bazaarOld:["aporee_69518_80939/shimlamarket.mp3","a walkers-only market lane in Shimla","runningshine","public domain"],
+  bazaarNew:["aporee_12171_14262/FrancoisEmmanuelFodereSaundattiMainstreetVegetablesmarket.mp3","a vegetable market in Saundatti, Karnataka","François-Emmanuel Foderé","CC BY-SA 3.0"],
+  farm:["aporee_11848_13924/HupperdangeanKuhwieseVogelstrauch.mp3","sparrows and cows by a pasture in Luxembourg","Frank Schulte","CC BY-SA 3.0"],
+  farm2:["aporee_43297_49332/Garanacorturivaci.mp3","a herder and his cows passing in Romania","mara710","public domain"],
+  streetOld:["aporee_69071_80144/08SevillaCatedral210720251624.mp3","horses and carriages in Seville, in place of tongas","Tiago CarvE","public domain"],
+  streetNew:["aporee_5157_6588/kashipedalrickshaw.mp3","a pedal rickshaw ride in Varanasi","Michael Northam","CC BY-SA 3.0"]
+};
+const scenery=(s,y)=>({bazaar:y<1975?["bazaarOld","bazaarNew"]:["bazaarNew","bazaarOld"],farm:["farm","farm2"],street:y<1945?["streetOld","streetNew"]:["streetNew","streetOld"]})[s];
+const R={on:false,year:0,pick:"auto",seen:"bazaar",live:"",el:null,song:null,yt:null,ytOk:false,clip:null,id:0};
+try{ const p=localStorage.getItem("tm_scene"); if(/^(auto|bazaar|farm|street|off)$/.test(p||"")) R.pick=p; }catch(e){}
+
+function fade(el,to,ms,then){ clearInterval(el._f); const from=el.volume,t0=Date.now(); el._f=setInterval(()=>{ const k=Math.min(1,(Date.now()-t0)/ms); el.volume=from+(to-from)*k; if(k===1){ clearInterval(el._f); then&&then(); } },50); }
+function hush(){ const el=R.el; R.el=null; R.live=""; if(el) fade(el,0,900,()=>{ el.pause(); el.removeAttribute("src"); el.load(); }); }
+function setScene(){
+  const want=!R.on||R.pick==="off"?"":R.pick==="auto"?R.seen:R.pick;
+  if(want!==R.live){
+    hush(); R.live=want;
+    if(want){
+      const row=scenery(want,R.year); let i=0;
+      const el=R.el=new Audio(); el.loop=true; el.volume=0; el.preload="auto";
+      const load=()=>{ el.src=IA+SOUNDS[row[i]][0]; el.play().then(()=>{ if(R.el===el){ fade(el,.45,1500); note(row[i]); } else el.pause(); }).catch(e=>{ if(R.el===el&&e.name==="NotAllowedError") setOn(false); }); };
+      el.onerror=()=>{ if(R.el===el&&++i<row.length) load(); };
+      load();
+    }
+  }
+  document.querySelectorAll("#rScenes button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.s===R.pick); b.classList.toggle("live",R.pick==="auto"&&b.dataset.s===R.live); });
+}
+function note(k){
+  const s=k&&SOUNDS[k]; if(s) R.credit=`Background sound: <a href="https://archive.org/details/${s[0].split("/")[0]}" target="_blank" rel="noopener">${esc(s[1])}</a>, recorded by ${esc(s[2])} (${s[3]}).`;
+  $("soundNote").innerHTML=[R.songNote,R.credit].filter(Boolean).join(" ");
+}
+function songPlay(on){
+  if(R.ytOk) R.yt[on?"playVideo":"pauseVideo"]();
+  else if(R.clip) on?R.clip.play().catch(()=>{}):R.clip.pause();
+}
+function setOn(on){ R.on=on; $("rPlay").textContent=on?"❚❚":"▶"; $("rPlay").setAttribute("aria-label",on?"Pause":"Play"); songPlay(on); setScene(); }
+function pauseAll(){ if(!$("radio").hidden) setOn(false); }
+function radioOff(){ R.id++; if(R.yt){ try{ R.yt.destroy(); }catch(e){} } if(R.clip) R.clip.pause(); R.yt=null; R.ytOk=false; R.clip=null; R.songNote=R.credit=""; R.seen="bazaar"; $("tubeBox").innerHTML=""; $("soundNote").innerHTML=""; $("radio").hidden=true; document.body.classList.remove("on-air"); R.on=false; setScene(); }
+$("rPlay").onclick=()=>{ if(!R.on&&muted) $("mute").onclick(); setOn(!R.on); };
+$("rScenes").onclick=e=>{ const s=e.target.dataset.s; if(!s) return; R.pick=s; try{ localStorage.setItem("tm_scene",s); }catch(x){} if(!R.on&&s!=="off") $("rPlay").onclick(); else setScene(); };
+
+/* The sound follows the story: whichever moment of the day is on the screen decides the scene. */
+const SCENES={farm:/\b(fields?|farms?|crops?|plough|wheat|cotton|maize|mustard|sugarcane|buffalo(es)?|cows?|cattle|bullocks?|fodder|tube-?wells?|canal|harvest|sowing|village|courtyard|rooster|wakes?|dawn)\b/gi,
+  bazaar:/\b(bazaars?|bazars?|markets?|mandi|shops?|stalls?|chowk|sweets?|halwai|dhaba|vendors?|counter|customers?|haggl\w+|jalebis?|samosas?|chaat|kulchas?)\b/gi,
+  street:/\b(streets?|roads?|walks?|cycles?|bicycle|rickshaw|tonga|cart|bus|buses|train|station|platform|truck|scooter|lorry|rides?|journey)\b/gi};
+const sceneOf=k=>{ const t=k.text||"",kind=(k.places||[]).length?1:0; const n=Object.entries(SCENES).map(([s,x])=>[s,(t.match(x)||[]).length+(s==="bazaar"&&kind&&/bazaa?r|market|chowk/i.test(k.places[0].name+k.places[0].addr)?1:0)]).sort((a,b)=>b[1]-a[1]); return n[0][1]?n[0][0]:""; };
+const watch="IntersectionObserver" in window?new IntersectionObserver(l=>{ for(const x of l) if(x.isIntersecting&&x.target.dataset.scene&&x.target.dataset.scene!==R.seen){ R.seen=x.target.dataset.scene; if(R.on) setScene(); } },{rootMargin:"-40% 0px -45% 0px"}):null;
+const watchDay=()=>{ if(watch){ watch.disconnect(); document.querySelectorAll("#lifeBox .mom").forEach(x=>watch.observe(x)); } };
+
+/* The song: the full one on YouTube if a checked video exists, else Apple's 30-second preview. */
+const bones=w=>w.replace(/ph/g,"f").replace(/w/g,"v").replace(/z/g,"j").replace(/[aeiouyh]/g,"").replace(/(.)\1+/g,"$1")||w[0];
+const songWords=s=>(String(s).replace(/\(.*?\)/g," ").toLowerCase().normalize("NFKD").match(/[a-z0-9]+/g)||[]).filter(w=>!/^(the|a|an|of|and|song|film|movie|from|folk|traditional)$/.test(w)).map(bones);
+const alike=(a,b)=>{ const x=songWords(a),y=new Set(songWords(b)); return x.length?x.filter(w=>y.has(w)).length/x.length:0; };
+function jsonp(u){ return new Promise((ok,no)=>{ const n="tmcb"+Math.random().toString(36).slice(2),s=document.createElement("script"),end=()=>{ clearTimeout(t); delete window[n]; s.remove(); },t=setTimeout(()=>{ end(); window[n]=()=>{}; no(new Error("slow")); },9000); window[n]=j=>{ end(); ok(j); }; s.onerror=()=>{ end(); no(new Error("offline")); }; s.src=u+"&callback="+n; document.head.appendChild(s); }); }
+async function applePreview(t,by){
+  for(const term of [t+" "+by,t]){
+    const j=await jsonp("https://itunes.apple.com/search?"+new URLSearchParams({term:term.slice(0,120),country:"IN",media:"music",entity:"song",limit:"25"})).catch(()=>null);
+    const l=((j&&j.results)||[]).filter(x=>x.previewUrl&&alike(t,x.trackName)>=.6&&!/karaoke|remix|instrumental|lofi|cover/i.test(x.trackName+x.collectionName)).map(x=>[x,alike(t,x.trackName)+alike(by||t,x.artistName+" "+x.collectionName)]).sort((a,b)=>b[1]-a[1]);
+    if(l.length) return l[0][0];
+  }
+  return null;
+}
+let ytApi=null;
+const loadYt=()=>ytApi||(ytApi=new Promise((ok,no)=>{ if(window.YT&&YT.Player) return ok(); window.onYouTubeIframeAPIReady=ok; const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api"; s.onerror=()=>{ ytApi=null; no(new Error("offline")); }; document.head.appendChild(s); setTimeout(()=>no(new Error("slow")),12000); }));
+function playTube(v,id){
+  return loadYt().then(()=>new Promise((ok,no)=>{
+    if(id!==R.id) return no(new Error("left"));
+    $("tubeBox").innerHTML='<div class="tube"><div id="tube"></div></div>';
+    R.yt=new YT.Player("tube",{width:"100%",height:"100%",videoId:v,playerVars:{autoplay:R.on?1:0,playsinline:1,rel:0,loop:1,playlist:v},events:{
+      onReady:e=>{ if(id!==R.id) return; R.ytOk=true; e.target.setVolume(70); if(R.on) e.target.playVideo(); ok(); },
+      onError:()=>{ if(id!==R.id) return; try{ R.yt.destroy(); }catch(e){} R.yt=null; R.ytOk=false; $("tubeBox").innerHTML=""; no(new Error("video")); if(R.fallback) R.fallback(); },
+      onStateChange:e=>{ if(id===R.id&&e.data===1&&!R.on) setOn(true); } }});
+  }));
+}
+async function radioOn(hit,y){
+  radioOff(); const id=R.id; R.year=y;
+  const t=hit&&hit.title&&!/not recorded/i.test(hit.title)?hit.title:"",by=(hit&&hit.by&&!/not recorded/i.test(hit.by)?hit.by:"");
+  const say=(a,b)=>{ $("rTitle").textContent=a; $("rBy").innerHTML=b; };
+  const how=y<1927?"Song of the time":"On the radio";
+  $("radio").hidden=false; document.body.classList.add("on-air"); say(t||"No song on record",t?"Tuning in …":"Only the sounds of the place");
+  watchDay(); setOn(!muted); if(!t) return;
+  R.fallback=async()=>{
+    R.fallback=null; const x=await applePreview(t,by); if(id!==R.id) return;
+    const yt="https://www.youtube.com/results?search_query="+encodeURIComponent(t+" "+by);
+    if(!x){ say(t,`No recording could be streamed. <a href="${esc(yt)}" target="_blank" rel="noopener">Look on YouTube</a>`); return; }
+    const c=R.clip=new Audio(x.previewUrl); c.volume=.8; c.onended=()=>setTimeout(()=>{ if(R.on&&R.clip===c) c.play().catch(()=>{}); },4000);
+    say(t,`${how} · 30-second preview · <a href="${esc(yt)}" target="_blank" rel="noopener">full song</a>`);
+    R.songNote=`Song: ${esc(x.trackName)}, ${esc(x.artistName)}, a preview from <a href="${esc(okLink(x.trackViewUrl))}" target="_blank" rel="noopener">Apple Music</a>.`; note();
+    if(R.on) c.play().catch(()=>{});
+  };
+  let v=null; try{ const r=await fetch("/api/song?"+new URLSearchParams({q:t,by,y})); v=r.ok?await r.json():null; }catch(e){}
+  if(id!==R.id) return;
+  if(!v||!v.id){ R.fallback(); return; }
+  try{ await playTube(v.id,id); if(id===R.id&&R.ytOk){ say(t,esc(how+" · "+(by||v.channel))); R.songNote=`Song: ${esc(v.title)}, on YouTube (${esc(v.channel)}).`; note(); } }
+  catch(e){ if(id===R.id&&R.fallback) R.fallback(); }
+}
 async function loadMore(d,m,y,at){
-  const id=++trip; more={d,m,y,at,v:1}; $("moreBox").hidden=true; $("moreWait").textContent="Setting the rest of the page: the big headline, song, TV, cinema and one man's day …";
+  const id=++trip; radioOff(); more={d,m,y,at,v:1}; $("moreBox").hidden=true; $("moreWait").textContent="Setting the rest of the page: the big headline, song, TV, cinema and one man's day …";
   try{
     const o=await getPage(query(d,m,y,at,{part:"more",v:1}),()=>{}); if(id!==trip) return;
     const k=o.dark||{};
@@ -610,7 +734,7 @@ async function loadMore(d,m,y,at){
       <div class="note">${esc(c.hallNote||"")} ${c.hallSrc&&safe(c.hallSrc.uri)?`<a href="${esc(safe(c.hallSrc.uri))}" target="_blank" rel="noopener">Source: ${esc(c.hallSrc.title)}</a>.`:""} ${pic?`Original film poster, from <a href="${esc(safe(c.filmUri))}" target="_blank" rel="noopener">Wikipedia</a>.`:y<1916?"":"No original poster of this film was found."} The pairing of film and hall, show times and ticket rates are recreated.</div>`;
       const im=$("cineBox").querySelector(".poster"); if(im) im.onerror=()=>{ im.parentNode.classList.remove("pic"); im.remove(); };
     }
-    showLife(o.life,more); showRefs(o.refs); $("moreWait").textContent=""; $("moreBox").hidden=false;
+    showLife(o.life,more); showRefs(o.refs); $("moreWait").textContent=""; $("moreBox").hidden=false; radioOn((o.hits||[])[0],y);
   }catch(e){
     if(id!==trip) return; const w=$("moreWait"); w.textContent="The rest of the page did not arrive. "+e.message;
     const b=document.createElement("button"); b.type="button"; b.className="again"; b.textContent="Try again"; b.onclick=()=>loadMore(d,m,y,at); w.appendChild(b);
@@ -618,7 +742,7 @@ async function loadMore(d,m,y,at){
 }
 $("again").onclick=async()=>{
   const id=trip,b=$("again"),x=more; b.disabled=true; b.textContent="Looking for him …";
-  try{ const o=await getPage(query(x.d,x.m,x.y,x.at,{part:"life",v:x.v%20+1}),()=>{}); if(id===trip){ x.v=x.v%20+1; showLife(o.life,x); $("lifeBox").scrollIntoView({behavior:"smooth",block:"start"}); } b.textContent="Meet another man of this day"; }
+  try{ const o=await getPage(query(x.d,x.m,x.y,x.at,{part:"life",v:x.v%20+1}),()=>{}); if(id===trip){ x.v=x.v%20+1; showLife(o.life,x); watchDay(); $("lifeBox").scrollIntoView({behavior:"smooth",block:"start"}); } b.textContent="Meet another man of this day"; }
   catch(e){ b.textContent="Could not find one. Tap to try again"; }
   b.disabled=false;
 };
