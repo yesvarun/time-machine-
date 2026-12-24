@@ -572,8 +572,8 @@ async function loadMore(d,m,y,at){
   try{
     const o=await getPage(query(d,m,y,at,{part:"more",v:1}),()=>{}); if(id!==trip) return;
     const k=o.dark||{};
-    $("darkBox").innerHTML=`<div class="dark"><span class="tag">${esc((at.state||at.country||"").toUpperCase())}</span><h3>${esc(k.title)}</h3><div class="when">${esc([k.date,k.where].filter(Boolean).join(" · "))}</div><p>${esc(k.story)}</p>${k.why?`<p class="why">${esc(k.why)}</p>`:""}</div>`;
-    $("hitsBox").innerHTML=(o.hits||[]).map(h=>`<div class="hit"><b>${esc(h.label)}</b><strong>${esc(h.title)}</strong><p>${esc([h.by,h.note].filter(Boolean).join(". "))}</p></div>`).join("");
+    $("darkBox").innerHTML=!o.dark?`<p class="wait">No well-documented statewide event was found for this date.</p>`:`<div class="dark"><span class="tag">${esc((at.state||at.country||"").toUpperCase())}</span><h3>${esc(k.title)}</h3><div class="when">${esc([k.date,k.where].filter(Boolean).join(" · "))}</div><p>${esc(k.story)}</p>${k.why?`<p class="why">${esc(k.why)}</p>`:""}</div>`;
+    $("hitsBox").innerHTML=(o.hits||[]).map(h=>`<div class="hit"><b>${esc(h.label)}</b><strong>${esc(h.title&&!/not recorded/i.test(h.title)?h.title:"Not recorded")}</strong><p>${esc([h.by,h.note].filter(x=>x&&!/not recorded/i.test(x)).join(". "))}</p></div>`).join("");
     showLife(o.life,more); showRefs(o.refs); $("moreWait").textContent=""; $("moreBox").hidden=false;
   }catch(e){
     if(id!==trip) return; const w=$("moreWait"); w.textContent="The rest of the page did not arrive. "+e.message;
