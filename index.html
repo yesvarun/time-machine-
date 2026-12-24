@@ -214,6 +214,8 @@ body{
 .mom{margin:0 2px 14px;padding-top:10px;border-top:1px dashed #a08a5c}
 .mom time{font-family:'VT323',monospace;font-size:21px;color:var(--stamp);display:block}
 .mom p{margin:2px 0 0}
+.pin{display:block;margin:8px 0 2px;padding:7px 10px;border-left:4px solid var(--stamp);background:rgba(0,0,0,.05);color:inherit;text-decoration:none;font-size:14px;line-height:1.35}.pin b{display:block}.pin span{font-size:12.5px;opacity:.8}
+#lifeBox .note a{color:inherit}
 .cost{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;margin-top:6px;background:#0000000f;padding:6px 9px;border-radius:3px}
 .cost span:last-child{white-space:nowrap;font-weight:700}
 .total{display:flex;justify-content:space-between;gap:12px;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:9px 2px;margin:6px 2px 12px;font-size:16px}
@@ -568,14 +570,21 @@ function money(n,cur,india,early){
   }
   return (cur||"")+(n>=100?Math.round(n).toLocaleString("en-IN"):n.toFixed(2));
 }
+const okLink=u=>/^https?:\/\//.test(u||"")?u:"";
+const pins=l=>(Array.isArray(l)?l:[]).map(q=>`<a class="pin" href="${esc(okLink(q.map))}" target="_blank" rel="noopener"><b>${esc(q.name)}${q.sure?"":" *"}</b><span>${esc(q.addr)} · open map</span></a>`).join("");
+function placeNote(day,y){
+  const l=day.flatMap(k=>Array.isArray(k.places)?k.places:[]).filter((q,i,a)=>a.findIndex(z=>z.name===q.name)===i); if(!l.length) return "";
+  const src=l.map(q=>q.src||{}).filter((q,i,a)=>okLink(q.uri)&&a.findIndex(z=>z.uri===q.uri)===i);
+  return ` The places are real; his visits are imagined.${l.some(q=>!q.sure)?` * No source found says it was already there in ${y}.`:""} Sources: ${src.map(q=>`<a href="${esc(q.uri)}" target="_blank" rel="noopener">${esc(q.title)}</a>`).join(", ")}.`;
+}
 function showLife(l,x){
   const day=(l.day||[]), sum=day.reduce((s,k)=>s+(+k.amt>0?+k.amt:0),0);
   const india=x.at.cc==="in"||(x.y<1947&&(x.at.cc==="pk"||x.at.cc==="bd")), early=x.y*10000+x.m*100+x.d<19570401;
   $("lifeBox").innerHTML=`<h3>${esc(l.title)}</h3>
     <div class="who">${esc([l.name,l.age,l.work].filter(Boolean).join(", "))}<br>${esc(l.home)}${l.earns?"<br>Earns: "+esc(l.earns):""}</div>
-    <p>${esc(l.intro)}</p>`+day.map(k=>`<div class="mom"><time>${esc(k.time)}</time><p>${esc(k.text)}</p>${k.buy&&k.price?`<div class="cost"><span>${esc(k.buy)}</span><span>${esc(k.price)}</span></div>`:""}</div>`).join("")+
+    <p>${esc(l.intro)}</p>`+day.map(k=>`<div class="mom"><time>${esc(k.time)}</time><p>${esc(k.text)}</p>${pins(k.places)}${k.buy&&k.price?`<div class="cost"><span>${esc(k.buy)}</span><span>${esc(k.price)}</span></div>`:""}</div>`).join("")+
     (sum>0?`<div class="total"><span>Spent in the day</span><b>about ${esc(money(sum,l.cur,india,early))}</b></div>`:"")+
-    `<p>${esc(l.close)}</p><div class="note">He is an imagined man. Prices are estimates for that time and place.</div>`;
+    `<p>${esc(l.close)}</p><div class="note">He is an imagined man. Prices are estimates for that time and place.${placeNote(day,x.y)}</div>`;
 }
 function showRefs(list){
   const R=$("refs"); R.innerHTML=""; if(!(list||[]).length) return; R.textContent="Background reading:";

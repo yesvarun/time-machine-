@@ -1,4 +1,5 @@
 import { listedHall, kmApart } from "../../lib/halls.mjs";
+import { findPlaces, pinPlaces } from "../../lib/places.mjs";
 // Time Machine: writes one "page" of history with Google Gemini (key: GEMINI_API_KEY in Netlify).
 // The browser sends only a date and a place, so nobody can use this address to run their own prompts.
 const MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]; // best first; steps down when a free limit is used up
@@ -232,7 +233,15 @@ function hallNote(h, y, p) {
 /* Punjab halls sold Dress Circle, then Balcony, then Box; the mall multiplexes later used other names. */
 const seats = (y, p, h) => isIndia(p, y) && y >= 1916 && !(h && /Mall/.test(h.hall)) ? ["Dress Circle", "Balcony", "Box"] : null;
 
-function morePrompt(d, m, y, p, man, notes, lifeOnly, known, film, hall) {
+function placeRule(l, p) {
+  if (!l || !l.length) return "Do not name any shop, restaurant, park, cinema or school: no real one is on record here, so say \"the tea stall\", \"the bazaar\".";
+  const far = l.filter(x => x.km);
+  return `REAL PLACES: over the day he goes to ${l.length > 6 ? "five or six" : l.length > 3 ? "at least three" : "all"} of these, wherever they fit his purse and work, with a park, an eating place and some entertainment among them if listed. Write each name exactly as given and mention its street or area where it reads naturally. Name NO other shop, restaurant, park, cinema, hotel or school, and claim nothing about a listed place beyond what it plainly is.${far.length ? " Places in " + far[0].town + " are " + far[0].km + " km away: use at most three of them, all in one trip, and say how he travels there and back and what the fare is." : ""}
+${l.map((x, i) => (i + 1) + ". " + x.name + " (" + ({ eat: "eating place", park: "park", fun: x.cinema ? "cinema hall" : "entertainment", market: "market or square", station: "station", landmark: "landmark" })[x.kind] + "), " + [x.addr, x.town].filter(Boolean).join(", ")).join("\n")}
+`;
+}
+
+function morePrompt(d, m, y, p, man, notes, lifeOnly, known, film, hall, places) {
   const ind = isIndia(p, y), n = y * 10000 + m * 100 + d, st = p.state || p.country, L = hitLabels(y, p);
   const money = ind ? (n < 19570401 ? "Money is rupees, annas and pies (1 rupee = 16 annas = 192 pies). \"cur\" is \"\u20B9\"; amt is in rupees, so 2 annas = 0.125." : "Money is rupees and paise. \"cur\" is \"\u20B9\"; amt is in rupees.")
                     : "Use the money really used there then; \"cur\" is its symbol; amt is a decimal in the main unit.";
@@ -247,7 +256,7 @@ Write ${lifeOnly ? "ONE part" : "FOUR parts"}.
 ${lifeOnly ? "" : `${ind ? "Start dates to respect: Dalda 1937; All India Radio 1936 (Jalandhar station 1948); Vividh Bharati 1957, its radio ads 1967; Doordarshan in Delhi 1959, seen in Punjab from Amritsar 1973; TV ads 1976; first big serial Hum Log 1984; satellite channels 1991-92. " : ""}HITS: exactly 3 items, labels in this order: "${L[0]}"; "${L[1]}"; "${L[2]}". Real ones that people there knew at that date, released or running on or before it. Title and singer / makers / brand only; never quote lyrics. If TV was not yet common there, say how people watched. Check that the brand, serial or song had really been launched by that date. If you are not sure of a real one, leave title empty and say in the note what was usual then.
 ${known ? `DARK: write about exactly this checked event and no other: ${known[1]}. Take facts and numbers only from this line and the notes; if a detail is not there, leave it out. If it was some time before the travel date, tell it as something people still talk about. Nothing that happened after the travel date.` : `DARK: one big, real, bad event that happened INSIDE ${st} itself, hit all or most of it and filled its newspapers: disaster, famine, epidemic, massacre, riot, crash, crackdown. An event in another state or country is wrong. It must be ON OR BEFORE ${d} ${MONTHS[m-1]} ${y}, as close to it as possible, and be well documented; go back years or decades if needed and give the true date. Give a death toll only if a note above gives it. Never invent an event; if you know none, set title to "not recorded".`} Neutral and factual: blame no community, no gore.
 `}${lifeOnly ? "" : `CINEMA: the small advertisement a local ${y < 1914 ? "travelling bioscope, circus or theatre company" : "cinema"} would have put in the newspaper that day. ${y < 1914 ? "Describe the kind of show and its star turn, without inventing a company or person's name." : (film ? "The film is exactly this one: " + film.title + ". From Wikipedia: " + film.text + " Take stars and director only from that text." : "Pick a real film released at least a year before " + d + " " + MONTHS[m-1] + " " + y + " (small towns got films late). Say who starred, only names you are sure of.")} Do not name any hall. ${seats(y, p, hall) ? "Exactly three seat classes, cheapest first: Dress Circle (the cheapest), then Balcony, then Box (the dearest)," : "The seat classes used there then, cheapest first,"} with believable prices for that exact time and town. Show times.
-`}LIFE: a newspaper feature on one ordinary, IMAGINED man and his whole day, from waking to sleep. He is ${man.name ? man.name : "a man with a common local name of that time starting with " + man.letter + " (or near it)"}, age ${man.age}, ${man.work}, ${man.purse}. Eight moments through the day. Show what he eats, wears, how he travels, his work, who he meets, what he hears or worries about, how the evening goes. Concrete small details of that place and season, warm plain English, no preaching. Most moments include something he pays for (or earns) with a believable price for that exact time. ${money}
+`}LIFE: a newspaper feature on one ordinary, IMAGINED man and his whole day, from waking to sleep. He is ${man.name ? man.name : "a man with a common local name of that time starting with " + man.letter + " (or near it)"}, age ${man.age}, ${man.work}, ${man.purse}. Eight moments through the day. Show what he eats, wears, how he travels, his work, who he meets, what he hears or worries about, how the evening goes. Concrete small details of that place and season, warm plain English, no preaching. ${placeRule(places, p)} Most moments include something he pays for (or earns) with a believable price for that exact time. ${money}
 
 Respond with ONLY valid JSON:
 {${lifeOnly ? "" : `
@@ -255,7 +264,7 @@ Respond with ONLY valid JSON:
  "cinema": {"film":"...","lang":"language, or silent","stars":"up to 3 names","maker":"director or company, or empty","shows":["3:00 PM"],"tickets":[{"seat":"...","price":"as printed then"}]},
  "dark": {"title":"max 9 words","iso":"YYYY-MM-DD true date, use 01 for an unknown day","date":"true date or month and year","where":"...","story":"60 to 80 words","why":"why everyone talked about it, max 20 words"},`}
  "life": {"name":"...","age":${man.age},"work":"...","home":"short","earns":"what he earns, with period","title":"headline max 9 words","intro":"2 sentences","cur":"...",
-   "day":[ 8 items, each {"time":"5:00 AM","text":"25 to 40 words","buy":"thing paid for, or empty","price":"price as people said it then, or empty","amt":number he pays, 0 if nothing or if he earns} ],
+   "day":[ 8 items, each {"time":"5:00 AM","text":"25 to 40 words","at":number of the listed place he is at, or 0,"buy":"thing paid for, or empty","price":"price as people said it then, or empty","amt":number he pays, 0 if nothing or if he earns} ],
    "close":"1 or 2 sentences"},
  "refs": [numbers of the notes you really used]
 }`;
@@ -344,14 +353,15 @@ export default async req => {
   if (part === "more" || part === "life") {
     const t0 = Date.now(), lifeOnly = part === "life", v = Math.min(20, Math.max(1, int("v") || 1));
     const n = y * 10000 + m * 100 + d, known = lifeOnly ? null : knownDark(n, p);
-    const mine = lifeOnly ? null : listedHall(d, m, y, p);
+    const mine = listedHall(d, m, y, p);
     const other = lifeOnly || (mine && mine.km < 40) ? null : wikidataHall(d, m, y, p).catch(e => { console.log("halls:", e.message); return null; });
-    const [notes, film] = await Promise.all([readUp(m, y, p, lifeOnly, known).catch(() => []), lifeOnly ? null : findFilm(d, m, y, p).catch(() => null)]);
+    const [places, notes, film] = await Promise.all([findPlaces(d, m, y, p, v, mine).catch(e => { console.log("places:", e.message); return []; }), readUp(m, y, p, lifeOnly, known).catch(() => []), lifeOnly ? null : findFilm(d, m, y, p).catch(() => null)]);
     console.log("film:", film && film.title + " " + film.out, "notes:", notes.map(x => x.title).join(" | "));
     const okMore = x => x.life && Array.isArray(x.life.day) && x.life.day.length >= 5 && (lifeOnly || (Array.isArray(x.hits) && x.hits.length === 3 && x.dark && x.dark.title));
-    const res = await race(MODELS.map(x => [x, false]), morePrompt(d, m, y, p, drawMan(d, m, y, p, v), notes, lifeOnly, known, film, mine), okMore, LIMIT - (Date.now() - t0));
+    const res = await race(MODELS.map(x => [x, false]), morePrompt(d, m, y, p, drawMan(d, m, y, p, v), notes, lifeOnly, known, film, mine, places), okMore, LIMIT - (Date.now() - t0));
     if (!res.win) return fail(res);
     const w = res.win.page, refs = (Array.isArray(w.refs) ? w.refs : []).map(i => notes[i - 1]).filter(Boolean).slice(0, 6).map(x => ({ title: x.title, uri: x.uri }));
+    pinPlaces(w.life.day, places);
     if (!lifeOnly) {
       hitLabels(y, p).forEach((l, i) => { if (w.hits[i]) w.hits[i].label = l; });
       const iso = +String(w.dark.iso || "").replace(/\D/g, "").slice(0, 8);
@@ -361,7 +371,7 @@ export default async req => {
       const names = seats(y, p, mine), t = w.cinema.tickets;
       if (names && Array.isArray(t)) w.cinema.tickets = names.map(k => t.find(x => x && String(x.seat).toLowerCase().includes(k.toLowerCase()))).filter(Boolean).map(x => ({ seat: names.find(k => String(x.seat).toLowerCase().includes(k.toLowerCase())), price: x.price }));
       const o = await other, h = o && (!mine || o.km < mine.km) ? o : mine;
-      Object.assign(w.cinema, { strip: "", hall: h ? h.hall : "", town: h ? h.town : "", hallNote: hallNote(h, y, p), hallSrc: h ? h.src : null, poster: film ? film.img : null, filmUri: film ? film.uri : "" });
+      Object.assign(w.cinema, { strip: "", hall: h ? h.hall : "", town: h ? [h.addr, h.town].filter(Boolean).join(", ") : "", hallNote: hallNote(h, y, p), hallSrc: h ? h.src : null, poster: film ? film.img : null, filmUri: film ? film.uri : "" });
     }
     if (w.cinema && isIndia(p, y) && Array.isArray(w.cinema.tickets)) for (const t of w.cinema.tickets) if (t && !/[a-z\u20B9]/i.test(String(t.price))) t.price = "\u20B9" + String(t.price).trim();
     if (!film && w.cinema && w.cinema.film && y >= 1914) {
