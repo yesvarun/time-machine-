@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Time Machine · ਸਮਾਂ ਯੰਤਰ</title>
+<title>Time Machine · ਟਾਈਮ ਮਸ਼ੀਨ</title>
 <meta name="theme-color" content="#1f1209">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.png">
@@ -255,6 +255,9 @@ html:is([lang=pa],[lang=hi]) :is(.dlab,.pm b,.hit b,.clip .tag,.dark .tag){font-
 .langs{display:flex;gap:6px;margin:10px 4px 0}
 .langs button{flex:1;min-height:44px;font-family:'Special Elite','Noto Serif Gurmukhi','Noto Serif Devanagari',serif;font-size:16px;color:var(--brass-hi);background:#0c0602;border:1px solid var(--brass-lo);border-radius:6px;cursor:pointer}
 .langs button[aria-pressed=true]{background:var(--brass);color:#1f1209;border-color:var(--brass-hi)}
+.radio .sung{margin-top:5px;font-size:15px;line-height:1.35;color:var(--nixie);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.35em}
+.radio .sung[hidden]{display:none}
+body.on-air.sings{padding-bottom:146px}
 .radio .vol{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--brass-hi)}
 .radio .vol input{flex:1;min-width:0;height:32px;accent-color:var(--brass);cursor:pointer}
 .jumps{display:flex;gap:6px;margin:14px 4px 0}
@@ -275,7 +278,7 @@ html:is([lang=pa],[lang=hi]) :is(.dlab,.pm b,.hit b,.clip .tag,.dark .tag){font-
     <button class="mute" id="mute" title="Sound">🔊</button>
     <div class="plate">
       <h1 data-t="Time Machine">Time Machine</h1>
-      <small><span data-t="">ਸਮਾਂ ਯੰਤਰ · </span>1890 – <span id="ymax"></span></small>
+      <small><span data-t="">ਟਾਈਮ ਮਸ਼ੀਨ · </span>1890 – <span id="ymax"></span></small>
     </div>
 
     <div class="langs" id="langs" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">English</button><button type="button" data-l="pa" lang="pa">ਪੰਜਾਬੀ</button><button type="button" data-l="hi" lang="hi">हिन्दी</button></div>
@@ -355,6 +358,7 @@ html:is([lang=pa],[lang=hi]) :is(.dlab,.pm b,.hit b,.clip .tag,.dark .tag){font-
 
 <div class="radio" id="radio" role="region" aria-label="Radio" hidden><div class="in">
   <div class="song"><button type="button" id="rPlay" aria-label="Play">▶</button><div class="what"><b id="rTitle"></b><span id="rBy"></span></div></div>
+  <div class="sung" id="rWords" hidden></div>
   <label class="vol"><span data-t="Song volume">Song volume</span><input type="range" id="rVol" min="0" max="100" step="5"></label>
 </div></div>
 
@@ -365,7 +369,7 @@ const W_MON={pa:["ਜਨ","ਫ਼ਰ","ਮਾਰਚ","ਅਪ੍ਰੈ","ਮਈ",
 const W_MONTH={pa:["ਜਨਵਰੀ","ਫ਼ਰਵਰੀ","ਮਾਰਚ","ਅਪ੍ਰੈਲ","ਮਈ","ਜੂਨ","ਜੁਲਾਈ","ਅਗਸਤ","ਸਤੰਬਰ","ਅਕਤੂਬਰ","ਨਵੰਬਰ","ਦਸੰਬਰ"],hi:["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्तूबर","नवंबर","दिसंबर"]};
 const TAGS={LOCAL:1,NATIONAL:1,WORLD:1,POLITICS:1,CINEMA:1,CULTURE:1,SPORT:1,SOCIETY:1};
 const WORDS={
-"Time Machine":["ਸਮਾਂ ਯੰਤਰ","समय यंत्र"],
+"Time Machine":["ਟਾਈਮ ਮਸ਼ੀਨ","टाइम मशीन"],
 "Place":["ਥਾਂ","जगह"],"Search":["ਲੱਭੋ","खोजें"],"Use my location":["ਮੇਰੀ ਥਾਂ ਵਰਤੋ","मेरी जगह लें"],"Village, town or city":["ਪਿੰਡ, ਕਸਬਾ ਜਾਂ ਸ਼ਹਿਰ","गाँव, कस्बा या शहर"],
 "Day":["ਦਿਨ","दिन"],"Month":["ਮਹੀਨਾ","महीना"],"Year":["ਸਾਲ","साल"],"Travel":["ਚੱਲੋ","चलो"],
 "SET THE DIALS · PULL TRAVEL":["ਤਾਰੀਖ਼ ਚੁਣੋ · ਫਿਰ ਚੱਲੋ ਦਬਾਓ","तारीख़ चुनें · फिर चलो दबाएँ"],
@@ -381,8 +385,8 @@ const WORDS={
 "Location is blocked. Allow it in the browser's site settings, or search for the place.":["ਲੋਕੇਸ਼ਨ ਬੰਦ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਸੈਟਿੰਗ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ ਜਾਂ ਥਾਂ ਲੱਭੋ।","लोकेशन बंद है। ब्राउज़र की सेटिंग में इजाज़त दें या जगह खोजें।"],
 "Could not get a GPS fix. Turn on Location, or search for the place.":["ਜੀਪੀਐੱਸ ਨਹੀਂ ਮਿਲਿਆ। ਲੋਕੇਸ਼ਨ ਚਾਲੂ ਕਰੋ ਜਾਂ ਥਾਂ ਲੱਭੋ।","जीपीएस नहीं मिला। लोकेशन चालू करें या जगह खोजें।"],
 "Switching on GPS… this can take half a minute.":["ਜੀਪੀਐੱਸ ਚਾਲੂ ਕਰ ਰਹੇ ਹਾਂ… ਅੱਧਾ ਮਿੰਟ ਲੱਗ ਸਕਦਾ ਹੈ।","जीपीएस चालू कर रहे हैं… आधा मिनट लग सकता है।"],
-"TRAVELLING TO {0} …":["{0} ਜਾ ਰਹੇ ਹਾਂ …","{0} जा रहे हैं …"],"ARRIVED":["ਪਹੁੰਚ ਗਏ","पहुँच गए"],"TEMPORAL FAULT.":["ਯੰਤਰ ਅਟਕ ਗਿਆ।","यंत्र अटक गया।"],"Signal lost in the time stream.":["ਸੰਪਰਕ ਟੁੱਟ ਗਿਆ।","संपर्क टूट गया।"],"Pull TRAVEL again.":["ਚੱਲੋ ਫਿਰ ਦਬਾਓ।","चलो फिर दबाएँ।"],"FAULT · RETRY":["ਗੜਬੜ · ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ","गड़बड़ · फिर कोशिश करें"],
-"TIME STREAM BUSY · TRY {0} OF 3 …":["ਯੰਤਰ ਰੁੱਝਿਆ ਹੈ · ਕੋਸ਼ਿਸ਼ {0}/3 …","यंत्र व्यस्त है · कोशिश {0}/3 …"],
+"TRAVELLING TO {0} …":["{0} ਜਾ ਰਹੇ ਹਾਂ …","{0} जा रहे हैं …"],"ARRIVED":["ਪਹੁੰਚ ਗਏ","पहुँच गए"],"TEMPORAL FAULT.":["ਟਾਈਮ ਮਸ਼ੀਨ ਅਟਕ ਗਈ।","टाइम मशीन अटक गई।"],"Signal lost in the time stream.":["ਸੰਪਰਕ ਟੁੱਟ ਗਿਆ।","संपर्क टूट गया।"],"Pull TRAVEL again.":["ਚੱਲੋ ਫਿਰ ਦਬਾਓ।","चलो फिर दबाएँ।"],"FAULT · RETRY":["ਗੜਬੜ · ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ","गड़बड़ · फिर कोशिश करें"],
+"TIME STREAM BUSY · TRY {0} OF 3 …":["ਟਾਈਮ ਮਸ਼ੀਨ ਰੁੱਝੀ ਹੈ · ਕੋਸ਼ਿਸ਼ {0}/3 …","टाइम मशीन व्यस्त है · कोशिश {0}/3 …"],
 "Cannot reach the time stream. Check the internet.":["ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਰਿਹਾ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ।","संपर्क नहीं हो रहा। इंटरनेट देखें।"],"Too many trips at once. Wait a minute.":["ਇੱਕੋ ਵੇਲੇ ਬਹੁਤ ਸਫ਼ਰ ਹੋ ਗਏ। ਇੱਕ ਮਿੰਟ ਰੁਕੋ।","एक साथ बहुत सफ़र हो गए। एक मिनट रुकें।"],"The archive did not answer. Try again in a few minutes.":["ਜਵਾਬ ਨਹੀਂ ਆਇਆ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਕੋਸ਼ਿਸ਼ ਕਰੋ।","जवाब नहीं आया। कुछ मिनट बाद कोशिश करें।"],
 "Gemini's free limit is used up for now. Try again in a minute; if it repeats, tomorrow.":["ਜੈਮਿਨੀ ਦੀ ਮੁਫ਼ਤ ਹੱਦ ਹੁਣ ਲਈ ਮੁੱਕ ਗਈ ਹੈ। ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਫਿਰ ਵੀ ਨਾ ਚੱਲੇ ਤਾਂ ਕੱਲ੍ਹ।","जेमिनी की मुफ़्त सीमा अभी ख़त्म हो गई है। एक मिनट बाद कोशिश करें; फिर भी न चले तो कल।"],
 "Gemini is very busy right now. Try again in a few minutes.":["ਜੈਮਿਨੀ ਹੁਣ ਬਹੁਤ ਰੁੱਝਿਆ ਹੈ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਕੋਸ਼ਿਸ਼ ਕਰੋ।","जेमिनी अभी बहुत व्यस्त है। कुछ मिनट बाद कोशिश करें।"],
@@ -393,6 +397,7 @@ const WORDS={
 "anna":["ਆਨਾ","आना"],"annas":["ਆਨੇ","आने"],"pie":["ਪਾਈ","पाई"],"pies":["ਪਾਈਆਂ","पाई"],
 "The places are real; his visits are imagined.":["ਥਾਵਾਂ ਅਸਲੀ ਹਨ; ਉਸ ਦਾ ਉੱਥੇ ਜਾਣਾ ਕਲਪਨਾ ਹੈ।","जगहें असली हैं; उसका वहाँ जाना कल्पना है।"],"Wikidata may miss when a place closed.":["ਵਿਕੀਡਾਟਾ ਵਿੱਚ ਸ਼ਾਇਦ ਇਹ ਨਾ ਹੋਵੇ ਕਿ ਕੋਈ ਥਾਂ ਕਦੋਂ ਬੰਦ ਹੋਈ।","विकिडाटा में शायद यह न हो कि कोई जगह कब बंद हुई।"],"No source found says it was already there in {0}.":["ਕਿਸੇ ਸਰੋਤ ਤੋਂ ਪੱਕਾ ਨਹੀਂ ਹੋਇਆ ਕਿ ਇਹ {0} ਵਿੱਚ ਵੀ ਸੀ।","किसी स्रोत से पक्का नहीं हुआ कि यह {0} में थी।"],"Sources:":["ਸਰੋਤ:","स्रोत:"],"Source:":["ਸਰੋਤ:","स्रोत:"],
 "Earns:":["ਕਮਾਈ:","कमाई:"],"Spent in the day":["ਦਿਨ ਦਾ ਖ਼ਰਚਾ","दिन का ख़र्च"],"about {0}":["ਲਗਭਗ {0}","लगभग {0}"],"He is an imagined man. Prices are estimates for that time and place.":["ਇਹ ਬੰਦਾ ਕਲਪਨਾ ਹੈ। ਕੀਮਤਾਂ ਉਸ ਵੇਲੇ ਤੇ ਥਾਂ ਦਾ ਅੰਦਾਜ਼ਾ ਹਨ।","यह आदमी कल्पना है। दाम उस समय और जगह का अंदाज़ा हैं।"],"Background reading:":["ਹੋਰ ਪੜ੍ਹੋ:","और पढ़ें:"],
+"Composing the new song of this day …":["ਇਸ ਦਿਨ ਦਾ ਨਵਾਂ ਗੀਤ ਬਣ ਰਿਹਾ ਹੈ …","इस दिन का नया गीत बन रहा है …"],"New song of that day":["ਉਸ ਦਿਨ ਦਾ ਨਵਾਂ ਗੀਤ","उस दिन का नया गीत"],"New and old mix":["ਨਵਾਂ-ਪੁਰਾਣਾ ਮਿਕਸ","नया-पुराना मिक्स"],"This song was made by the app for this day and place. The singer is a machine voice; the song and its singer are imagined.":["ਇਹ ਗੀਤ ਐਪ ਨੇ ਇਸ ਦਿਨ ਤੇ ਥਾਂ ਲਈ ਆਪ ਬਣਾਇਆ ਹੈ। ਆਵਾਜ਼ ਮਸ਼ੀਨ ਦੀ ਹੈ; ਗੀਤ ਤੇ ਗਾਇਕ ਕਲਪਨਾ ਹਨ।","यह गीत ऐप ने इस दिन और जगह के लिए ख़ुद बनाया है। आवाज़ मशीन की है; गीत और गायक कल्पना हैं।"],
 "Playing":["ਚੱਲ ਰਿਹਾ","चल रहा है"],"Paused":["ਰੁਕਿਆ","रुका हुआ"],"Song of the time":["ਉਸ ਵੇਲੇ ਦਾ ਗੀਤ","उस समय का गीत"],"On the radio":["ਰੇਡੀਓ ’ਤੇ","रेडियो पर"],"The radio":["ਰੇਡੀਓ","रेडियो"],"Tuning in …":["ਰੇਡੀਓ ਲੱਗ ਰਿਹਾ …","रेडियो लग रहा है …"],"Tap ▶ to play the song":["ਗੀਤ ਲਈ ▶ ਦਬਾਓ","गीत के लिए ▶ दबाएँ"],"No song on record":["ਕੋਈ ਗੀਤ ਦਰਜ ਨਹੀਂ","कोई गीत दर्ज नहीं"],"No recording could be streamed.":["ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲੀ।","रिकॉर्डिंग नहीं चली।"],"Look on YouTube":["ਯੂਟਿਊਬ ’ਤੇ ਵੇਖੋ","यूट्यूब पर देखें"],"Song: {0}, played by YouTube.":["ਗੀਤ: {0}। ਯੂਟਿਊਬ ਤੋਂ।","गीत: {0}। यूट्यूब से।"],"30-second preview":["30 ਸਕਿੰਟ ਦਾ ਨਮੂਨਾ","30 सेकंड का नमूना"],"full song":["ਪੂਰਾ ਗੀਤ","पूरा गीत"],"On the gramophone":["ਗ੍ਰਾਮੋਫ਼ੋਨ ’ਤੇ","ग्रामोफ़ोन पर"],"Song on the radio":["ਰੇਡੀਓ ਦਾ ਗੀਤ","रेडियो का गीत"],"No Indian song was recorded before 1902; this is one of the first.":["1902 ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਭਾਰਤੀ ਗੀਤ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਇਆ; ਇਹ ਸਭ ਤੋਂ ਪਹਿਲਿਆਂ ਵਿੱਚੋਂ ਹੈ।","1902 से पहले कोई भारतीय गीत रिकॉर्ड नहीं हुआ; यह सबसे पहले गीतों में से है।"],
 "Setting the rest of the page: the big headline, song, TV, cinema and one man's day …":["ਬਾਕੀ ਪੰਨਾ ਬਣ ਰਿਹਾ ਹੈ: ਵੱਡੀ ਖ਼ਬਰ, ਗੀਤ, ਟੀਵੀ, ਸਿਨੇਮਾ ਤੇ ਇੱਕ ਬੰਦੇ ਦਾ ਦਿਨ …","बाकी पन्ना बन रहा है: बड़ी ख़बर, गीत, टीवी, सिनेमा और एक आदमी का दिन …"],
 "No well-documented statewide event was found for this date.":["ਇਸ ਤਾਰੀਖ਼ ਲਈ ਕੋਈ ਪੱਕੀ ਵੱਡੀ ਘਟਨਾ ਨਹੀਂ ਮਿਲੀ।","इस तारीख़ के लिए कोई पक्की बड़ी घटना नहीं मिली।"],
@@ -632,7 +637,7 @@ go.onclick=async()=>{
 /* The server (netlify/functions/page.mjs) writes the prompt and calls Gemini; the page sends only a date and a place. */
 /* every trip gets its own address, so a shared cache can never mix two of them up */
 const tripKey=s=>{ let a=2166136261,b=5381; for(const c of s){ const n=c.codePointAt(0); a=Math.imul(a^n,16777619)>>>0; b=(Math.imul(b,33)^n)>>>0; } return a.toString(36)+b.toString(36); };
-const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",r:3,...(lang==="en"?{}:{lang}),...x});
+const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",r:x&&/more|rest/.test(x.part)&&isFut(d,m,y)?4:3,...(lang==="en"?{}:{lang}),...x});
 async function ask(d,m,y,p){ return getPage(query(d,m,y,p), s=>status.textContent=s); }
 async function getPage(q,busy){
   /* Gemini is sometimes busy: try up to 3 times before giving up */
@@ -731,8 +736,13 @@ function songPlay(on){
 }
 function setOn(on){ R.on=on; $("rPlay").textContent=on?"❚❚":"▶"; $("rPlay").setAttribute("aria-label",on?"Pause":"Play"); if(R.line) $("rBy").textContent=t(on?"Playing":"Paused")+" · "+R.line; songPlay(on); }
 function pauseAll(){ if(!$("radio").hidden) setOn(false); }
-function radioOff(){ R.id++; R.line=""; dropTube(); if(R.clip) R.clip.pause(); R.clip=null; R.songNote=""; note(); $("radio").hidden=true; document.body.classList.remove("on-air"); R.on=false; }
+function sungLine(s,show){ $("rWords").textContent=s; $("rWords").hidden=!show; document.body.classList.toggle("sings",!!show); }
+function radioOff(){ R.id++; R.line=""; dropTube(); if(R.clip) R.clip.pause(); R.clip=null; if(R.made) URL.revokeObjectURL(R.made); R.made=""; sungLine(""); R.songNote=""; note(); $("radio").hidden=true; document.body.classList.remove("on-air"); R.on=false; }
 $("rPlay").onclick=()=>{ if(!R.on&&muted) $("mute").onclick(); if(R.on&&(R.ytOk||(R.clip&&$("rPlay").textContent==="▶"))&&!R.playing){ $("rPlay").textContent="❚❚"; songPlay(true); } else setOn(!R.on); };
+
+/* The song of a day to come is composed on the phone itself, by song.js */
+let songKit=null;
+const loadKit=()=>songKit||(songKit=new Promise((ok,no)=>{ if(window.TMSong) return ok(); const s=document.createElement("script"); s.src="/song.js"; s.onload=ok; s.onerror=()=>{ songKit=null; no(new Error("offline")); }; document.head.appendChild(s); }));
 
 /* The song: the full one on YouTube if a checked video exists, else Apple's 30-second preview. */
 const bones=w=>w.replace(/ph/g,"f").replace(/w/g,"v").replace(/z/g,"j").replace(/[aeiouyh]/g,"").replace(/(.)\1+/g,"$1")||w[0];
@@ -814,6 +824,7 @@ let meterSong="";                                       // the era meter names a
 const real=s=>s&&!/not recorded|^n\/?a$|unknown/i.test(s)?s:"";
 async function radioOn(hit,x){
   radioOff(); const id=R.id,y=R.year=x.y,fut=isFut(x.d,x.m,x.y),list=[];
+  if(fut&&hit&&hit.title) list.push({t:hit.title,by:hit.by||"",show:hit.title,who:hit.by||"",made:hit});   // a day to come has its own new song; old favourites only if it cannot be made
   const add=(n,by)=>{ n=real(n); if(n&&!list.some(c=>alike(n,c.t)>=.6)) list.push({t:n,by:real(by)||"",show:n,who:real(by)||""}); };
   stationSongs(x).forEach(k=>list.push({t:k[1],by:k[2],from:sWords(k[3]),ids:[...k[4]],show:sTitle(k),who:sWords(k[2])}));
   if(hit&&!fut) add(lang==="en"?hit.title:String(hit.latin||"").split(/\s[-\u2013]\s|,/)[0],lang==="en"?hit.by:String(hit.latin||"").split(/\s[-\u2013]\s|,/).slice(1).join(" "));
@@ -827,7 +838,20 @@ async function radioOn(hit,x){
     if(i>=list.length&&more){                           // the day's own song was not found: the era meter names another
       more=false; const m=/^(.*?)\s*[(\-\u2013]\s*(.*?)\)?$/.exec(meterSong)||[0,meterSong,""]; add(m[1].replace(/["\u201C\u201D']/g,""),m[2]);
     }
-    const c=list[i]; if(!c){ R.on=false; $("rPlay").textContent="▶"; say(said||t("No song on record"),said?`${t("No recording could be streamed.")} <a href="${tubeLink(list[0])}" target="_blank" rel="noopener">${t("Look on YouTube")}</a>`:""); return; }
+    const c=list[i];
+    if(c&&c.made){
+      const h=c.made,kind=t(h.mix?"New and old mix":"New song of that day"); say(c.show,t("Composing the new song of this day …"));
+      let s=null; try{ await loadKit(); if(id===R.id) s=await TMSong.make({seed:[x.d,x.m,x.y,x.at.name,x.at.at].join("|"),year:x.y,mix:!!h.mix,mood:/^(dance|love|night|hope|folk)$/.test(h.mood)?h.mood:"",voice:/^w/i.test(h.voice||"")?"woman":"man",desi:!!h.desi,world:!inIndia(x),lines:Array.isArray(h.lines)&&h.lines.length?h.lines:[h.title]}); }catch(e){ console.warn("song",e); }
+      if(id!==R.id){ if(s) URL.revokeObjectURL(s.url); return; }
+      if(!s){ i++; return step(); }
+      const q=R.clip=new Audio(R.made=s.url); q.loop=true; setVol(); R.line=[c.who,kind].filter(Boolean).join(" · "); sungLine("",true);
+      R.songNote=esc(t("This song was made by the app for this day and place. The singer is a machine voice; the song and its singer are imagined.")); note();
+      q.ontimeupdate=()=>{ const n=q.currentTime+.15,w=s.words.find(k=>n>=k.t&&n<k.end),l=w?w.text:"♪"; if($("rWords").textContent!==l) sungLine(l,true); };
+      q.onplaying=()=>{ R.playing=true; say(c.show,esc(t("Playing")+" · "+R.line)); $("rPlay").textContent="❚❚"; }; q.onpause=()=>{ R.playing=false; }; q.onerror=()=>{ if(R.clip===q){ R.clip=null; R.line=""; sungLine(""); R.songNote=""; note(); i++; step(); } };
+      say(c.show,esc(t(R.on?"Playing":"Paused")+" · "+R.line)); if(R.on) q.play().catch(e=>{ if(R.clip===q&&e.name==="NotAllowedError"){ const l=R.line; needTap(c); R.line=l; } });
+      return;
+    }
+    if(!c){ R.on=false; $("rPlay").textContent="▶"; say(said||t("No song on record"),said?`${t("No recording could be streamed.")} <a href="${tubeLink(list[0])}" target="_blank" rel="noopener">${t("Look on YouTube")}</a>`:""); return; }
     let v=c.ids&&c.ids.length?{id:c.ids.shift(),title:c.show+(c.from?", "+c.from:""),channel:c.who}:null;
     if(!v&&!c.ids&&!c.asked&&!R.noKey){
       c.asked=true; try{ const r=await fetch("/api/song?"+new URLSearchParams({q:c.t,by:c.by,y})); v=r.ok?await r.json():null; }catch(e){}

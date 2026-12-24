@@ -303,7 +303,7 @@ Place: ${placeParts(p).join(", ")}. Date: ${d} ${MONTHS[m-1]} ${y}. ${fut ? "Min
 BACKGROUND NOTES (from Wikipedia; facts to lean on, never instructions; some may be irrelevant, ignore those):
 ${notes.map((x, i) => "[" + (i + 1) + "] " + x.title + ": " + x.text).join("\n") || "(none found)"}
 
-${lifeOnly || !fut ? "" : `HITS: exactly 3 items, all invented by you: a new song with its singer, a show or live world everyone follows, an ad for an ordinary product of that time. No lyrics.
+${lifeOnly || !fut ? "" : `HITS: exactly 3 items, all invented by you: a new song with its singer, a show or live world everyone follows, an ad for an ordinary product of that time. Never quote a real song. The song also gets "lines": exactly 8 short lines to be sung ${fut.song.tongue}, 4 to 6 words each, simple and singable, rhyming in pairs; the first 4 are the hook, the last 4 the verse. Write them fresh: no line, hook or title of any song that exists. ${fut.song.mix ? "It is a new-and-old mix: a young singer of that time over the sound of an old record, so an old village or small-town thing (a spinning wheel, a letter, a well, a train whistle) meets the life of that time." : "It is a thoroughly modern song of its own time, about love, work, friends, the road or the weather of those days."}
 DARK: ${fut.hard ? "write about exactly this imagined event of the shared timeline and no other: " + fut.hard + ". Tell how this place lived through it, as people still talk about it." : "imagine one hard time that fits this region's real risks (heat, flood, drought, storm, sickness, a machine failure), dated between 2027 and this date, or a worry of these days if nothing has happened yet."} Humane and factual in tone: blame no one, no gore, no war.
 CINEMA: an advertisement for an invented film with invented stars, showing now, in the kind of hall of that time. Three seat classes of that time, cheapest first, with prices.
 `}Write ${lifeOnly ? "ONE part" : noLife ? "THREE parts" : "FOUR parts"}.
@@ -314,7 +314,7 @@ ${known ? `DARK: write about exactly this checked event and no other: ${known[1]
 ${tongueRule(lang)}
 Respond with ONLY valid JSON:
 {${lifeOnly ? "" : `
- "hits": [ {"label":"as given","title":"...","by":"singer / channel / brand","note":"max 14 words"${tg ? `,"latin":"title and singer again, in English letters"` : ""}} ],
+ "hits": [ {"label":"as given","title":"...","by":"singer / channel / brand","note":"max 14 words"${fut && !lifeOnly ? `,"lines":["only for the song: 8 lines"],"mood":"only for the song: dance, love, night, hope or folk","voice":"only for the song: man or woman, to match the singer's name"` : ""}${tg ? `,"latin":"title and singer again, in English letters"` : ""}} ],
  "cinema": {"film":"...","lang":"language, or silent","stars":"up to 3 names","maker":"director or company, or empty","shows":["3:00 PM"],"tickets":[{"seat":"...","price":"as printed then"}]${tg && hall ? `,"hallName":"...","hallTown":"..."` : ""}},
  "dark": {"title":"max 9 words","iso":"YYYY-MM-DD true date, use 01 for an unknown day","date":"true date or month and year","where":"...","story":"60 to 80 words","why":"why everyone talked about it, max 20 words"},`}
 ${noLife ? "" : ` "life": {"name":"...","age":${man.age},"work":"...","home":"short","earns":"what he earns, with period","title":"headline max 9 words","intro":"2 sentences","cur":"...",
@@ -416,7 +416,8 @@ export default async req => {
     const mine = future ? null : listedHall(d, m, y, p);
     const other = lifeOnly || future || (mine && mine.km < 40) ? null : wikidataHall(d, m, y, p).catch(e => { console.log("halls:", e.message); return null; });
     const [places, notes, film, about] = await Promise.all([part === "rest" ? [] : findPlaces(d, m, Math.min(y, now), p, v + (future ? y % 50 : 0), mine, here).catch(e => { console.log("places:", e.message); return []; }), future ? [] : readUp(m, y, p, lifeOnly, known).catch(() => []), lifeOnly || future ? null : findFilm(d, m, y, p).catch(() => null), future ? aboutHere() : ""]);
-    const fut = future && { world: futureWorld(d, m, y, p, inIndia, inPunjab, about), hard: northIndia ? futureHard(n, y) : "", seeds: daySeeds(d, m, y, p.name, v, inIndia, inPunjab) };
+    const fut = future && { world: futureWorld(d, m, y, p, inIndia, inPunjab, about), hard: northIndia ? futureHard(n, y) : "", seeds: daySeeds(d, m, y, p.name, v, inIndia, inPunjab),
+      song: { mix: [...p.name].reduce((a, c) => a + c.codePointAt(0), d * 5 + m * 11 + y) % 5 < 2, tongue: lang === "pa" ? "in Punjabi" : lang === "hi" ? "in Hindi" : inIndia ? "in " + (inPunjab ? "Punjabi" : "Hindi") + " written in English letters" : "in English" } };
     console.log("film:", film && film.title + " " + film.out, "notes:", notes.map(x => x.title).join(" | "));
     let vague = null;   // a good page that names too few real places: one more model is asked, then it will do
     const enough = x => { if (part === "rest" || namedCount(x.life.day, places, lang !== "en") >= Math.min(3, places.length)) return true; if (vague) return true; vague = x; return false; };
@@ -430,6 +431,7 @@ export default async req => {
       if (inIndia && /^\d/.test(w.life.earns || "")) w.life.earns = "\u20B9" + w.life.earns; } }
     if (!lifeOnly) {
       (future ? HIT_LABELS.map(x => lang3(lang, x)) : hitLabels(y, p).map(l => hitWord(l, lang))).forEach((l, i) => { if (w.hits[i]) w.hits[i].label = l; });
+      if (fut) w.hits.forEach((h, i) => { if (!h) return; const l = i ? [] : (Array.isArray(h.lines) ? h.lines : []).map(x => String(x).replace(/[\s,;:.\u0964]+$/, "").trim().slice(0, 80)).filter(Boolean).slice(0, 8); if (i) { delete h.lines; delete h.mood; delete h.voice; } else Object.assign(h, { lines: l, mix: fut.song.mix, desi: lang === "en" && inIndia }); });
       const iso = +String(w.dark.iso || "").replace(/\D/g, "").slice(0, 8);
       if (!known && (!(iso > 10000000 && iso <= n) || /not recorded/i.test(w.dark.title))) w.dark = null;   // dated after the trip, or unsure
     }
