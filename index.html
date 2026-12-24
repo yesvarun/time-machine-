@@ -589,7 +589,7 @@ async function loadMore(d,m,y,at){
     if(c) $("cineBox").innerHTML=`<div class="cine"><div class="hall">${esc(c.hall)}</div><div class="town">${esc(c.town)}</div><span class="now">${y<1914?"TONIGHT":"NOW SHOWING"}</span>
       <div class="film">${esc(c.film)}</div>${c.stars?`<div class="stars">${esc(c.stars)}</div>`:""}<div class="maker">${esc([c.maker,c.lang].filter(Boolean).join(" · "))}</div>${c.strip?`<div class="strip">${esc(c.strip)}</div>`:""}
       <div class="shows">Daily: ${esc((Array.isArray(c.shows)?c.shows:[]).join(" · "))}</div>${c.tickets.map(k=>`<div class="seat"><span>${esc(k.seat)}</span><b>${esc(k.price)}</b></div>`).join("")}</div>
-      <div class="note">Recreated ad. ${c.sure===true?"":"The theatre name is a guess. "}Ticket rates are estimates.</div>`;
+      <div class="note">Recreated ad. The theatre name may be a guess, and ticket rates are estimates.</div>`;
     showLife(o.life,more); showRefs(o.refs); $("moreWait").textContent=""; $("moreBox").hidden=false;
   }catch(e){
     if(id!==trip) return; const w=$("moreWait"); w.textContent="The rest of the page did not arrive. "+e.message;
