@@ -18,6 +18,13 @@ LANGUAGE: write every text value in simple, everyday ${TONGUE[l][0]} in ${TONGUE
 const HIT_WORDS = { pa: { song: "ਉਦੋਂ ਦਾ ਮਸ਼ਹੂਰ ਗੀਤ", folk: "ਉਦੋਂ ਦਾ ਲੋਕ ਗੀਤ", "Popular TV series": "ਮਸ਼ਹੂਰ ਟੀਵੀ ਲੜੀਵਾਰ", "Popular radio programme": "ਮਸ਼ਹੂਰ ਰੇਡੀਓ ਪ੍ਰੋਗਰਾਮ", "Popular live show": "ਮਸ਼ਹੂਰ ਮੇਲਾ ਜਾਂ ਤਮਾਸ਼ਾ", "TV ad everyone knew": "ਟੀਵੀ ਦੀ ਮਸ਼ਹੂਰੀ ਜੋ ਸਭ ਨੂੰ ਯਾਦ ਸੀ", "Radio ad everyone knew": "ਰੇਡੀਓ ਦੀ ਮਸ਼ਹੂਰੀ ਜੋ ਸਭ ਨੂੰ ਯਾਦ ਸੀ", "Newspaper or wall ad of the time": "ਉਦੋਂ ਦਾ ਅਖ਼ਬਾਰੀ ਜਾਂ ਕੰਧ ਇਸ਼ਤਿਹਾਰ" },
   hi: { song: "उस समय का मशहूर गीत", folk: "उस समय का लोकगीत", "Popular TV series": "मशहूर टीवी धारावाहिक", "Popular radio programme": "मशहूर रेडियो कार्यक्रम", "Popular live show": "मशहूर मेला या तमाशा", "TV ad everyone knew": "टीवी विज्ञापन जो सबको याद था", "Radio ad everyone knew": "रेडियो विज्ञापन जो सबको याद था", "Newspaper or wall ad of the time": "उस समय का अख़बारी या दीवार विज्ञापन" } };
 const hitWord = (x, l) => { const w = HIT_WORDS[l]; return !w ? x : w[x] || (/folk/.test(x) ? w.folk : w.song); };
+/* The meter labels, by the start of the English one: [Punjabi, Hindi]. S stands for the state or country as the page spells it. */
+const METER = [["Viceroy of India","ਭਾਰਤ ਦਾ ਵਾਇਸਰਾਏ","भारत का वायसराय"],["Province or princely","ਸੂਬਾ ਜਾਂ ਰਿਆਸਤ ਤੇ ਉਸ ਦਾ ਹਾਕਮ","सूबा या रियासत और उसका शासक"],["British monarch","ਬਰਤਾਨੀਆ ਦਾ ਬਾਦਸ਼ਾਹ ਜਾਂ ਰਾਣੀ","ब्रिटेन के राजा या रानी"],["Prime Minister of India","ਭਾਰਤ ਦੇ ਪ੍ਰਧਾਨ ਮੰਤਰੀ","भारत के प्रधानमंत्री"],["Governor-General","ਭਾਰਤ ਦੇ ਗਵਰਨਰ-ਜਨਰਲ","भारत के गवर्नर-जनरल"],["President of India","ਭਾਰਤ ਦੇ ਰਾਸ਼ਟਰਪਤੀ","भारत के राष्ट्रपति"],["Head of government","ਸਰਕਾਰ ਦਾ ਮੁਖੀ","सरकार के प्रमुख"],["Local / regional leader","ਇਲਾਕੇ ਦਾ ਆਗੂ","इलाक़े के नेता"],["Head of state","ਦੇਸ਼ ਦਾ ਮੁਖੀ","राष्ट्र के प्रमुख"],
+  ["Gold","ਸੋਨਾ (10 ਗ੍ਰਾਮ)","सोना (10 ग्राम)"],["Wheat (1 maund)","ਕਣਕ (1 ਮਣ)","गेहूँ (1 मन)"],["Wheat or bread","ਕਣਕ ਜਾਂ ਰੋਟੀ ਦਾ ਭਾਅ","गेहूँ या रोटी का दाम"],["Petrol","ਪੈਟਰੋਲ (1 ਲੀਟਰ)","पेट्रोल (1 लीटर)"],["\u20B91 could buy","₹1 ਵਿੱਚ ਕੀ ਆਉਂਦਾ ਸੀ","₹1 में क्या आता था"],["1 unit of local","ਉੱਥੋਂ ਦੀ 1 ਮੁਦਰਾ ਵਿੱਚ ਕੀ ਆਉਂਦਾ ਸੀ","वहाँ की 1 मुद्रा में क्या आता था"],["\u00A31","1 ਪੌਂਡ ਦੇ ਰੁਪਏ","1 पाउंड के रुपये"],["USD","1 ਡਾਲਰ ਦੇ ਰੁਪਏ","1 डॉलर के रुपये"],["US dollar","ਡਾਲਰ ਦਾ ਰੇਟ","डॉलर का रेट"],["India population","ਭਾਰਤ ਦੀ ਆਬਾਦੀ","भारत की आबादी"],
+  ["Popular stage","ਮਸ਼ਹੂਰ ਤਮਾਸ਼ਾ ਜਾਂ ਮੇਲਾ","मशहूर तमाशा या मेला"],["Top film","ਸਭ ਤੋਂ ਚੱਲਦੀ ਫ਼ਿਲਮ","सबसे चलती फ़िल्म"],["Popular song","ਮਸ਼ਹੂਰ ਗੀਤ ਜਾਂ ਲੋਕ ਧੁਨ","मशहूर गीत या लोकधुन"],["Song on the radio","ਰੇਡੀਓ ਦਾ ਗੀਤ","रेडियो का गीत"],["Cricket","ਕ੍ਰਿਕਟ ਤੇ ਖੇਡਾਂ","क्रिकेट और खेल"],["Sport","ਖੇਡਾਂ","खेल"],["Everyday tech","ਘਰ-ਘਰ ਦੀ ਮਸ਼ੀਨ","रोज़ की मशीनें"]];
+const meterWord = (k, l, region) => { const w = METER.find(x => k.startsWith(x[0])), i = l === "pa" ? 1 : 2; return w ? w[i] : / premier| CM /.test(k) ? (region || "") + (i === 1 ? " ਦਾ ਮੁੱਖ ਮੰਤਰੀ / ਹਾਲ" : " के मुख्यमंत्री / हाल") : / population/.test(k) ? (i === 1 ? "ਦੇਸ਼ ਦੀ ਆਬਾਦੀ" : "देश की आबादी") : k; };
+/* Gurmukhi and Devanagari digits become 0-9 in everything the AI wrote. */
+const digits = x => typeof x === "string" ? x.replace(/[\u0A66-\u0A6F]/g, c => c.charCodeAt(0) - 0xA66).replace(/[\u0966-\u096F]/g, c => c.charCodeAt(0) - 0x966) : Array.isArray(x) ? x.map(digits) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, digits(v)])) : x;
 const SEAT_WORDS = { pa: { "Dress Circle": "ਡ੍ਰੈੱਸ ਸਰਕਲ", Balcony: "ਬਾਲਕੋਨੀ", Box: "ਬਾਕਸ" }, hi: { "Dress Circle": "ड्रेस सर्कल", Balcony: "बालकनी", Box: "बॉक्स" } };
 
 /* The 12 meters change with the era and the country, so 1890 never asks for a Prime Minister of India. */
@@ -386,6 +393,7 @@ export default async req => {
     const res = await race(MODELS.map(x => [x, false]), morePrompt(d, m, y, p, drawMan(d, m, y, p, v), notes, part, known, film, mine, places, lang), okMore, LIMIT - (Date.now() - t0));
     if (!res.win && vague) res.win = { page: vague, by: "vague" };
     if (!res.win) return fail(res);
+    if (lang !== "en") res.win.page = digits(res.win.page);
     const w = res.win.page, refs = (Array.isArray(w.refs) ? w.refs : []).map(i => notes[i - 1]).filter(Boolean).slice(0, 6).map(x => ({ title: x.title, uri: x.uri }));
     if (w.life) { pinPlaces(w.life.day, places, lang !== "en" && (Array.isArray(w.life.spelt) ? w.life.spelt : [])); delete w.life.spelt; }
     if (!lifeOnly) {
@@ -412,6 +420,7 @@ export default async req => {
   const tries = MODELS.map(x => [x, false]); if (recent) tries.unshift([MODELS[0], true]);
   const res = await race(tries, prompt, x => Array.isArray(x.clippings)), win = res.win;
   if (win) {
+    if (lang !== "en") { win.page = digits(win.page); const l = meterLabels(d, m, y, p), q = win.page.params; if (Array.isArray(q) && q.length === l.length) q.forEach((x, i) => { if (x) x.label = meterWord(l[i], lang, win.page.region); }); }
     const o = { place: win.page.place, region: win.page.region, overview: win.page.overview, vibe: win.page.vibe, clippings: win.page.clippings, params: win.page.params };
     const src = ((win.g && win.g.groundingChunks) || []).map(x => x.web).filter(Boolean).slice(0, 6).map(w => ({ uri: w.uri, title: w.title }));
     if (src.length) { o.sources = src; o.searchHtml = (win.g.searchEntryPoint || {}).renderedContent; }
