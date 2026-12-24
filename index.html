@@ -21,7 +21,7 @@ body{
   background:
     radial-gradient(ellipse at 50% -10%, #4a3018 0%, transparent 55%),
     repeating-linear-gradient(90deg, var(--wood) 0px, var(--wood2) 90px, var(--wood) 180px);
-  color:var(--paper); font-family:'Special Elite', monospace;
+  color:var(--paper); font-family:'Special Elite', var(--ind);
   min-height:100vh; overflow-x:hidden;
 }
 .wrap{max-width:520px;margin:0 auto;padding:14px 12px 60px}
@@ -48,7 +48,7 @@ body{
   box-shadow:inset 0 1px 0 #fff8, 0 2px 4px #0008;
   margin:0 22px 4px;
 }
-.plate h1{font-family:'Playfair Display',serif;font-weight:900;font-size:21px;letter-spacing:3px;text-transform:uppercase}
+.plate h1{font-family:'Playfair Display',var(--ind);font-weight:900;font-size:21px;letter-spacing:3px;text-transform:uppercase}
 .plate small{font-size:11px;letter-spacing:2px}
 .mute{position:absolute;top:14px;right:14px;z-index:5;background:none;border:1px solid var(--brass-lo);
   color:var(--brass);border-radius:6px;font-size:15px;padding:3px 7px;cursor:pointer}
@@ -56,13 +56,13 @@ body{
 /* destination */
 .loc{margin:12px 4px 0;background:#0c0602;border:2px solid var(--brass-lo);border-radius:10px;padding:9px 10px;box-shadow:inset 0 0 14px #000}
 .loc .cap{font-size:10px;letter-spacing:2px;color:var(--brass)}
-.loc .now{font-family:'VT323',monospace;font-size:23px;line-height:1.1;color:var(--nixie);text-shadow:0 0 8px #ff7b0099;margin:2px 0 8px;overflow-wrap:anywhere}
+.loc .now{font-family:'VT323',var(--ind);font-size:23px;line-height:1.1;color:var(--nixie);text-shadow:0 0 8px #ff7b0099;margin:2px 0 8px;overflow-wrap:anywhere}
 .loc form{display:flex;gap:6px}
-.loc input{flex:1;min-width:0;height:42px;font-family:'Special Elite',monospace;font-size:16px;color:var(--paper);
+.loc input{flex:1;min-width:0;height:42px;font-family:'Special Elite',var(--ind);font-size:16px;color:var(--paper);
   background:#1f1209;border:1px solid var(--brass-lo);border-radius:6px;padding:0 10px}
 .loc input::placeholder{color:#a08a5c}
 .loc input:focus{outline:2px solid var(--brass)}
-.loc button{font-family:'Special Elite',monospace;cursor:pointer;color:var(--brass-hi);
+.loc button{font-family:'Special Elite',var(--ind);cursor:pointer;color:var(--brass-hi);
   background:linear-gradient(180deg,#4d3a1c,#241804);border:1px solid var(--brass-lo);border-radius:6px}
 .loc form button{height:42px;padding:0 12px;font-size:14px;white-space:nowrap}
 .loc button:disabled{opacity:.5}
@@ -80,7 +80,7 @@ body{
   padding:6px 16px; box-shadow:inset 0 0 18px #000;
 }
 .readout span{
-  font-family:'VT323',monospace; font-size:38px; letter-spacing:3px;
+  font-family:'VT323',var(--ind); font-size:38px; letter-spacing:3px;
   color:var(--nixie); text-shadow:0 0 8px #ff7b00cc, 0 0 22px #ff5e0055;
 }
 
@@ -104,7 +104,7 @@ body{
   filter:drop-shadow(0 1px 1px #000);z-index:3}
 .dval{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-family:'VT323',monospace;font-size:32px;color:var(--nixie);
+  font-family:'VT323',var(--ind);font-size:32px;color:var(--nixie);
   text-shadow:0 0 8px #ff7b0099;pointer-events:none;
 }
 .dlab{margin-top:7px;font-size:11px;letter-spacing:2px;color:var(--brass)}
@@ -115,13 +115,13 @@ body{
   background:linear-gradient(180deg,#4d3a1c,#241804);
   border:1px solid var(--brass-lo);border-radius:6px;
 }
-.steps.yr{display:grid;grid-template-columns:34px 34px}.steps.yr .ten{font-family:'VT323',monospace;font-size:18px}
+.steps.yr{display:grid;grid-template-columns:34px 34px}.steps.yr .ten{font-family:'VT323',var(--ind);font-size:18px}
 .steps button:active{transform:translateY(1px)}
 
 /* travel plunger */
 .gobox{text-align:center;margin-top:20px}
 #go{
-  font-family:'Playfair Display',serif;font-weight:900;letter-spacing:3px;
+  font-family:'Playfair Display',var(--ind);font-weight:900;letter-spacing:3px;
   font-size:19px;color:#ffe9d2;text-transform:uppercase;cursor:pointer;
   background:radial-gradient(circle at 50% 30%, #d4574c, var(--stamp) 60%, #611711);
   border:4px solid;border-color:#e9b9a9 #57120c #57120c #c17d6f;
@@ -149,7 +149,7 @@ body{
   background:repeating-linear-gradient(0deg,#00000005 0 2px,transparent 2px 4px)}
 .mast{text-align:center;border-bottom:3px double var(--ink);padding-bottom:8px}
 .mast .line{gap:12px}.mast .line span:last-child{white-space:nowrap}
-.mast h2{overflow-wrap:anywhere;font-family:'Playfair Display',serif;font-weight:900;font-size:30px;letter-spacing:1px}
+.mast h2{overflow-wrap:anywhere;font-family:'Playfair Display',var(--ind);font-weight:900;font-size:30px;letter-spacing:1px}
 .mast .line{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-soft);
   border-top:1px solid var(--ink);margin-top:6px;padding-top:4px;letter-spacing:1px}
 .overview{font-size:15px;line-height:1.55;margin:14px 2px 6px}
@@ -160,7 +160,7 @@ body{
   font-weight:bold;opacity:.9;
 }
 .sect{
-  font-family:'Playfair Display',serif;font-weight:900;font-size:15px;
+  font-family:'Playfair Display',var(--ind);font-weight:900;font-size:15px;
   letter-spacing:3px;text-transform:uppercase;text-align:center;
   border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
   padding:5px 0;margin:20px 0 14px;
@@ -175,7 +175,7 @@ body{
   display:inline-block;font-size:10px;letter-spacing:2px;text-transform:uppercase;
   background:var(--ink);color:var(--paper);padding:2px 7px;margin-bottom:6px;
 }
-.clip h3{font-family:'Playfair Display',serif;font-weight:700;font-size:18px;line-height:1.2;margin-bottom:6px}
+.clip h3{font-family:'Playfair Display',var(--ind);font-weight:700;font-size:18px;line-height:1.2;margin-bottom:6px}
 .clip p{font-size:13.5px;line-height:1.5}
 .clip .src{display:block;text-align:right;font-size:11px;color:var(--ink-soft);margin-top:6px;font-style:italic}
 .params{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -185,17 +185,17 @@ body{
   box-shadow:inset 0 1px 0 #ffffff18;
 }
 .pm b{display:block;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brass);margin-bottom:3px}
-.pm span{font-family:'VT323',monospace;font-size:17px;color:var(--nixie);line-height:1.15;display:block;text-shadow:0 0 6px #ff7b0066}
+.pm span{font-family:'VT323',var(--ind);font-size:17px;color:var(--nixie);line-height:1.15;display:block;text-shadow:0 0 6px #ff7b0066}
 .hit{border-left:4px solid var(--stamp);padding:2px 0 2px 11px;margin:0 2px 13px}
 .hit b{display:block;font-size:11px;letter-spacing:1px;color:var(--ink-soft);font-weight:400;text-transform:uppercase}
-.hit strong{font-family:'Playfair Display',serif;font-size:18px;line-height:1.25;display:block}
+.hit strong{font-family:'Playfair Display',var(--ind);font-size:18px;line-height:1.25;display:block}
 .hit p{font-size:13.5px;line-height:1.45}
 .cine{position:relative;margin:4px 2px 8px;padding:14px 12px 12px;border:3px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;text-align:center;overflow:hidden;
   background:radial-gradient(#2a231a33 1px,transparent 1.5px) 0 0/6px 6px,linear-gradient(180deg,#f3e8cd,#dcc793)}
-.cine .hall{font-family:'Playfair Display',serif;font-weight:900;font-size:22px;line-height:1.15;letter-spacing:1px;text-transform:uppercase}
+.cine .hall{font-family:'Playfair Display',var(--ind);font-weight:900;font-size:22px;line-height:1.15;letter-spacing:1px;text-transform:uppercase}
 .cine .town{font-size:12px;letter-spacing:2px;margin-top:3px}
 .cine .now{display:block;background:var(--ink);color:var(--paper);font-size:13px;letter-spacing:4px;padding:6px 0 5px;margin:10px -12px 0}
-.cine .film{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(34px,12vw,54px);line-height:1;color:var(--stamp);text-shadow:2px 2px 0 var(--ink);transform:rotate(-3deg);margin:22px 0 16px;overflow-wrap:anywhere;text-transform:uppercase}
+.cine .film{font-family:'Playfair Display',var(--ind);font-weight:900;font-size:clamp(34px,12vw,54px);line-height:1;color:var(--stamp);text-shadow:2px 2px 0 var(--ink);transform:rotate(-3deg);margin:22px 0 16px;overflow-wrap:anywhere;text-transform:uppercase}
 .cine .stars{font-weight:700;font-size:16px;line-height:1.4}.cine .maker{font-size:12.5px;margin-top:3px}
 .cine .poster{display:block;width:100%;max-width:300px;height:auto;margin:14px auto 0;border:2px solid var(--ink)}
 .cine.pic .film{font-size:24px;transform:none;text-shadow:none;margin:12px 0 6px}
@@ -205,14 +205,14 @@ body{
 .cine .seat{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:4px 6px;border-bottom:1px dotted var(--ink);text-align:left}.cine .seat b{white-space:nowrap}
 .dark{background:#1d1812;color:var(--paper);padding:14px;border-radius:3px;margin:0 2px 6px}
 .dark .tag{display:inline-block;background:var(--stamp);color:#fff;font-size:10px;letter-spacing:1.5px;padding:3px 7px;margin-bottom:8px}
-.dark h3{font-family:'Playfair Display',serif;font-weight:900;font-size:23px;line-height:1.15}
+.dark h3{font-family:'Playfair Display',var(--ind);font-weight:900;font-size:23px;line-height:1.15}
 .dark .when{font-size:12px;color:#d9c48f;margin:6px 0 9px}
 .dark p{font-size:14.5px;line-height:1.55}.dark .why{margin-top:9px;border-top:1px solid #6b5a3a;padding-top:9px;font-style:italic}
-.life h3{font-family:'Playfair Display',serif;font-weight:900;font-size:25px;line-height:1.15;margin:0 2px 6px}
+.life h3{font-family:'Playfair Display',var(--ind);font-weight:900;font-size:25px;line-height:1.15;margin:0 2px 6px}
 .life .who{font-size:13px;line-height:1.5;color:var(--ink-soft);margin:0 2px 10px}
 .life p{font-size:15px;line-height:1.6;margin:0 2px 10px}
 .mom{margin:0 2px 14px;padding-top:10px;border-top:1px dashed #a08a5c}
-.mom time{font-family:'VT323',monospace;font-size:21px;color:var(--stamp);display:block}
+.mom time{font-family:'VT323',var(--ind);font-size:21px;color:var(--stamp);display:block}
 .mom p{margin:2px 0 0}
 .pin{display:block;margin:8px 0 2px;padding:7px 10px;border-left:4px solid var(--stamp);background:rgba(0,0,0,.05);color:inherit;text-decoration:none;font-size:14px;line-height:1.35}.pin b{display:block}.pin span{font-size:12.5px;opacity:.8}
 #lifeBox .note a{color:inherit}
@@ -221,7 +221,7 @@ body{
 .total{display:flex;justify-content:space-between;gap:12px;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:9px 2px;margin:6px 2px 12px;font-size:16px}
 .note{font-size:12px;line-height:1.5;color:var(--ink-soft);margin:0 2px 10px}
 .wait{font-size:14px;line-height:1.5;color:var(--ink-soft);margin:6px 2px 14px}
-.again{font-family:'Special Elite',monospace;font-size:15px;width:100%;min-height:46px;cursor:pointer;color:var(--paper);background:linear-gradient(180deg,#4d3a1c,#241804);border:1px solid var(--brass-lo);border-radius:6px;margin:4px 0 10px}
+.again{font-family:'Special Elite',var(--ind);font-size:15px;width:100%;min-height:46px;cursor:pointer;color:var(--paper);background:linear-gradient(180deg,#4d3a1c,#241804);border:1px solid var(--brass-lo);border-radius:6px;margin:4px 0 10px}
 .again:disabled{opacity:.55}
 .srcs{font-size:12px;line-height:1.5;color:var(--ink-soft);margin-top:14px}.srcs a{color:var(--ink);display:block;overflow-wrap:anywhere}.srcs iframe{width:100%;height:60px;border:0;margin-top:6px}
 .err{display:none;margin-top:20px;background:var(--paper);color:var(--stamp);
@@ -229,7 +229,7 @@ body{
 .foot{text-align:center;font-size:11px;color:#a08a5c;margin-top:22px;letter-spacing:1px}
 @media (prefers-reduced-motion: reduce){.status.on{animation:none}}
 /* ====== RADIO BAR ====== */
-.radio{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#3a2517,#1f1209);border-top:2px solid var(--brass);box-shadow:0 -6px 18px #0009;font-family:'Special Elite',monospace}
+.radio{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#3a2517,#1f1209);border-top:2px solid var(--brass);box-shadow:0 -6px 18px #0009;font-family:'Special Elite',var(--ind)}
 .radio[hidden]{display:none}
 .radio .in{max-width:640px;margin:0 auto}
 .radio .song{display:flex;align-items:center;gap:10px}
@@ -238,14 +238,25 @@ body{
 .radio .what b{display:block;font-weight:400;font-size:15px;line-height:1.25;color:var(--nixie);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .radio .what span{display:block;font-size:12px;line-height:1.3;color:var(--brass-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .radio .what a{color:inherit}
-.radio .scenes{display:flex;gap:6px;margin-top:8px}
-.radio .scenes button{flex:1;min-width:0;height:36px;font-family:inherit;font-size:13px;color:var(--brass-hi);background:#0c0602;border:1px solid var(--brass-lo);border-radius:6px;cursor:pointer;padding:0}
-.radio .scenes button[aria-pressed=true]{background:var(--brass);color:#1f1209;border-color:var(--brass-hi)}
-.radio .scenes button.live{box-shadow:inset 0 -3px 0 var(--nixie)}
 #soundNote a{color:inherit}
 body.on-air{padding-bottom:118px}
 .tube{margin:8px 0 14px;aspect-ratio:16/9;min-height:200px;width:100%;background:#0c0602}
 .tube iframe{width:100%;height:100%;border:0;display:block}
+:root{--ind:monospace}
+html[lang=pa]{--ind:'Noto Serif Gurmukhi','Noto Sans Gurmukhi',serif}
+html[lang=hi]{--ind:'Noto Serif Devanagari','Noto Sans Devanagari',serif}
+html[lang=pa] *,html[lang=hi] *{letter-spacing:0!important}
+html:is([lang=pa],[lang=hi]) :is(h1,h2,h3,.film,.hall,.hit strong){line-height:1.35!important}
+html:is([lang=pa],[lang=hi]) .dval{font-size:23px}
+html:is([lang=pa],[lang=hi]) #d_yr .dval,html:is([lang=pa],[lang=hi]) #d_day .dval{font-size:32px}
+html:is([lang=pa],[lang=hi]) .readout{font-size:30px}
+html:is([lang=pa],[lang=hi]) .cine .film{font-size:clamp(28px,9.5vw,44px)}
+html:is([lang=pa],[lang=hi]) :is(.dlab,.pm b,.hit b,.clip .tag,.dark .tag){font-size:12.5px}
+.langs{display:flex;gap:6px;margin:10px 4px 0}
+.langs button{flex:1;min-height:44px;font-family:'Special Elite','Noto Serif Gurmukhi','Noto Serif Devanagari',serif;font-size:16px;color:var(--brass-hi);background:#0c0602;border:1px solid var(--brass-lo);border-radius:6px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--brass);color:#1f1209;border-color:var(--brass-hi)}
+.radio .vol{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;color:var(--brass-hi)}
+.radio .vol input{flex:1;min-width:0;height:32px;accent-color:var(--brass);cursor:pointer}
 </style>
 </head>
 <body>
@@ -255,18 +266,20 @@ body.on-air{padding-bottom:118px}
     <span class="screws"><b></b><b></b><b></b><b></b></span>
     <button class="mute" id="mute" title="Sound">🔊</button>
     <div class="plate">
-      <h1>Time Machine</h1>
-      <small>ਸਮਾਂ ਯੰਤਰ · 1890 – <span id="ymax"></span></small>
+      <h1 data-t="Time Machine">Time Machine</h1>
+      <small><span data-t="">ਸਮਾਂ ਯੰਤਰ · </span>1890 – <span id="ymax"></span></small>
     </div>
 
+    <div class="langs" id="langs" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">English</button><button type="button" data-l="pa" lang="pa">ਪੰਜਾਬੀ</button><button type="button" data-l="hi" lang="hi">हिन्दी</button></div>
+
     <div class="loc">
-      <div class="cap">PLACE · ਥਾਂ</div>
+      <div class="cap" data-t="Place">PLACE · ਥਾਂ</div>
       <div class="now" id="locNow"></div>
       <form id="locForm">
         <input id="locQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Village, town or city" aria-label="Search for a place">
-        <button type="submit" id="locGo">Search</button>
+        <button type="submit" id="locGo" data-t="Search">Search</button>
       </form>
-      <button type="button" id="locGps">📍 Use my location</button>
+      <button type="button" id="locGps" data-t="Use my location">📍 Use my location</button>
       <div class="hits" id="locHits"></div>
       <div class="locmsg" id="locMsg" role="status"></div>
     </div>
@@ -276,24 +289,24 @@ body.on-air{padding-bottom:118px}
     <div class="dials">
       <div class="dcol">
         <div class="dial" id="d_day"><span class="notch"></span></div>
-        <div class="dlab">DAY<i>ਦਿਨ</i></div>
+        <div class="dlab" data-t="Day">DAY<i>ਦਿਨ</i></div>
         <div class="steps"><button data-d="d_day" data-v="-1">‹</button><button data-d="d_day" data-v="1">›</button></div>
       </div>
       <div class="dcol">
         <div class="dial" id="d_mon"><span class="notch"></span></div>
-        <div class="dlab">MONTH<i>ਮਹੀਨਾ</i></div>
+        <div class="dlab" data-t="Month">MONTH<i>ਮਹੀਨਾ</i></div>
         <div class="steps"><button data-d="d_mon" data-v="-1">‹</button><button data-d="d_mon" data-v="1">›</button></div>
       </div>
       <div class="dcol">
         <div class="dial" id="d_yr"><span class="notch"></span></div>
-        <div class="dlab">YEAR<i>ਸਾਲ</i></div>
+        <div class="dlab" data-t="Year">YEAR<i>ਸਾਲ</i></div>
         <div class="steps yr"><button data-d="d_yr" data-v="-1" aria-label="Back 1 year">‹</button><button data-d="d_yr" data-v="1" aria-label="Forward 1 year">›</button><button class="ten" data-d="d_yr" data-v="-10" aria-label="Back 10 years">-10</button><button class="ten" data-d="d_yr" data-v="10" aria-label="Forward 10 years">+10</button></div>
       </div>
     </div>
 
     <div class="gobox">
-      <button id="go">Travel</button>
-      <div class="status" id="status">SET THE DIALS · PULL TRAVEL</div>
+      <button id="go" data-t="Travel">Travel</button>
+      <div class="status" id="status" data-t="SET THE DIALS · PULL TRAVEL">SET THE DIALS · PULL TRAVEL</div>
     </div>
   </div>
 
@@ -304,41 +317,86 @@ body.on-air{padding-bottom:118px}
     </div>
     <p class="overview" id="overview"></p>
     <div class="vibe" id="vibe"></div>
-    <div class="sect">Clippings of the Day</div>
+    <div class="sect" data-t="Clippings of the Day">Clippings of the Day</div>
     <div id="clips"></div>
     <div id="moreWait" class="wait" role="status"></div>
     <div id="moreBox" hidden>
-      <div class="sect">The Dark Headline</div>
+      <div class="sect" data-t="The Dark Headline">The Dark Headline</div>
       <div id="darkBox"></div>
-      <div class="sect">Song · TV · Ad</div>
+      <div class="sect" data-t="Song · TV · Ad">Song · TV · Ad</div>
       <div id="hitsBox"></div>
       <div id="tubeBox"></div>
       <div class="note" id="soundNote"></div>
-      <div id="cineWrap"><div class="sect">Now Showing</div><div id="cineBox"></div></div>
-      <div class="sect">One Man, One Day</div>
+      <div id="cineWrap"><div class="sect" data-t="Now Showing">Now Showing</div><div id="cineBox"></div></div>
+      <div class="sect" data-t="One Man, One Day">One Man, One Day</div>
       <div id="lifeBox" class="life"></div>
-      <button class="again" id="again" type="button">Meet another man of this day</button>
+      <button class="again" id="again" type="button" data-t="Meet another man of this day">Meet another man of this day</button>
       <div class="srcs" id="refs"></div>
     </div>
-    <div class="sect">Era Meter · ਸਮੇਂ ਦਾ ਪੈਮਾਨਾ</div>
+    <div class="sect" data-t="Era Meter">Era Meter · ਸਮੇਂ ਦਾ ਪੈਮਾਨਾ</div>
     <div class="params" id="params"></div>
     <div class="srcs" id="srcs"></div>
   </div>
 
   <div class="err" id="err"></div>
-  <div class="foot">DIAL · TRAVEL · READ — any place, 1890 to today<br>Pages are recreated by AI, not real newspaper clippings.<br>Places © OpenStreetMap contributors</div>
+  <div class="foot" data-t="foot">DIAL · TRAVEL · READ — any place, 1890 to today<br>Pages are recreated by AI, not real newspaper clippings.<br>Places © OpenStreetMap contributors</div>
 </div>
 
-<div class="radio" id="radio" role="region" aria-label="Radio and street sounds" hidden><div class="in">
+<div class="radio" id="radio" role="region" aria-label="Radio" hidden><div class="in">
   <div class="song"><button type="button" id="rPlay" aria-label="Play">▶</button><div class="what"><b id="rTitle"></b><span id="rBy"></span></div></div>
-  <div class="scenes" id="rScenes"><button type="button" data-s="auto">Auto</button><button type="button" data-s="bazaar">Bazaar</button><button type="button" data-s="farm">Farm</button><button type="button" data-s="street">Street</button><button type="button" data-s="off">Off</button></div>
+  <label class="vol"><span data-t="Song volume">Song volume</span><input type="range" id="rVol" min="0" max="100" step="5"></label>
 </div></div>
 
 <script>
-const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+/* ====== WORDS: the app in English, Punjabi and Hindi. The English text is the key; [Punjabi, Hindi]. ====== */
+let lang="en"; try{ const l=localStorage.getItem("tm_lang"); if(l==="pa"||l==="hi") lang=l; }catch(e){}
+const W_MON={pa:["ਜਨ","ਫ਼ਰ","ਮਾਰਚ","ਅਪ੍ਰੈ","ਮਈ","ਜੂਨ","ਜੁਲਾ","ਅਗ","ਸਤੰ","ਅਕਤੂ","ਨਵੰ","ਦਸੰ"],hi:["जन","फ़र","मार्च","अप्रै","मई","जून","जुला","अग","सितं","अक्तू","नवं","दिसं"]};
+const W_MONTH={pa:["ਜਨਵਰੀ","ਫ਼ਰਵਰੀ","ਮਾਰਚ","ਅਪ੍ਰੈਲ","ਮਈ","ਜੂਨ","ਜੁਲਾਈ","ਅਗਸਤ","ਸਤੰਬਰ","ਅਕਤੂਬਰ","ਨਵੰਬਰ","ਦਸੰਬਰ"],hi:["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्तूबर","नवंबर","दिसंबर"]};
+const TAGS={LOCAL:1,NATIONAL:1,WORLD:1,POLITICS:1,CINEMA:1,CULTURE:1,SPORT:1,SOCIETY:1};
+const WORDS={
+"Time Machine":["ਸਮਾਂ ਯੰਤਰ","समय यंत्र"],
+"Place":["ਥਾਂ","जगह"],"Search":["ਲੱਭੋ","खोजें"],"Use my location":["ਮੇਰੀ ਥਾਂ ਵਰਤੋ","मेरी जगह लें"],"Village, town or city":["ਪਿੰਡ, ਕਸਬਾ ਜਾਂ ਸ਼ਹਿਰ","गाँव, कस्बा या शहर"],
+"Day":["ਦਿਨ","दिन"],"Month":["ਮਹੀਨਾ","महीना"],"Year":["ਸਾਲ","साल"],"Travel":["ਚੱਲੋ","चलो"],
+"SET THE DIALS · PULL TRAVEL":["ਤਾਰੀਖ਼ ਚੁਣੋ · ਫਿਰ ਚੱਲੋ ਦਬਾਓ","तारीख़ चुनें · फिर चलो दबाएँ"],
+"Clippings of the Day":["ਉਸ ਦਿਨ ਦੀਆਂ ਖ਼ਬਰਾਂ","उस दिन की ख़बरें"],"The Dark Headline":["ਵੱਡੀ ਮਾੜੀ ਖ਼ਬਰ","बड़ी बुरी ख़बर"],"Song · TV · Ad":["ਗੀਤ · ਟੀਵੀ · ਇਸ਼ਤਿਹਾਰ","गीत · टीवी · विज्ञापन"],"Now Showing":["ਸਿਨੇਮੇ ਵਿੱਚ","सिनेमा में"],"One Man, One Day":["ਇੱਕ ਬੰਦਾ, ਇੱਕ ਦਿਨ","एक आदमी, एक दिन"],"Era Meter":["ਸਮੇਂ ਦਾ ਪੈਮਾਨਾ","समय का पैमाना"],
+"Meet another man of this day":["ਇਸ ਦਿਨ ਦੇ ਕਿਸੇ ਹੋਰ ਬੰਦੇ ਨੂੰ ਮਿਲੋ","इस दिन के किसी और आदमी से मिलें"],
+"foot":["ਕਿਸੇ ਵੀ ਥਾਂ ਦਾ, 1890 ਤੋਂ ਅੱਜ ਤੱਕ ਦਾ ਕੋਈ ਵੀ ਦਿਨ। ਇਹ ਪੰਨੇ AI ਨੇ ਲਿਖੇ ਹਨ, ਅਸਲੀ ਅਖ਼ਬਾਰ ਦੀਆਂ ਕਾਤਰਾਂ ਨਹੀਂ। ਥਾਵਾਂ © OpenStreetMap contributors","किसी भी जगह का, 1890 से आज तक का कोई भी दिन। ये पन्ने AI ने लिखे हैं, असली अख़बार की कतरनें नहीं। जगहें © OpenStreetMap contributors"],
+"Song volume":["ਗੀਤ ਦੀ ਆਵਾਜ਼","गीत की आवाज़"],
+"Searching…":["ਲੱਭ ਰਹੇ ਹਾਂ…","खोज रहे हैं…"],"No place found. Check the spelling, or add the district.":["ਥਾਂ ਨਹੀਂ ਲੱਭੀ। ਸਪੈਲਿੰਗ ਵੇਖੋ ਜਾਂ ਨਾਲ ਜ਼ਿਲ੍ਹਾ ਲਿਖੋ।","जगह नहीं मिली। स्पेलिंग देखें या साथ में ज़िला लिखें।"],
+"Place search is not reachable. Check the internet and try again.":["ਥਾਂ ਲੱਭਣ ਵਾਲੀ ਸੇਵਾ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਇੰਟਰਨੈੱਟ ਵੇਖ ਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।","जगह खोजने की सेवा नहीं चल रही। इंटरनेट देखकर फिर कोशिश करें।"],
+"This browser has no GPS. Search for the place instead.":["ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ GPS ਨਹੀਂ। ਥਾਂ ਦਾ ਨਾਂ ਲਿਖ ਕੇ ਲੱਭੋ।","इस ब्राउज़र में GPS नहीं है। जगह का नाम लिखकर खोजें।"],
+"Finding your location…":["ਤੁਹਾਡੀ ਥਾਂ ਲੱਭ ਰਹੇ ਹਾਂ…","आपकी जगह ढूँढ रहे हैं…"],"No named place here. Search for the nearest town.":["ਇੱਥੇ ਕਿਸੇ ਥਾਂ ਦਾ ਨਾਂ ਨਹੀਂ ਮਿਲਿਆ। ਨੇੜੇ ਦਾ ਸ਼ਹਿਰ ਲੱਭੋ।","यहाँ किसी जगह का नाम नहीं मिला। पास का शहर खोजें।"],
+"Got your GPS position, but could not look up the place name. Try again.":["GPS ਮਿਲ ਗਿਆ ਪਰ ਥਾਂ ਦਾ ਨਾਂ ਨਹੀਂ ਮਿਲਿਆ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।","GPS मिल गया पर जगह का नाम नहीं मिला। फिर कोशिश करें।"],
+"Location is blocked. Allow it in the browser's site settings, or search for the place.":["ਲੋਕੇਸ਼ਨ ਬੰਦ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਸੈਟਿੰਗ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ ਜਾਂ ਥਾਂ ਲੱਭੋ।","लोकेशन बंद है। ब्राउज़र की सेटिंग में इजाज़त दें या जगह खोजें।"],
+"Could not get a GPS fix. Turn on Location, or search for the place.":["GPS ਨਹੀਂ ਮਿਲਿਆ। ਲੋਕੇਸ਼ਨ ਚਾਲੂ ਕਰੋ ਜਾਂ ਥਾਂ ਲੱਭੋ।","GPS नहीं मिला। लोकेशन चालू करें या जगह खोजें।"],
+"Switching on GPS… this can take half a minute.":["GPS ਚਾਲੂ ਕਰ ਰਹੇ ਹਾਂ… ਅੱਧਾ ਮਿੰਟ ਲੱਗ ਸਕਦਾ ਹੈ।","GPS चालू कर रहे हैं… आधा मिनट लग सकता है।"],
+"TRAVELLING TO {0} …":["{0} ਜਾ ਰਹੇ ਹਾਂ …","{0} जा रहे हैं …"],"ARRIVED":["ਪਹੁੰਚ ਗਏ","पहुँच गए"],"TEMPORAL FAULT.":["ਯੰਤਰ ਅਟਕ ਗਿਆ।","यंत्र अटक गया।"],"Signal lost in the time stream.":["ਸੰਪਰਕ ਟੁੱਟ ਗਿਆ।","संपर्क टूट गया।"],"Pull TRAVEL again.":["ਚੱਲੋ ਫਿਰ ਦਬਾਓ।","चलो फिर दबाएँ।"],"FAULT · RETRY":["ਗੜਬੜ · ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ","गड़बड़ · फिर कोशिश करें"],
+"TIME STREAM BUSY · TRY {0} OF 3 …":["ਯੰਤਰ ਰੁੱਝਿਆ ਹੈ · ਕੋਸ਼ਿਸ਼ {0}/3 …","यंत्र व्यस्त है · कोशिश {0}/3 …"],
+"Cannot reach the time stream. Check the internet.":["ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਰਿਹਾ। ਇੰਟਰਨੈੱਟ ਵੇਖੋ।","संपर्क नहीं हो रहा। इंटरनेट देखें।"],"Too many trips at once. Wait a minute.":["ਇੱਕੋ ਵੇਲੇ ਬਹੁਤ ਸਫ਼ਰ ਹੋ ਗਏ। ਇੱਕ ਮਿੰਟ ਰੁਕੋ।","एक साथ बहुत सफ़र हो गए। एक मिनट रुकें।"],"The archive did not answer. Try again in a few minutes.":["ਜਵਾਬ ਨਹੀਂ ਆਇਆ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਕੋਸ਼ਿਸ਼ ਕਰੋ।","जवाब नहीं आया। कुछ मिनट बाद कोशिश करें।"],
+"Gemini's free limit is used up for now. Try again in a minute; if it repeats, tomorrow.":["Gemini ਦੀ ਮੁਫ਼ਤ ਹੱਦ ਹੁਣ ਲਈ ਮੁੱਕ ਗਈ ਹੈ। ਇੱਕ ਮਿੰਟ ਬਾਅਦ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਫਿਰ ਵੀ ਨਾ ਚੱਲੇ ਤਾਂ ਕੱਲ੍ਹ।","Gemini की मुफ़्त सीमा अभी ख़त्म हो गई है। एक मिनट बाद कोशिश करें; फिर भी न चले तो कल।"],
+"Gemini is very busy right now. Try again in a few minutes.":["Gemini ਹੁਣ ਬਹੁਤ ਰੁੱਝਿਆ ਹੈ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਕੋਸ਼ਿਸ਼ ਕਰੋ।","Gemini अभी बहुत व्यस्त है। कुछ मिनट बाद कोशिश करें।"],
+"The {0} Time Gazette":["{0} ਟਾਈਮ ਗਜ਼ਟ","{0} टाइम गज़ट"],"Malwa":["ਮਾਲਵਾ","मालवा"],"ANOTHER TIME":["ਕੋਈ ਹੋਰ ਵੇਲਾ","कोई और समय"],
+"LOCAL":["ਸਥਾਨਕ","स्थानीय"],"NATIONAL":["ਦੇਸ਼","देश"],"WORLD":["ਦੁਨੀਆ","दुनिया"],"POLITICS":["ਸਿਆਸਤ","राजनीति"],"CINEMA":["ਸਿਨੇਮਾ","सिनेमा"],"CULTURE":["ਸੱਭਿਆਚਾਰ","संस्कृति"],"SPORT":["ਖੇਡ","खेल"],"SOCIETY":["ਸਮਾਜ","समाज"],
+"Not recorded":["ਰਿਕਾਰਡ ਨਹੀਂ","रिकॉर्ड नहीं"],
+"Recent date: this page was not checked on the web, so facts may be missing or out of date.":["ਨਵੀਂ ਤਾਰੀਖ਼: ਇਹ ਪੰਨਾ ਵੈੱਬ ਤੋਂ ਜਾਂਚਿਆ ਨਹੀਂ ਗਿਆ, ਕੁਝ ਗੱਲਾਂ ਅਧੂਰੀਆਂ ਜਾਂ ਪੁਰਾਣੀਆਂ ਹੋ ਸਕਦੀਆਂ ਹਨ।","नई तारीख़: यह पन्ना वेब से जाँचा नहीं गया, कुछ बातें अधूरी या पुरानी हो सकती हैं।"],"Checked on the web:":["ਵੈੱਬ ਤੋਂ ਜਾਂਚਿਆ:","वेब से जाँचा:"],
+"anna":["ਆਨਾ","आना"],"annas":["ਆਨੇ","आने"],"pie":["ਪਾਈ","पाई"],"pies":["ਪਾਈਆਂ","पाई"],
+"The places are real; his visits are imagined.":["ਥਾਵਾਂ ਅਸਲੀ ਹਨ; ਉਸ ਦਾ ਉੱਥੇ ਜਾਣਾ ਕਲਪਨਾ ਹੈ।","जगहें असली हैं; उसका वहाँ जाना कल्पना है।"],"Wikidata may miss when a place closed.":["Wikidata ਵਿੱਚ ਸ਼ਾਇਦ ਇਹ ਨਾ ਹੋਵੇ ਕਿ ਕੋਈ ਥਾਂ ਕਦੋਂ ਬੰਦ ਹੋਈ।","Wikidata में शायद यह न हो कि कोई जगह कब बंद हुई।"],"No source found says it was already there in {0}.":["ਕਿਸੇ ਸਰੋਤ ਤੋਂ ਪੱਕਾ ਨਹੀਂ ਹੋਇਆ ਕਿ ਇਹ {0} ਵਿੱਚ ਹੈ ਸੀ।","किसी स्रोत से पक्का नहीं हुआ कि यह {0} में थी।"],"Sources:":["ਸਰੋਤ:","स्रोत:"],"Source:":["ਸਰੋਤ:","स्रोत:"],
+"Earns:":["ਕਮਾਈ:","कमाई:"],"Spent in the day":["ਦਿਨ ਦਾ ਖ਼ਰਚਾ","दिन का ख़र्च"],"about {0}":["ਲਗਭਗ {0}","लगभग {0}"],"He is an imagined man. Prices are estimates for that time and place.":["ਇਹ ਬੰਦਾ ਕਲਪਨਾ ਹੈ। ਕੀਮਤਾਂ ਉਸ ਵੇਲੇ ਤੇ ਥਾਂ ਦਾ ਅੰਦਾਜ਼ਾ ਹਨ।","यह आदमी कल्पना है। दाम उस समय और जगह का अंदाज़ा हैं।"],"Background reading:":["ਹੋਰ ਪੜ੍ਹੋ:","और पढ़ें:"],
+"Playing":["ਚੱਲ ਰਿਹਾ","चल रहा है"],"Paused":["ਰੁਕਿਆ","रुका हुआ"],"Song of the time":["ਉਸ ਵੇਲੇ ਦਾ ਗੀਤ","उस समय का गीत"],"On the radio":["ਰੇਡੀਓ ’ਤੇ","रेडियो पर"],"The radio":["ਰੇਡੀਓ","रेडियो"],"Tuning in …":["ਰੇਡੀਓ ਲੱਗ ਰਿਹਾ …","रेडियो लग रहा है …"],"Tap ▶ to play the song":["ਗੀਤ ਲਈ ▶ ਦਬਾਓ","गीत के लिए ▶ दबाएँ"],"No song on record":["ਕੋਈ ਗੀਤ ਦਰਜ ਨਹੀਂ","कोई गीत दर्ज नहीं"],"No recording could be streamed.":["ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲੀ।","रिकॉर्डिंग नहीं चली।"],"Look on YouTube":["YouTube ’ਤੇ ਵੇਖੋ","YouTube पर देखें"],"Song: {0}, played by YouTube.":["ਗੀਤ: {0}। YouTube ਤੋਂ।","गीत: {0}। YouTube से।"],"30-second preview":["30 ਸਕਿੰਟ ਦਾ ਨਮੂਨਾ","30 सेकंड का नमूना"],"full song":["ਪੂਰਾ ਗੀਤ","पूरा गीत"],"On the gramophone":["ਗ੍ਰਾਮੋਫ਼ੋਨ ’ਤੇ","ग्रामोफ़ोन पर"],"Song on the radio":["ਰੇਡੀਓ ਦਾ ਗੀਤ","रेडियो का गीत"],"No Indian song was recorded before 1902; this is one of the first.":["1902 ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਭਾਰਤੀ ਗੀਤ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਇਆ; ਇਹ ਸਭ ਤੋਂ ਪਹਿਲਿਆਂ ਵਿੱਚੋਂ ਹੈ।","1902 से पहले कोई भारतीय गीत रिकॉर्ड नहीं हुआ; यह सबसे पहले गीतों में से है।"],
+"Setting the rest of the page: the big headline, song, TV, cinema and one man's day …":["ਬਾਕੀ ਪੰਨਾ ਬਣ ਰਿਹਾ ਹੈ: ਵੱਡੀ ਖ਼ਬਰ, ਗੀਤ, ਟੀਵੀ, ਸਿਨੇਮਾ ਤੇ ਇੱਕ ਬੰਦੇ ਦਾ ਦਿਨ …","बाकी पन्ना बन रहा है: बड़ी ख़बर, गीत, टीवी, सिनेमा और एक आदमी का दिन …"],
+"No well-documented statewide event was found for this date.":["ਇਸ ਤਾਰੀਖ਼ ਲਈ ਕੋਈ ਪੱਕੀ ਵੱਡੀ ਘਟਨਾ ਨਹੀਂ ਮਿਲੀ।","इस तारीख़ के लिए कोई पक्की बड़ी घटना नहीं मिली।"],
+"TRAVELLING SHOW":["ਘੁੰਮਦਾ ਤਮਾਸ਼ਾ","घूमता तमाशा"],"AT THE CINEMA":["ਸਿਨੇਮੇ ਵਿੱਚ","सिनेमा में"],"TONIGHT":["ਅੱਜ ਰਾਤ","आज रात"],"NOW SHOWING":["ਚੱਲ ਰਹੀ ਹੈ","चल रही है"],"Daily:":["ਰੋਜ਼:","रोज़:"],"Wikipedia":["ਵਿਕੀਪੀਡੀਆ","विकिपीडिया"],"Original film poster, from {0}.":["ਫ਼ਿਲਮ ਦਾ ਅਸਲੀ ਪੋਸਟਰ, {0} ਤੋਂ।","फ़िल्म का असली पोस्टर, {0} से।"],"No original poster of this film was found.":["ਇਸ ਫ਼ਿਲਮ ਦਾ ਅਸਲੀ ਪੋਸਟਰ ਨਹੀਂ ਮਿਲਿਆ।","इस फ़िल्म का असली पोस्टर नहीं मिला।"],"The pairing of film and hall, show times and ticket rates are recreated.":["ਫ਼ਿਲਮ ਤੇ ਹਾਲ ਦਾ ਮੇਲ, ਸ਼ੋਅ ਦੇ ਵੇਲੇ ਤੇ ਟਿਕਟਾਂ ਦੇ ਰੇਟ ਅੰਦਾਜ਼ੇ ਨਾਲ ਬਣਾਏ ਹਨ।","फ़िल्म और हॉल का मेल, शो के समय और टिकट के दाम अंदाज़े से बनाए हैं।"],
+"The rest of the page did not arrive.":["ਬਾਕੀ ਪੰਨਾ ਨਹੀਂ ਆਇਆ।","बाकी पन्ना नहीं आया।"],"Try again":["ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ","फिर कोशिश करें"],"Looking for him …":["ਉਸ ਨੂੰ ਲੱਭ ਰਹੇ ਹਾਂ …","उसे ढूँढ रहे हैं …"],"Could not find one. Tap to try again":["ਕੋਈ ਨਹੀਂ ਮਿਲਿਆ। ਫਿਰ ਦਬਾਓ","कोई नहीं मिला। फिर दबाएँ"]
+};
+const t=(k,x)=>{ const w=WORDS[k]; return (lang==="en"||!w?k:w[lang==="pa"?0:1]).replace("{0}",()=>x); };
+const PLACES={"India":["ਭਾਰਤ","भारत"],"Pakistan":["ਪਾਕਿਸਤਾਨ","पाकिस्तान"],"Punjab":["ਪੰਜਾਬ","पंजाब"],"Haryana":["ਹਰਿਆਣਾ","हरियाणा"],"Himachal Pradesh":["ਹਿਮਾਚਲ ਪ੍ਰਦੇਸ਼","हिमाचल प्रदेश"],"Rajasthan":["ਰਾਜਸਥਾਨ","राजस्थान"],"Delhi":["ਦਿੱਲੀ","दिल्ली"],"Chandigarh":["ਚੰਡੀਗੜ੍ਹ","चंडीगढ़"],"Uttar Pradesh":["ਉੱਤਰ ਪ੍ਰਦੇਸ਼","उत्तर प्रदेश"],"Jammu and Kashmir":["ਜੰਮੂ ਤੇ ਕਸ਼ਮੀਰ","जम्मू और कश्मीर"],
+"Amritsar":["ਅੰਮ੍ਰਿਤਸਰ","अमृतसर"],"Barnala":["ਬਰਨਾਲਾ","बरनाला"],"Bathinda":["ਬਠਿੰਡਾ","बठिंडा"],"Faridkot":["ਫ਼ਰੀਦਕੋਟ","फ़रीदकोट"],"Fatehgarh Sahib":["ਫ਼ਤਿਹਗੜ੍ਹ ਸਾਹਿਬ","फ़तेहगढ़ साहिब"],"Fazilka":["ਫ਼ਾਜ਼ਿਲਕਾ","फ़ाज़िल्का"],"Ferozepur":["ਫ਼ਿਰੋਜ਼ਪੁਰ","फ़िरोज़पुर"],"Firozpur":["ਫ਼ਿਰੋਜ਼ਪੁਰ","फ़िरोज़पुर"],"Gurdaspur":["ਗੁਰਦਾਸਪੁਰ","गुरदासपुर"],"Hoshiarpur":["ਹੁਸ਼ਿਆਰਪੁਰ","होशियारपुर"],"Jalandhar":["ਜਲੰਧਰ","जालंधर"],"Kapurthala":["ਕਪੂਰਥਲਾ","कपूरथला"],"Ludhiana":["ਲੁਧਿਆਣਾ","लुधियाना"],"Malerkotla":["ਮਲੇਰਕੋਟਲਾ","मलेरकोटला"],"Mansa":["ਮਾਨਸਾ","मानसा"],"Moga":["ਮੋਗਾ","मोगा"],"Muktsar":["ਮੁਕਤਸਰ","मुक्तसर"],"Sri Muktsar Sahib":["ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ","श्री मुक्तसर साहिब"],"Pathankot":["ਪਠਾਨਕੋਟ","पठानकोट"],"Patiala":["ਪਟਿਆਲਾ","पटियाला"],"Rupnagar":["ਰੂਪਨਗਰ","रूपनगर"],"Sangrur":["ਸੰਗਰੂਰ","संगरूर"],"Shahid Bhagat Singh Nagar":["ਸ਼ਹੀਦ ਭਗਤ ਸਿੰਘ ਨਗਰ","शहीद भगत सिंह नगर"],"Tarn Taran":["ਤਰਨ ਤਾਰਨ","तरन तारन"],"Batala":["ਬਟਾਲਾ","बटाला"],"Lahore":["ਲਾਹੌਰ","लाहौर"]};
+
+const EN_MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 const NOW = new Date();
 const Y_MIN = 1890, Y_MAX = NOW.getFullYear();
 document.getElementById("ymax").textContent = Y_MAX;
+const mon=i=>(W_MON[lang]||EN_MONTHS)[i];
 
 /* ====== SOUND (Web Audio, no external files) ====== */
 let AC=null, muted=false;
@@ -398,7 +456,7 @@ function makeDial(id,min,max,start,fmt){
   const d={min,max,value:start,ring:0,fmt,gr,dv};
   dials[id]=d;
   const paint=()=>{ gr.setAttribute("transform",`rotate(${d.ring})`); dv.textContent=fmt(d.value); readout(); };
-  d.set=(v,spin)=>{ d.value=((v-min)%steps+steps)%steps+min; if(spin)d.ring+=spin*stepDeg; paint(); };
+  d.paint=paint; d.set=(v,spin)=>{ d.value=((v-min)%steps+steps)%steps+min; if(spin)d.ring+=spin*stepDeg; paint(); };
 
   let a0=null;
   const angOf=e=>{const r=el.getBoundingClientRect();
@@ -422,10 +480,10 @@ function readout(){
   const D=dials.d_day, M=dials.d_mon, Y=dials.d_yr;
   if(!D||!M||!Y)return;
   document.getElementById("rd").textContent =
-    String(D.value).padStart(2,"0")+" "+MONTHS[M.value-1]+" "+Y.value;
+    String(D.value).padStart(2,"0")+" "+mon(M.value-1)+" "+Y.value;
 }
 makeDial("d_day",1,31,15,v=>String(v).padStart(2,"0"));
-makeDial("d_mon",1,12,8,v=>MONTHS[v-1]);
+makeDial("d_mon",1,12,8,v=>mon(v-1));
 makeDial("d_yr",Y_MIN,Y_MAX,1947,v=>v);
 
 document.querySelectorAll(".steps button").forEach(b=>{
@@ -435,29 +493,43 @@ document.querySelectorAll(".steps button").forEach(b=>{
 });
 
 /* ====== PLACE (search or GPS, names from OpenStreetMap) ====== */
-const HOME = {name:"Rampura Phul",district:"Bathinda",state:"Punjab",country:"India",cc:"in",at:"30.3,75.2"};
+const HOME = {name:"Rampura Phul",district:"Bathinda",state:"Punjab",country:"India",cc:"in",at:"30.27,75.24",pa:"ਰਾਮਪੁਰਾ ਫੂਲ",hi:"रामपुरा फूल"};
 const OSM = "https://nominatim.openstreetmap.org/";
 let place = HOME;
-try{ const s=JSON.parse(localStorage.getItem("tm_place")); if(s&&s.name) place=s; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem("tm_place")); if(s&&s.name) place=s.name===HOME.name&&s.district===HOME.district?HOME:s; }catch(e){}
 const $=id=>document.getElementById(id);
 
 function toPlace(o){
   const a=o.address||{};
   const name=a.village||a.town||a.city||a.hamlet||a.municipality||a.suburb||a.city_district||a.county||a.state_district||a.state||o.name||a.country;
   if(!name) return null;
+  const nd=o.namedetails||{}, own={}; if((nd["name:en"]||nd.name||o.name)===name) ["pa","hi"].forEach(l=>{ if(nd["name:"+l]) own[l]=nd["name:"+l]; });
   const clean=s=>(s||"").replace(/\s+(District|Tahsil|Tehsil)$/i,"");
-  return {name, district:clean(a.state_district||a.county), state:a.state||a.region||"", country:a.country||"", cc:a.country_code||"",at:o.lat?(+o.lat).toFixed(1)+","+(+o.lon).toFixed(1):""};
+  return {name, district:clean(a.state_district||a.county), state:a.state||a.region||"", country:a.country||"", cc:a.country_code||"",at:o.lat?(+o.lat).toFixed(2)+","+(+o.lon).toFixed(2):"",...own};
 }
 function placeParts(p){ return [p.name,p.district,p.state,p.country].filter((x,i,l)=>x&&l.indexOf(x)===i); }
-function showPlace(){ $("locNow").textContent=placeParts(place).join(", "); }
+const placeWord=x=>{ const w=PLACES[x]; return w&&lang!=="en"?w[lang==="pa"?0:1]:x; }, placeName=p=>lang!=="en"&&p[lang]||placeWord(p.name);
+function showPlace(){ $("locNow").textContent=[placeName(place),...placeParts(place).slice(1).map(placeWord)].join(", "); }
+/* The real places around a town are looked up as soon as it is chosen, so they are ready before the story is written. */
+let nearP=Promise.resolve(), nearAt="";
+function findNear(p){
+  if(!p.at||p.at===nearAt) return; nearAt=p.at; const c=new AbortController(); setTimeout(()=>c.abort(),17000);
+  nearP=fetch("/api/near?ll="+p.at,{signal:c.signal}).then(r=>r.text()).catch(()=>{});
+}
+/* A place saved by an older version has a rough position, up to 5 km off: look it up again. */
+async function sharpen(){
+  const p=place; if(/^-?\d+\.\d\d,-?\d+\.\d\d$/.test(p.at||"")) return findNear(p);
+  try{ const o=(await osm("search?limit=1&q="+encodeURIComponent(placeParts(p).join(", "))))[0]; if(o&&place===p){ p.at=(+o.lat).toFixed(2)+","+(+o.lon).toFixed(2); try{ localStorage.setItem("tm_place",JSON.stringify(p)); }catch(e){} } }catch(e){}
+  if(!/\.\d\d,/.test(p.at||"")&&p.at) p.at=p.at.split(",").map(x=>(+x).toFixed(2)).join(","); findNear(p);
+}
 function setPlace(p){
-  place=p; showPlace(); $("locHits").innerHTML=""; $("locQ").value=""; $("locMsg").textContent="";
+  place=p; showPlace(); findNear(p); $("locHits").innerHTML=""; $("locQ").value=""; $("locMsg").textContent="";
   try{ localStorage.setItem("tm_place",JSON.stringify(p)); }catch(e){}
   tick();
 }
-function locBusy(on,msg){ $("locGo").disabled=$("locGps").disabled=on; $("locMsg").textContent=msg||""; }
+function locBusy(on,msg){ $("locGo").disabled=$("locGps").disabled=on; $("locMsg").textContent=t(msg||""); }
 async function osm(path){
-  const r=await fetch(OSM+path+"&format=jsonv2&addressdetails=1&accept-language=en");
+  const r=await fetch(OSM+path+"&format=jsonv2&addressdetails=1&namedetails=1&accept-language=en");
   if(!r.ok) throw new Error("map "+r.status);
   return r.json();
 }
@@ -475,8 +547,8 @@ $("locForm").onsubmit=async e=>{
     locBusy(false,"");
     hits.slice(0,5).forEach(p=>{
       const b=document.createElement("button"); b.type="button";
-      const parts=placeParts(p); b.textContent=parts[0];
-      const s=document.createElement("small"); s.textContent=parts.slice(1).join(", "); b.appendChild(s);
+      const parts=placeParts(p); b.textContent=placeName(p);
+      const s=document.createElement("small"); s.textContent=parts.slice(1).map(placeWord).join(", "); b.appendChild(s);
       b.onclick=()=>setPlace(p); $("locHits").appendChild(b);
     });
   }catch(err){ locBusy(false,"Place search is not reachable. Check the internet and try again."); }
@@ -500,12 +572,12 @@ $("locGps").onclick=()=>{
     navigator.geolocation.getCurrentPosition(found, failed, {enableHighAccuracy:true,timeout:40000,maximumAge:300000});
   }, {enableHighAccuracy:false,timeout:8000,maximumAge:300000});
 };
-showPlace();
+sharpen();
 
 /* ====== TRAVEL ====== */
 const go=document.getElementById("go"), status=document.getElementById("status");
 const paper=document.getElementById("paper"), errBox=document.getElementById("err");
-let scramble=null;
+let scramble=null, shown=false;
 
 function daysIn(m,y){ return new Date(y,m,0).getDate(); }
 
@@ -517,36 +589,36 @@ go.onclick=async()=>{
     dials.d_yr.set(y); dials.d_mon.set(m); dials.d_day.set(d); }
 
   const at=place;
-  const dateStr=String(d).padStart(2,"0")+" "+MONTHS[m-1]+" "+y;
-  go.disabled=true; go.classList.add("busy");
+  const dateStr=String(d).padStart(2,"0")+" "+(W_MONTH[lang]||EN_MONTHS)[m-1]+" "+y;
+  go.disabled=true; go.classList.add("busy"); status.removeAttribute("data-t"); document.querySelectorAll("#langs button").forEach(b=>b.disabled=true);
   paper.style.display="none"; errBox.style.display="none";
-  status.textContent="TRAVELLING TO "+at.name.toUpperCase()+", "+dateStr+" …"; status.classList.add("on");
+  status.textContent=t("TRAVELLING TO {0} …",placeName(at).toUpperCase()+", "+dateStr); status.classList.add("on");
   whoosh();
   const rd=document.getElementById("rd");
   scramble=setInterval(()=>{ rd.textContent=String(1+Math.floor(Math.random()*28)).padStart(2,"0")
-    +" "+MONTHS[Math.floor(Math.random()*12)]+" "+(Y_MIN+Math.floor(Math.random()*(Y_MAX-Y_MIN+1))); },70);
+    +" "+mon(Math.floor(Math.random()*12))+" "+(Y_MIN+Math.floor(Math.random()*(Y_MAX-Y_MIN+1))); },70);
 
   try{
     meterSong=""; loadMore(d,m,y,at);
     const data=await ask(d,m,y,at);
     render(data,dateStr,at);
     ding();
-    status.textContent="ARRIVED · "+dateStr;
+    status.textContent=t("ARRIVED")+" · "+dateStr; shown=true;
   }catch(e){
     errBox.style.display="block";
-    errBox.innerHTML="<b>TEMPORAL FAULT.</b> "+esc(e.message||"Signal lost in the time stream.")
-      +"<br><br>Pull TRAVEL again.";
-    status.textContent="FAULT · RETRY";
+    errBox.innerHTML="<b>"+t("TEMPORAL FAULT.")+"</b> "+esc(t(e.message||"Signal lost in the time stream."))
+      +"<br><br>"+t("Pull TRAVEL again.");
+    status.textContent=t("FAULT · RETRY");
   }finally{
     clearInterval(scramble); readout();
-    go.disabled=false; go.classList.remove("busy"); status.classList.remove("on");
+    go.disabled=false; document.querySelectorAll("#langs button").forEach(b=>b.disabled=false); go.classList.remove("busy"); status.classList.remove("on");
   }
 };
 
 /* The server (netlify/functions/page.mjs) writes the prompt and calls Gemini; the page sends only a date and a place. */
 /* every trip gets its own address, so a shared cache can never mix two of them up */
 const tripKey=s=>{ let a=2166136261,b=5381; for(const c of s){ const n=c.codePointAt(0); a=Math.imul(a^n,16777619)>>>0; b=(Math.imul(b,33)^n)>>>0; } return a.toString(36)+b.toString(36); };
-const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",...x});
+const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",...(lang==="en"?{}:{lang}),...x});
 async function ask(d,m,y,p){ return getPage(query(d,m,y,p), s=>status.textContent=s); }
 async function getPage(q,busy){
   /* Gemini is sometimes busy: try up to 3 times before giving up */
@@ -558,7 +630,7 @@ async function getPage(q,busy){
     if(r&&r.ok&&j) return j;
     if(r&&r.status<500||j&&!j.retry||n===3)
       throw new Error((j&&j.error)||(r.status===429?"Too many trips at once. Wait a minute.":"The archive did not answer. Try again in a few minutes."));
-    busy("TIME STREAM BUSY · TRY "+(n+1)+" OF 3 …");
+    busy(t("TIME STREAM BUSY · TRY {0} OF 3 …",n+1));
     await new Promise(z=>setTimeout(z,2000));
   }
 }
@@ -566,22 +638,23 @@ async function getPage(q,busy){
 function esc(s){const t=document.createElement("i");t.textContent=s==null?"":String(s);return t.innerHTML;}
 
 function render(o,dateStr,p){
-  document.getElementById("m_title").textContent="The "+(p.name===HOME.name?"Malwa":p.name)+" Time Gazette";
-  document.getElementById("m_place").textContent=[p.name,p.state||p.country].filter((x,i,l)=>x&&l.indexOf(x)===i).join(" · ").toUpperCase();
+  const spelt=lang==="en"?"":String(o.place||"").slice(0,60); if(spelt&&!p[lang]){ p[lang]=spelt; try{ if(p===place) localStorage.setItem("tm_place",JSON.stringify(p)); }catch(e){} showPlace(); }
+  document.getElementById("m_title").textContent=t("The {0} Time Gazette",p.name===HOME.name?t("Malwa"):placeName(p));
+  document.getElementById("m_place").textContent=[placeName(p),lang!=="en"&&o.region||placeWord(p.state||p.country)].filter((x,i,l)=>x&&l.indexOf(x)===i).join(" · ").toUpperCase();
   document.getElementById("m_date").textContent=dateStr;
   document.getElementById("overview").textContent=o.overview||"";
-  document.getElementById("vibe").textContent="★ "+(o.vibe||"ANOTHER TIME");
+  document.getElementById("vibe").textContent="★ "+(o.vibe||t("ANOTHER TIME"));
   document.getElementById("clips").innerHTML=(o.clippings||[]).map(c=>
-    `<div class="clip"><span class="tag">${esc(c.tag)}</span>
+    `<div class="clip"><span class="tag">${esc(lang==="en"?c.tag:TAGS[String(c.tag).toUpperCase()]?t(c.tag.toUpperCase()):o.region||placeWord(p.state||p.country))}</span>
       <h3>${esc(c.headline)}</h3><p>${esc(c.body)}</p>
       <span class="src">— ${esc(c.source)}</span></div>`).join("");
-  meterSong=((o.params||[]).find(p=>/^(song on the radio|popular song)/i.test(p.label||""))||{}).value||"";
+  meterSong=lang!=="en"?"":((o.params||[]).find(p=>/^(song on the radio|popular song)/i.test(p.label||""))||{}).value||"";
   document.getElementById("params").innerHTML=(o.params||[]).map(p=>
-    `<div class="pm"><b>${esc(p.label)}</b><span>${esc(p.value)}</span></div>`).join("");
+    `<div class="pm"><b>${esc(p.label)}</b><span>${esc(/^not recorded$/i.test(p.value)?t("Not recorded"):p.value)}</span></div>`).join("");
   const S=document.getElementById("srcs"); S.innerHTML="";
-  if(o.unchecked) S.textContent="Recent date: this page was not checked on the web, so facts may be missing or out of date.";
+  if(o.unchecked) S.textContent=t("Recent date: this page was not checked on the web, so facts may be missing or out of date.");
   if((o.sources||[]).length){
-    S.textContent="Checked on the web:";
+    S.textContent=t("Checked on the web:");
     o.sources.forEach(x=>{ if(!/^https:/.test(x.uri))return; const l=document.createElement("a"); l.href=x.uri; l.target="_blank"; l.rel="noopener"; l.textContent=x.title||x.uri; S.appendChild(l); });
   }
   if(o.searchHtml){ const f=document.createElement("iframe"); f.setAttribute("sandbox","allow-popups allow-popups-to-escape-sandbox"); f.title="Google Search suggestions"; f.srcdoc=o.searchHtml; S.appendChild(f); }
@@ -594,7 +667,7 @@ let trip=0, more=null;
 function money(n,cur,india,early){
   if(india&&early){                                   // rupees, annas, pies before 1 April 1957
     let pies=Math.round(n*192); const r=Math.floor(pies/192); pies%=192; const a=Math.floor(pies/12), pi=pies%12, o=[];
-    if(r)o.push("\u20B9"+r); if(a)o.push(a+(a===1?" anna":" annas")); if(pi)o.push(pi+(pi===1?" pie":" pies")); return o.join(", ")||"nothing";
+    if(r)o.push("\u20B9"+r); if(a)o.push(a+" "+t(a===1?"anna":"annas")); if(pi)o.push(pi+" "+t(pi===1?"pie":"pies")); return o.join(", ")||"0";
   }
   return (cur||"")+(n>=100?Math.round(n).toLocaleString("en-IN"):n.toFixed(2));
 }
@@ -603,74 +676,36 @@ const pins=l=>(Array.isArray(l)?l:[]).map(q=>`<div class="pin"><b>${esc(q.name)}
 function placeNote(day,y){
   const l=day.flatMap(k=>Array.isArray(k.places)?k.places:[]).filter((q,i,a)=>a.findIndex(z=>z.name===q.name)===i); if(!l.length) return "";
   const src=l.map(q=>q.src||{}).filter((q,i,a)=>okLink(q.uri)&&a.findIndex(z=>z.uri===q.uri)===i);
-  return ` The places are real; his visits are imagined.${src.some(q=>q.title==="Wikidata")?" Wikidata may miss when a place closed.":""}${l.some(q=>!q.sure)?` * No source found says it was already there in ${y}.`:""} Sources: ${src.map(q=>`<a href="${esc(q.uri)}" target="_blank" rel="noopener">${esc(q.title)}</a>`).join(", ")}.`;
+  return ` ${t("The places are real; his visits are imagined.")}${src.some(q=>q.title==="Wikidata")?" "+t("Wikidata may miss when a place closed."):""}${l.some(q=>!q.sure)?" * "+t("No source found says it was already there in {0}.",y):""} ${t("Sources:")} ${src.map(q=>`<a href="${esc(q.uri)}" target="_blank" rel="noopener">${esc(q.title)}</a>`).join(", ")}.`;
 }
 const priced=(t,cur)=>/^[\d.,]+$/.test(String(t).trim())&&cur?cur+String(t).trim():t;
 function showLife(l,x){
   const day=(l.day||[]), sum=day.reduce((s,k)=>s+(+k.amt>0?+k.amt:0),0);
   const india=x.at.cc==="in"||(x.y<1947&&(x.at.cc==="pk"||x.at.cc==="bd")), early=x.y*10000+x.m*100+x.d<19570401;
   $("lifeBox").innerHTML=`<h3>${esc(l.title)}</h3>
-    <div class="who">${esc([l.name,l.age,l.work].filter(Boolean).join(", "))}<br>${esc(l.home)}${l.earns?"<br>Earns: "+esc(l.earns):""}</div>
-    <p>${esc(l.intro)}</p>`+day.map(k=>`<div class="mom" data-scene="${sceneOf(k)}"><time>${esc(k.time)}</time><p>${esc(k.text)}</p>${pins(k.places)}${k.buy&&k.price?`<div class="cost"><span>${esc(k.buy)}</span><span>${esc(priced(k.price,l.cur))}</span></div>`:""}</div>`).join("")+
-    (sum>0?`<div class="total"><span>Spent in the day</span><b>about ${esc(money(sum,l.cur,india,early))}</b></div>`:"")+
-    `<p>${esc(l.close)}</p><div class="note">He is an imagined man. Prices are estimates for that time and place.${placeNote(day,x.y)}</div>`;
+    <div class="who">${esc([l.name,l.age,l.work].filter(Boolean).join(", "))}<br>${esc(l.home)}${l.earns?"<br>"+t("Earns:")+" "+esc(l.earns):""}</div>
+    <p>${esc(l.intro)}</p>`+day.map(k=>`<div class="mom"><time>${esc(k.time)}</time><p>${esc(k.text)}</p>${pins(k.places)}${k.buy&&k.price?`<div class="cost"><span>${esc(k.buy)}</span><span>${esc(priced(k.price,l.cur))}</span></div>`:""}</div>`).join("")+
+    (sum>0?`<div class="total"><span>${t("Spent in the day")}</span><b>${t("about {0}",esc(money(sum,l.cur,india,early)))}</b></div>`:"")+
+    `<p>${esc(l.close)}</p><div class="note">${t("He is an imagined man. Prices are estimates for that time and place.")}${placeNote(day,x.y)}</div>`;
 }
 function showRefs(list){
-  const R=$("refs"); R.innerHTML=""; if(!(list||[]).length) return; R.textContent="Background reading:";
+  const R=$("refs"); R.innerHTML=""; if(!(list||[]).length) return; R.textContent=t("Background reading:");
   list.forEach(k=>{ if(!/^https:/.test(k.uri))return; const a=document.createElement("a"); a.href=k.uri; a.target="_blank"; a.rel="noopener"; a.textContent=k.title+" (Wikipedia)"; R.appendChild(a); });
 }
-/* ====== RADIO: the song of that day, with bazaar, farm or street sounds behind it. Everything is streamed, nothing is stored. ====== */
-/* Open field recordings from the radio aporee sound map on archive.org. The second one in a row is used if the first cannot be reached. */
-const IA="https://archive.org/download/";
-const SOUNDS={
-  bazaarOld:["aporee_69518_80939/shimlamarket.mp3","a walkers-only market lane in Shimla","runningshine","public domain"],
-  bazaarNew:["aporee_12171_14262/FrancoisEmmanuelFodereSaundattiMainstreetVegetablesmarket.mp3","a vegetable market in Saundatti, Karnataka","François-Emmanuel Foderé","CC BY-SA 3.0"],
-  farm:["aporee_11848_13924/HupperdangeanKuhwieseVogelstrauch.mp3","sparrows and cows by a pasture in Luxembourg","Frank Schulte","CC BY-SA 3.0"],
-  farm2:["aporee_43297_49332/Garanacorturivaci.mp3","a herder and his cows passing in Romania","mara710","public domain"],
-  streetOld:["aporee_69071_80144/08SevillaCatedral210720251624.mp3","horses and carriages in Seville, in place of tongas","Tiago CarvE","public domain"],
-  streetNew:["aporee_5157_6588/kashipedalrickshaw.mp3","a pedal rickshaw ride in Varanasi","Michael Northam","CC BY-SA 3.0"]
-};
-const scenery=(s,y)=>({bazaar:y<1975?["bazaarOld","bazaarNew"]:["bazaarNew","bazaarOld"],farm:["farm","farm2"],street:y<1945?["streetOld","streetNew"]:["streetNew","streetOld"]})[s];
-const R={on:false,year:0,pick:"auto",seen:"bazaar",live:"",el:null,song:null,yt:null,ytOk:false,clip:null,id:0};
-try{ const p=localStorage.getItem("tm_scene"); if(/^(auto|bazaar|farm|street|off)$/.test(p||"")) R.pick=p; }catch(e){}
-
-function fade(el,to,ms,then){ clearInterval(el._f); const from=el.volume,t0=Date.now(); el._f=setInterval(()=>{ const k=Math.min(1,(Date.now()-t0)/ms); el.volume=from+(to-from)*k; if(k===1){ clearInterval(el._f); then&&then(); } },50); }
-function hush(){ const el=R.el; R.el=null; R.live=""; if(el) fade(el,0,900,()=>{ el.pause(); el.removeAttribute("src"); el.load(); }); }
-function setScene(){
-  const want=!R.on||R.pick==="off"?"":R.pick==="auto"?R.seen:R.pick;
-  if(want!==R.live){
-    hush(); R.live=want;
-    if(want){
-      const row=scenery(want,R.year); let i=0;
-      const el=R.el=new Audio(); el.loop=true; el.volume=0; el.preload="auto";
-      const load=()=>{ el.src=IA+SOUNDS[row[i]][0]; el.play().then(()=>{ if(R.el===el){ fade(el,.3,1500); note(row[i]); } else el.pause(); }).catch(e=>{ if(R.el===el&&e.name==="NotAllowedError") setOn(false); }); };
-      el.onerror=()=>{ if(R.el===el&&++i<row.length) load(); };
-      load();
-    }
-  }
-  document.querySelectorAll("#rScenes button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.s===R.pick); b.classList.toggle("live",R.pick==="auto"&&b.dataset.s===R.live); });
-}
-function note(k){
-  const s=k&&SOUNDS[k]; if(s) R.credit=`Background sound: <a href="https://archive.org/details/${s[0].split("/")[0]}" target="_blank" rel="noopener">${esc(s[1])}</a>, recorded by ${esc(s[2])} (${s[3]}).`;
-  $("soundNote").innerHTML=[R.songNote,R.credit].filter(Boolean).join(" ");
-}
+/* ====== RADIO: a song of that day. Everything is streamed, nothing is stored. ====== */
+const R={on:false,year:0,song:null,yt:null,ytOk:false,clip:null,id:0,vol:30};
+try{ const v=parseInt(localStorage.getItem("tm_vol"),10); if(v>=0&&v<=100) R.vol=v; }catch(e){}
+const setVol=()=>{ if(R.ytOk) R.yt.setVolume(R.vol); if(R.clip) R.clip.volume=R.vol/100; };
+$("rVol").value=R.vol; $("rVol").oninput=e=>{ R.vol=+e.target.value; setVol(); try{ localStorage.setItem("tm_vol",R.vol); }catch(x){} };
+function note(){ $("soundNote").innerHTML=R.songNote||""; }
 function songPlay(on){
   if(R.ytOk) R.yt[on?"playVideo":"pauseVideo"]();
   else if(R.clip) on?R.clip.play().catch(()=>{}):R.clip.pause();
 }
-function setOn(on){ R.on=on; $("rPlay").textContent=on?"❚❚":"▶"; $("rPlay").setAttribute("aria-label",on?"Pause":"Play"); const b=$("rBy"); if(/^(Playing|Paused) /.test(b.textContent)) b.textContent=b.textContent.replace(/^\w+/,on?"Playing":"Paused"); songPlay(on); setScene(); }
+function setOn(on){ R.on=on; $("rPlay").textContent=on?"❚❚":"▶"; $("rPlay").setAttribute("aria-label",on?"Pause":"Play"); if(R.line) $("rBy").textContent=t(on?"Playing":"Paused")+" · "+R.line; songPlay(on); }
 function pauseAll(){ if(!$("radio").hidden) setOn(false); }
-function radioOff(){ R.id++; dropTube(); if(R.clip) R.clip.pause(); R.clip=null; R.songNote=R.credit=""; R.seen="bazaar"; $("soundNote").innerHTML=""; $("radio").hidden=true; document.body.classList.remove("on-air"); R.on=false; setScene(); }
+function radioOff(){ R.id++; R.line=""; dropTube(); if(R.clip) R.clip.pause(); R.clip=null; R.songNote=""; note(); $("radio").hidden=true; document.body.classList.remove("on-air"); R.on=false; }
 $("rPlay").onclick=()=>{ if(!R.on&&muted) $("mute").onclick(); if(R.on&&(R.ytOk||(R.clip&&$("rPlay").textContent==="▶"))&&!R.playing){ $("rPlay").textContent="❚❚"; songPlay(true); } else setOn(!R.on); };
-$("rScenes").onclick=e=>{ const s=e.target.dataset.s; if(!s) return; R.pick=s; try{ localStorage.setItem("tm_scene",s); }catch(x){} if(!R.on&&s!=="off") $("rPlay").onclick(); else setScene(); };
-
-/* The sound follows the story: whichever moment of the day is on the screen decides the scene. */
-const SCENES={farm:/\b(fields?|farms?|crops?|plough|wheat|cotton|maize|mustard|sugarcane|buffalo(es)?|cows?|cattle|bullocks?|fodder|tube-?wells?|canal|harvest|sowing|village|courtyard|rooster|wakes?|dawn)\b/gi,
-  bazaar:/\b(bazaars?|bazars?|markets?|mandi|shops?|stalls?|chowk|sweets?|halwai|dhaba|vendors?|counter|customers?|haggl\w+|jalebis?|samosas?|chaat|kulchas?)\b/gi,
-  street:/\b(streets?|roads?|walks?|cycles?|bicycle|rickshaw|tonga|cart|bus|buses|train|station|platform|truck|scooter|lorry|rides?|journey)\b/gi};
-const sceneOf=k=>{ const t=k.text||"",kind=(k.places||[]).length?1:0; const n=Object.entries(SCENES).map(([s,x])=>[s,(t.match(x)||[]).length+(s==="bazaar"&&kind&&/bazaa?r|market|chowk/i.test(k.places[0].name+k.places[0].addr)?1:0)]).sort((a,b)=>b[1]-a[1]); return n[0][1]?n[0][0]:""; };
-const watch="IntersectionObserver" in window?new IntersectionObserver(l=>{ for(const x of l) if(x.isIntersecting&&x.target.dataset.scene&&x.target.dataset.scene!==R.seen){ R.seen=x.target.dataset.scene; if(R.on) setScene(); } },{rootMargin:"-40% 0px -45% 0px"}):null;
-const watchDay=()=>{ if(watch){ watch.disconnect(); document.querySelectorAll("#lifeBox .mom").forEach(x=>watch.observe(x)); } };
 
 /* The song: the full one on YouTube if a checked video exists, else Apple's 30-second preview. */
 const bones=w=>w.replace(/ph/g,"f").replace(/w/g,"v").replace(/z/g,"j").replace(/[aeiouyh]/g,"").replace(/(.)\1+/g,"$1")||w[0];
@@ -688,114 +723,155 @@ async function applePreview(t,by){
 let ytApi=null;
 const loadYt=()=>ytApi||(ytApi=new Promise((ok,no)=>{ if(window.YT&&YT.Player) return ok(); window.onYouTubeIframeAPIReady=ok; const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api"; s.onerror=()=>{ ytApi=null; no(new Error("offline")); }; document.head.appendChild(s); setTimeout(()=>no(new Error("slow")),12000); }));
 function dropTube(){ R.playing=false; if(R.yt){ try{ R.yt.destroy(); }catch(e){} } R.yt=null; R.ytOk=false; $("tubeBox").innerHTML=""; }
-/* Real songs of India and Punjab with their full recordings on YouTube: [out by (yyyymm), song, singer, film or album, video ids]. The next id is used if one will not play. */
+/* Real songs with their recordings on YouTube: [out by (yyyymm), song, singer, film or album, video ids, title in Punjabi, in Hindi]. The next id is used if one will not play. */
+const LOCAL=[                                            /* Punjabi songs, for places in Punjab */
+[193412,"Mahi Naal Je Akh Ladi","K L Saigal","Punjabi record of the 1930s",["OAkj1v2wXnA","6Y9o8LhRkOo","HMkLlUJ71cw"],"ਮਾਹੀ ਨਾਲ ਜੇ ਅੱਖ ਲੜੀ","माही नाल जे अख लड़ी"],
+[193912,"Pinjre De Vich Qaid Jawani","Noor Jehan","Punjabi film Gul Bakavali, 1939",["sPD1pp9Ib14","E3tJ0reTdXU"],"ਪਿੰਜਰੇ ਦੇ ਵਿੱਚ ਕੈਦ ਜਵਾਨੀ","पिंजरे दे विच क़ैद जवानी"],
+[194412,"Mawan Te Dhiyan Ral Baithiyan","Prakash Kaur, Surinder Kaur","Punjabi folk song",["cJpvmGgvUMY","OlnMmjDn9AM"],"ਮਾਵਾਂ ਤੇ ਧੀਆਂ ਰਲ ਬੈਠੀਆਂ","मावां ते धीयां रल बैठियां"],
+[194912,"Kaali Kanghi Naal","Lata Mangeshkar, Mohammed Rafi","Punjabi film Lachhi, 1949",["WiQHnqtWHA8","lWyvxseHoP4","11uaMQ13uuo"],"ਕਾਲੀ ਕੰਘੀ ਨਾਲ","काली कंघी नाल"],
+[194912,"Meri Lagdi Kise Na Vekhi","Shamshad Begum","Punjabi film Lachhi, 1949",["z5yeUGeiPQc","temT2T4XgDw"],"ਮੇਰੀ ਲੱਗਦੀ ਕਿਸੇ ਨਾ ਵੇਖੀ","मेरी लगदी किसे ना वेखी"],
+[195912,"Chitte Dand Hasno Nahin Rehnde","Mohammed Rafi","Punjabi film Bhangra, 1959",["tEL0e90akJI","amWhs_G9YzI","cyMRSZRuxYQ"],"ਚਿੱਟੇ ਦੰਦ ਹੱਸਣੋਂ ਨਹੀਂ ਰਹਿੰਦੇ","चिट्टे दंद हसणों नहीं रहंदे"],
+[196012,"Teri Kanak Di Rakhi Mundiya","Shamshad Begum, Mohammed Rafi","Punjabi film Do Lachhian, 1960",["XQdaVXdd-fI"],"ਤੇਰੀ ਕਣਕ ਦੀ ਰਾਖੀ ਮੁੰਡਿਆ","तेरी कणक दी राखी मुंडिया"],
+[196212,"Das Main Ki Pyar Wichon Khatya","Lal Chand Yamla Jatt","Punjabi folk song",["pPQq-Yvo5To","JhHJ7PK1Png","02ud6SXupoc"],"ਦੱਸ ਮੈਂ ਕੀ ਪਿਆਰ ਵਿੱਚੋਂ ਖੱਟਿਆ","दस मैं की प्यार विचों खट्या"],
+[196501,"Lathe Di Chadar","Surinder Kaur","Punjabi folk song",["ccDJSpagMkk","tFMxhu-n0sA","GPfTBS7D0SE"],"ਲੱਠੇ ਦੀ ਚਾਦਰ","लट्ठे दी चादर"],
+[196712,"Kali Teri Gut","Asa Singh Mastana","Punjabi folk song",["v1bNMVacH2Y","wrVsuxbYl7w","9Emxo74YPTs"],"ਕਾਲੀ ਤੇਰੀ ਗੁੱਤ","काली तेरी गुत"],
+[196912,"Mittar Pyare Nu","Mohammed Rafi","Punjabi film Nanak Naam Jahaz Hai, 1969",["S12uPXvP76E","SiszMZ8khho"],"ਮਿੱਤਰ ਪਿਆਰੇ ਨੂੰ","मित्तर प्यारे नूं"],
+[197212,"Bajre Da Sitta","Prakash Kaur, Surinder Kaur","Punjabi folk song",["o2dZguvKNkY","6Y6GRSBNsh0","0j0NlKHxDhE"],"ਬਾਜਰੇ ਦਾ ਸਿੱਟਾ","बाजरे दा सिट्टा"],
+[197612,"Tere Tille Ton","Kuldeep Manak","album Ik Tara, 1976",["bIAc5aZVB4Y","xpu4TyohMVA","sVWdGOte6MY"],"ਤੇਰੇ ਟਿੱਲੇ ਤੋਂ","तेरे टिल्ले तों"],
+[197812,"Malki Keema","Mohammad Sadiq, Ranjit Kaur","Punjabi folk song",["4b0kDKM1Tsc","HOTCjBpzTqE","hax0RTxpQiw"],"ਮਲਕੀ ਕੀਮਾ","मलकी कीमा"],
+[198112,"Dil Da Mamla Hai","Gurdas Maan","album Dil Da Mamla Hai, 1981",["DuAKzZGcc1A","7y3kjyym0fE","lk93MVajio0"],"ਦਿਲ ਦਾ ਮਾਮਲਾ ਹੈ","दिल दा मामला है"],
+[198112,"Challa","Gurdas Maan","album Dil Da Mamla Hai, 1981",["3sM8hWZEiX4"],"ਛੱਲਾ","छल्ला"],
+[198612,"Pehle Lalkare Naal","Amar Singh Chamkila, Amarjot","Punjabi hit of the 1980s",["XfDrwtbFuTc","CiM3Sy4z-0I"],"ਪਹਿਲੇ ਲਲਕਾਰੇ ਨਾਲ","पहले ललकारे नाल"],
+[198912,"Tootak Tootak Tootiyan","Malkit Singh","album Up Front, 1989",["umacAhXyCqM","ZhOyIN7qw_I"],"ਤੂਤਕ ਤੂਤਕ ਤੂਤੀਆਂ","तूतक तूतक तूतियां"],
+[199412,"Nachi Jo Saade Naal","Hans Raj Hans","Punjabi hit of the 1990s",["GnMDTDAn7XY","JooHSViSoQY","paxcjM-Iqsw"],"ਨੱਚੀ ਜੋ ਸਾਡੇ ਨਾਲ","नच्ची जो साडे नाल"],
+[199502,"Bolo Ta Ra Ra","Daler Mehndi","album Bolo Ta Ra Ra, 1995",["h6Ze5Hqa1wA","JZgLUEGZp1s"],"ਬੋਲੋ ਤਾ ਰਾ ਰਾ","बोलो ता रा रा"],
+[199812,"Tunak Tunak Tun","Daler Mehndi","1998",["92ydUdqWE1g","eZ2PtEx9-ls","atMh7GqYgDc"],"ਤੁਣਕ ਤੁਣਕ ਤੁਣ","तुणक तुणक तुण"],
+[200301,"Mundian To Bach Ke","Panjabi MC","a hit of 2003",["x9WO2ieJMYk","c3P3lKFqYYM"],"ਮੁੰਡਿਆਂ ਤੋਂ ਬਚ ਕੇ","मुंडियां तों बच के"],
+[200312,"Dupatta Tera Satrang Da","Surjit Bindrakhia","Punjabi pop",["0JgIYnjj0sk","IMzttLZuW6g","P1mffUha_6g"],"ਦੁਪੱਟਾ ਤੇਰਾ ਸੱਤ ਰੰਗ ਦਾ","दुपट्टा तेरा सत रंग दा"],
+[200612,"Mitran Di Chhatri","Babbu Maan","album Pyaas",["ioWkx6WRH2I","fpnJPH5t79Y","rjpAxMB_cIE"],"ਮਿੱਤਰਾਂ ਦੀ ਛਤਰੀ","मित्तरां दी छतरी"],
+[200912,"Jag Jeondeyan De Mele","Harbhajan Mann","Punjabi film Jag Jeondeyan De Mele, 2009",["DlPbsgjEEKA"],"ਜੱਗ ਜਿਉਂਦਿਆਂ ਦੇ ਮੇਲੇ","जग ज्योंदेयां दे मेले"],
+[201308,"Proper Patola","Diljit Dosanjh, Badshah","2013",["GVhmynWOPoM"],"ਪ੍ਰੌਪਰ ਪਟੋਲਾ","प्रॉपर पटोला"],
+[201712,"Lahore","Guru Randhawa","2017",["dZ0fwJojhrs"],"ਲਾਹੌਰ","लाहौर"],
+[202009,"Brown Munde","AP Dhillon, Gurinder Gill","2020",["VNs_cCtdbPc","FM2ykrYbzqg"],"ਬ੍ਰਾਊਨ ਮੁੰਡੇ","ब्राउन मुंडे"],
+[202308,"Softly","Karan Aujla, Ikky","album Making Memories, 2023",["U4qD41gPQMU","3DCOBHgEipM"],"ਸੌਫ਼ਟਲੀ","सॉफ़्टली"]];
 const STATION=[
-[190211,"Raga Jogiya","Gauhar Jaan","first Indian gramophone recordings, 1902",["eNzRKiN6jGU","Yey1WuZ-cAs"]],
-[193512,"Balam Aaye Baso More Man Mein","K L Saigal","film Devdas, 1935",["ZzR_98bLtdg","8D1hav7Hsek"]],
-[193812,"Babul Mora","K L Saigal","film Street Singer, 1938",["w_BmHDD8rSM"]],
-[194112,"Sawan Ke Nazare Hain","Shamshad Begum, Ghulam Haider","film Khazanchi, 1941",["QBaGywrqPwg","h0u9C5oJkDE"]],
-[194412,"Ankhiyan Milake Jiya Bharmake","Zohrabai Ambalewali","film Rattan, 1944",["EsS7JvOzWjw","9oFAKUfsdbE"]],
-[194612,"Jawan Hai Mohabbat","Noor Jehan","film Anmol Ghadi, 1946",["oVUFSTZ2D6g","BjNYWwtBjeY"]],
-[194912,"Aayega Aanewala","Lata Mangeshkar","film Mahal, 1949",["eX-qO3J5R-8","2SCr-VzW0p8"]],
-[195112,"Awaara Hoon","Mukesh","film Awaara, 1951",["MXyskyEvWRU"]],
-[195509,"Mera Joota Hai Japani","Mukesh","film Shree 420, 1955",["fy7P_Uu3alA","0ZygqilUlIQ"]],
-[195708,"Ude Jab Jab Zulfen Teri","Mohammed Rafi, Asha Bhosle","film Naya Daur, 1957",["UASzdHo6WAM","Hr6SAJ5CfYc","xdh0VaKi2jQ"]],
-[196501,"Lathe Di Chadar","Surinder Kaur","Punjabi folk song",["ccDJSpagMkk","tFMxhu-n0sA","GPfTBS7D0SE"]],
-[196708,"Mere Desh Ki Dharti","Mahendra Kapoor","film Upkar, 1967",["-5ef7epnR60","jwlyMhykshM","HDRu_RtBOAA"]],
-[196912,"Mittar Pyare Nu","Mohammed Rafi","Punjabi film Nanak Naam Jahaz Hai, 1969",["S12uPXvP76E","SiszMZ8khho"]],
-[197508,"Yeh Dosti Hum Nahi Todenge","Kishore Kumar, Manna Dey","film Sholay, 1975",["Bx5sqAE86e0","1T8G_d5o5Gs","qRdoJJb_rrU"]],
-[198112,"Dil Da Mamla Hai","Gurdas Maan","album Dil Da Mamla Hai, 1981",["DuAKzZGcc1A","7y3kjyym0fE","lk93MVajio0"]],
-[198112,"Challa","Gurdas Maan","album Dil Da Mamla Hai, 1981",["3sM8hWZEiX4"]],
-[198912,"Tootak Tootak Tootiyan","Malkit Singh","album Up Front, 1989",["umacAhXyCqM","ZhOyIN7qw_I"]],
-[199502,"Bolo Ta Ra Ra","Daler Mehndi","album Bolo Ta Ra Ra, 1995",["h6Ze5Hqa1wA","JZgLUEGZp1s"]],
-[199812,"Tunak Tunak Tun","Daler Mehndi","1998",["92ydUdqWE1g","eZ2PtEx9-ls","atMh7GqYgDc"]],
-[200301,"Mundian To Bach Ke","Panjabi MC","a hit of 2003",["x9WO2ieJMYk","c3P3lKFqYYM"]],
-[200312,"Dupatta Tera Satrang Da","Surjit Bindrakhia","Punjabi pop",["0JgIYnjj0sk","IMzttLZuW6g","P1mffUha_6g"]],
-[201308,"Proper Patola","Diljit Dosanjh, Badshah","2013",["GVhmynWOPoM"]],
-[201712,"Lahore","Guru Randhawa","2017",["dZ0fwJojhrs"]],
-[202009,"Brown Munde","AP Dhillon, Gurinder Gill","2020",["VNs_cCtdbPc","FM2ykrYbzqg"]],
-[202308,"Softly","Karan Aujla, Ikky","album Making Memories, 2023",["U4qD41gPQMU","3DCOBHgEipM"]]];
+[190211,"Raga Jogiya","Gauhar Jaan","first Indian gramophone recordings, 1902",["eNzRKiN6jGU","Yey1WuZ-cAs"],"ਰਾਗ ਜੋਗੀਆ","राग जोगिया"],
+[193512,"Balam Aaye Baso More Man Mein","K L Saigal","film Devdas, 1935",["ZzR_98bLtdg","8D1hav7Hsek"],"ਬਾਲਮ ਆਏ ਬਸੋ ਮੋਰੇ ਮਨ ਮੇਂ","बालम आए बसो मोरे मन में"],
+[193812,"Babul Mora","K L Saigal","film Street Singer, 1938",["w_BmHDD8rSM"],"ਬਾਬੁਲ ਮੋਰਾ","बाबुल मोरा"],
+[194112,"Sawan Ke Nazare Hain","Shamshad Begum, Ghulam Haider","film Khazanchi, 1941",["QBaGywrqPwg","h0u9C5oJkDE"],"ਸਾਵਨ ਕੇ ਨਜ਼ਾਰੇ ਹੈਂ","सावन के नज़ारे हैं"],
+[194412,"Ankhiyan Milake Jiya Bharmake","Zohrabai Ambalewali","film Rattan, 1944",["EsS7JvOzWjw","9oFAKUfsdbE"],"ਅਖੀਆਂ ਮਿਲਾ ਕੇ ਜੀਆ ਭਰਮਾ ਕੇ","अखियां मिला के जिया भरमा के"],
+[194612,"Jawan Hai Mohabbat","Noor Jehan","film Anmol Ghadi, 1946",["oVUFSTZ2D6g","BjNYWwtBjeY"],"ਜਵਾਂ ਹੈ ਮੁਹੱਬਤ","जवाँ है मोहब्बत"],
+[194912,"Aayega Aanewala","Lata Mangeshkar","film Mahal, 1949",["eX-qO3J5R-8","2SCr-VzW0p8"],"ਆਏਗਾ ਆਨੇਵਾਲਾ","आएगा आनेवाला"],
+[195112,"Awaara Hoon","Mukesh","film Awaara, 1951",["MXyskyEvWRU"],"ਆਵਾਰਾ ਹੂੰ","आवारा हूँ"],
+[195509,"Mera Joota Hai Japani","Mukesh","film Shree 420, 1955",["fy7P_Uu3alA","0ZygqilUlIQ"],"ਮੇਰਾ ਜੂਤਾ ਹੈ ਜਾਪਾਨੀ","मेरा जूता है जापानी"],
+[195708,"Ude Jab Jab Zulfen Teri","Mohammed Rafi, Asha Bhosle","film Naya Daur, 1957",["UASzdHo6WAM","Hr6SAJ5CfYc","xdh0VaKi2jQ"],"ਉੜੇਂ ਜਬ ਜਬ ਜ਼ੁਲਫ਼ੇਂ ਤੇਰੀ","उड़ें जब जब ज़ुल्फ़ें तेरी"],
+[196708,"Mere Desh Ki Dharti","Mahendra Kapoor","film Upkar, 1967",["-5ef7epnR60","jwlyMhykshM","HDRu_RtBOAA"],"ਮੇਰੇ ਦੇਸ਼ ਕੀ ਧਰਤੀ","मेरे देश की धरती"],
+[197508,"Yeh Dosti Hum Nahi Todenge","Kishore Kumar, Manna Dey","film Sholay, 1975",["Bx5sqAE86e0","1T8G_d5o5Gs","qRdoJJb_rrU"],"ਯੇ ਦੋਸਤੀ ਹਮ ਨਹੀਂ ਤੋੜੇਂਗੇ","ये दोस्ती हम नहीं तोड़ेंगे"]];
+STATION.push(...LOCAL.filter(k=>k[0]>198100));
+const SONG_WORDS={"film":["ਫ਼ਿਲਮ","फ़िल्म"],"Punjabi film":["ਪੰਜਾਬੀ ਫ਼ਿਲਮ","पंजाबी फ़िल्म"],"album":["ਐਲਬਮ","एल्बम"],"Punjabi folk song":["ਪੰਜਾਬੀ ਲੋਕ ਗੀਤ","पंजाबी लोकगीत"],"Punjabi record of the 1930s":["1930 ਦੇ ਦਹਾਕੇ ਦਾ ਪੰਜਾਬੀ ਰਿਕਾਰਡ","1930 के दशक का पंजाबी रिकॉर्ड"],"Punjabi hit of the 1980s":["1980 ਦੇ ਦਹਾਕੇ ਦਾ ਮਸ਼ਹੂਰ ਗੀਤ","1980 के दशक का मशहूर गीत"],"Punjabi hit of the 1990s":["1990 ਦੇ ਦਹਾਕੇ ਦਾ ਮਸ਼ਹੂਰ ਗੀਤ","1990 के दशक का मशहूर गीत"],"Punjabi pop":["ਪੰਜਾਬੀ ਪੌਪ","पंजाबी पॉप"],"a hit of 2003":["2003 ਦਾ ਮਸ਼ਹੂਰ ਗੀਤ","2003 का मशहूर गीत"],"first Indian gramophone recordings":["ਭਾਰਤ ਦੀਆਂ ਪਹਿਲੀਆਂ ਗ੍ਰਾਮੋਫ਼ੋਨ ਰਿਕਾਰਡਿੰਗਾਂ","भारत की पहली ग्रामोफ़ोन रिकॉर्डिंग"],
+"Gul Bakavali":["ਗੁਲ ਬਕਾਵਲੀ","गुल बकावली"],"Lachhi":["ਲੱਛੀ","लच्छी"],"Bhangra":["ਭੰਗੜਾ","भंगड़ा"],"Do Lachhian":["ਦੋ ਲੱਛੀਆਂ","दो लच्छियां"],"Nanak Naam Jahaz Hai":["ਨਾਨਕ ਨਾਮ ਜਹਾਜ਼ ਹੈ","नानक नाम जहाज़ है"],"Ik Tara":["ਇੱਕ ਤਾਰਾ","इक तारा"],"Dil Da Mamla Hai":["ਦਿਲ ਦਾ ਮਾਮਲਾ ਹੈ","दिल दा मामला है"],"Up Front":["ਅੱਪ ਫ਼ਰੰਟ","अप फ़्रंट"],"Bolo Ta Ra Ra":["ਬੋਲੋ ਤਾ ਰਾ ਰਾ","बोलो ता रा रा"],"Pyaas":["ਪਿਆਸ","प्यास"],"Jag Jeondeyan De Mele":["ਜੱਗ ਜਿਉਂਦਿਆਂ ਦੇ ਮੇਲੇ","जग ज्योंदेयां दे मेले"],"Making Memories":["ਮੇਕਿੰਗ ਮੈਮੋਰੀਜ਼","मेकिंग मेमोरीज़"],"Devdas":["ਦੇਵਦਾਸ","देवदास"],"Street Singer":["ਸਟ੍ਰੀਟ ਸਿੰਗਰ","स्ट्रीट सिंगर"],"Khazanchi":["ਖ਼ਜ਼ਾਨਚੀ","ख़ज़ांची"],"Rattan":["ਰਤਨ","रतन"],"Anmol Ghadi":["ਅਨਮੋਲ ਘੜੀ","अनमोल घड़ी"],"Mahal":["ਮਹਿਲ","महल"],"Awaara":["ਆਵਾਰਾ","आवारा"],"Shree 420":["ਸ਼੍ਰੀ 420","श्री 420"],"Naya Daur":["ਨਯਾ ਦੌਰ","नया दौर"],"Upkar":["ਉਪਕਾਰ","उपकार"],"Sholay":["ਸ਼ੋਲੇ","शोले"],
+"K L Saigal":["ਕੇ ਐੱਲ ਸਹਿਗਲ","के एल सहगल"],"Noor Jehan":["ਨੂਰ ਜਹਾਂ","नूरजहाँ"],"Prakash Kaur":["ਪ੍ਰਕਾਸ਼ ਕੌਰ","प्रकाश कौर"],"Surinder Kaur":["ਸੁਰਿੰਦਰ ਕੌਰ","सुरिंदर कौर"],"Lata Mangeshkar":["ਲਤਾ ਮੰਗੇਸ਼ਕਰ","लता मंगेशकर"],"Mohammed Rafi":["ਮੁਹੰਮਦ ਰਫ਼ੀ","मोहम्मद रफ़ी"],"Shamshad Begum":["ਸ਼ਮਸ਼ਾਦ ਬੇਗ਼ਮ","शमशाद बेगम"],"Lal Chand Yamla Jatt":["ਲਾਲ ਚੰਦ ਯਮਲਾ ਜੱਟ","लाल चंद यमला जट"],"Asa Singh Mastana":["ਆਸਾ ਸਿੰਘ ਮਸਤਾਨਾ","आसा सिंह मस्ताना"],"Kuldeep Manak":["ਕੁਲਦੀਪ ਮਾਣਕ","कुलदीप माणक"],"Mohammad Sadiq":["ਮੁਹੰਮਦ ਸਦੀਕ","मोहम्मद सदीक"],"Ranjit Kaur":["ਰਣਜੀਤ ਕੌਰ","रणजीत कौर"],"Gurdas Maan":["ਗੁਰਦਾਸ ਮਾਨ","गुरदास मान"],"Amar Singh Chamkila":["ਅਮਰ ਸਿੰਘ ਚਮਕੀਲਾ","अमर सिंह चमकीला"],"Amarjot":["ਅਮਰਜੋਤ","अमरजोत"],"Malkit Singh":["ਮਲਕੀਤ ਸਿੰਘ","मलकीत सिंह"],"Hans Raj Hans":["ਹੰਸ ਰਾਜ ਹੰਸ","हंस राज हंस"],"Daler Mehndi":["ਦਲੇਰ ਮਹਿੰਦੀ","दलेर मेहंदी"],"Panjabi MC":["ਪੰਜਾਬੀ ਐੱਮਸੀ","पंजाबी एमसी"],"Surjit Bindrakhia":["ਸੁਰਜੀਤ ਬਿੰਦਰਖੀਆ","सुरजीत बिंदरखिया"],"Babbu Maan":["ਬੱਬੂ ਮਾਨ","बब्बू मान"],"Harbhajan Mann":["ਹਰਭਜਨ ਮਾਨ","हरभजन मान"],"Diljit Dosanjh":["ਦਿਲਜੀਤ ਦੋਸਾਂਝ","दिलजीत दोसांझ"],"Badshah":["ਬਾਦਸ਼ਾਹ","बादशाह"],"Guru Randhawa":["ਗੁਰੂ ਰੰਧਾਵਾ","गुरु रंधावा"],"AP Dhillon":["ਏਪੀ ਢਿੱਲੋਂ","एपी ढिल्लों"],"Gurinder Gill":["ਗੁਰਿੰਦਰ ਗਿੱਲ","गुरिंदर गिल"],"Karan Aujla":["ਕਰਨ ਔਜਲਾ","करण औजला"],"Ikky":["ਇੱਕੀ","इक्की"],"Gauhar Jaan":["ਗੌਹਰ ਜਾਨ","गौहर जान"],"Ghulam Haider":["ਗ਼ੁਲਾਮ ਹੈਦਰ","ग़ुलाम हैदर"],"Zohrabai Ambalewali":["ਜ਼ੋਹਰਾਬਾਈ ਅੰਬਾਲੇਵਾਲੀ","ज़ोहराबाई अंबालेवाली"],"Mukesh":["ਮੁਕੇਸ਼","मुकेश"],"Asha Bhosle":["ਆਸ਼ਾ ਭੋਂਸਲੇ","आशा भोसले"],"Mahendra Kapoor":["ਮਹਿੰਦਰ ਕਪੂਰ","महेंद्र कपूर"],"Kishore Kumar":["ਕਿਸ਼ੋਰ ਕੁਮਾਰ","किशोर कुमार"],"Manna Dey":["ਮੰਨਾ ਡੇ","मन्ना डे"]};
+
 const inIndia=x=>x.at.cc==="in"||(x.y<1947&&(x.at.cc==="pk"||x.at.cc==="bd"));
-/* The newest songs already out on that date, a different one first on different days. */
+/* The newest songs already out on that date, a different one first on different days. Punjab gets Punjabi songs, the rest of India the hits of all India. */
+const inPunjab=x=>inIndia(x)&&/punjab|chandigarh|haryana/i.test(x.at.state||"");
 function stationSongs(x){
-  if(!inIndia(x)) return []; const now=x.y*100+x.m, l=STATION.filter(k=>k[0]<=now).reverse(); if(!l.length) return [STATION[0]];
-  const near=l.filter(k=>Math.floor(k[0]/100)>=x.y-7).slice(0,3), top=near.length?near:l.slice(0,1), n=(x.d+x.m)%top.length;
+  if(!inIndia(x)) return []; const now=x.y*100+x.m, own=inPunjab(x), l=(own?LOCAL:STATION).filter(k=>k[0]<=now).sort((a,b)=>b[0]-a[0]); if(!l.length) return [STATION[0]];
+  const near=l.filter(k=>Math.floor(k[0]/100)>=x.y-9).slice(0,4), top=near.length?near:l.slice(0,1), n=(x.d+x.m)%top.length;
   return [...top.slice(n),...top.slice(0,n),...l.filter(k=>!top.includes(k)).slice(0,2)];
 }
+/* A song's title, singer and film in the chosen language */
+const sTitle=k=>lang==="en"?k[1]:k[lang==="pa"?5:6]||k[1], sWords=s=>lang==="en"?s:String(s).split(", ").map(x=>{ const m=/^((?:Punjabi )?film|album) (.+)$/.exec(x), w=y=>(SONG_WORDS[y]||[])[lang==="pa"?0:1]||y; return m?w(m[1])+" "+w(m[2]):w(x); }).join(", ");
 let meterSong="";                                       // the era meter names a second song of the day
 const real=s=>s&&!/not recorded|^n\/?a$|unknown/i.test(s)?s:"";
 async function radioOn(hit,x){
   radioOff(); const id=R.id,y=R.year=x.y,list=[];
-  const add=(t,by)=>{ t=real(t); if(t&&!list.some(c=>alike(t,c.t)>=.6)) list.push({t,by:real(by)||""}); };
-  stationSongs(x).forEach(k=>list.push({t:k[1],by:k[2],from:k[3],ids:[...k[4]]}));
-  if(hit) add(hit.title,hit.by);
-  const said=(list[0]||{}).t||"",say=(a,b)=>{ $("rTitle").textContent=a; $("rBy").innerHTML=b; },how=y<1927?"Song of the time":"On the radio";
+  const add=(n,by)=>{ n=real(n); if(n&&!list.some(c=>alike(n,c.t)>=.6)) list.push({t:n,by:real(by)||"",show:n,who:real(by)||""}); };
+  stationSongs(x).forEach(k=>list.push({t:k[1],by:k[2],from:sWords(k[3]),ids:[...k[4]],show:sTitle(k),who:sWords(k[2])}));
+  if(hit) add(lang==="en"?hit.title:String(hit.latin||"").split(/\s[-\u2013]\s|,/)[0],lang==="en"?hit.by:String(hit.latin||"").split(/\s[-\u2013]\s|,/).slice(1).join(" "));
+  const said=(list[0]||{}).show||"",say=(a,b)=>{ $("rTitle").textContent=a; $("rBy").innerHTML=b; },how=t(y<1927?"Song of the time":"On the radio");
   const tubeLink=c=>esc("https://www.youtube.com/results?search_query="+encodeURIComponent(c.t+" "+c.by));
-  $("radio").hidden=false; document.body.classList.add("on-air"); say(said||"The radio","Tuning in …"); watchDay(); setOn(!muted);
-  const needTap=c=>{ say(c.t,"Tap ▶ to play the song"); $("rPlay").textContent="▶"; };
+  $("radio").hidden=false; document.body.classList.add("on-air"); say(said||t("The radio"),t("Tuning in …")); setOn(!muted);
+  const needTap=c=>{ R.line=""; say(c.show,t("Tap ▶ to play the song")); $("rPlay").textContent="▶"; };
   let i=0,more=true; R.err=[];
   const step=async()=>{
     if(id!==R.id) return; dropTube();
     if(i>=list.length&&more){                           // the day's own song was not found: the era meter names another
       more=false; const m=/^(.*?)\s*[(\-\u2013]\s*(.*?)\)?$/.exec(meterSong)||[0,meterSong,""]; add(m[1].replace(/["\u201C\u201D']/g,""),m[2]);
     }
-    const c=list[i]; if(!c){ say(said||"No song on record",said?`No recording could be streamed. <a href="${tubeLink(list[0])}" target="_blank" rel="noopener">Look on YouTube</a>`:"Only the sounds of the place"); return; }
-    let v=c.ids&&c.ids.length?{id:c.ids.shift(),title:c.t+(c.from?", "+c.from:""),channel:c.by}:null;
+    const c=list[i]; if(!c){ R.on=false; $("rPlay").textContent="▶"; say(said||t("No song on record"),said?`${t("No recording could be streamed.")} <a href="${tubeLink(list[0])}" target="_blank" rel="noopener">${t("Look on YouTube")}</a>`:""); return; }
+    let v=c.ids&&c.ids.length?{id:c.ids.shift(),title:c.show+(c.from?", "+c.from:""),channel:c.who}:null;
     if(!v&&!c.ids&&!c.asked&&!R.noKey){
       c.asked=true; try{ const r=await fetch("/api/song?"+new URLSearchParams({q:c.t,by:c.by,y})); v=r.ok?await r.json():null; }catch(e){}
       if(id!==R.id) return; if(v&&v.noKey) R.noKey=true;
     }
     if(v&&v.id){
-      say(c.t,"Tuning in …");
+      R.line=""; say(c.show,t("Tuning in …"));
       try{ await loadYt(); }catch(e){ if(c.ids) c.ids=[]; return step(); }
       if(id!==R.id) return; $("tubeBox").innerHTML='<div class="tube"><div id="tube"></div></div>';
       const p=R.yt=new YT.Player("tube",{width:"100%",height:"100%",videoId:v.id,playerVars:{autoplay:R.on?1:0,playsinline:1,rel:0,loop:1,playlist:v.id},events:{
-        onReady:()=>{ if(R.yt!==p) return; R.ytOk=true; p.setVolume(100); R.songNote=`Song: ${esc(v.title)}, ${esc(v.channel)}, played by YouTube.`; note();
+        onReady:()=>{ if(R.yt!==p) return; R.ytOk=true; setVol(); R.songNote=esc(t("Song: {0}, played by YouTube.",v.title+", "+v.channel)); note();
           if(R.on) p.playVideo(); setTimeout(()=>{ if(R.yt===p&&!R.playing) needTap(c); },R.on?5000:0); },
         onError:e=>{ if(R.yt!==p) return; R.err.push(e.data); R.songNote=""; note(); step(); },
-        onStateChange:e=>{ if(R.yt!==p) return; R.playing=e.data===1||e.data===3; if(e.data===1){ say(c.t,esc("Playing · "+[c.by||v.channel,c.from].filter(Boolean).join(" · "))); $("rPlay").textContent="❚❚"; if(!R.on) setOn(true); } }}});
+        onStateChange:e=>{ if(R.yt!==p) return; R.playing=e.data===1||e.data===3; if(e.data===1){ R.line=[c.who||v.channel,c.from].filter(Boolean).join(" · "); say(c.show,esc(t("Playing")+" · "+R.line)); setVol(); $("rPlay").textContent="❚❚"; if(!R.on) setOn(true); } }}});
             return;
     }
     const a=await applePreview(c.t,c.by); if(id!==R.id) return;
     if(!a){ i++; return step(); }
-    const q=R.clip=new Audio(a.previewUrl); q.volume=.8; q.onended=()=>setTimeout(()=>{ if(R.on&&R.clip===q) q.play().catch(()=>{}); },4000);
-    say(c.t,`${how} · 30-second preview · <a href="${tubeLink(c)}" target="_blank" rel="noopener">full song</a>`);
-    R.songNote=`Song: ${esc(a.trackName)}, ${esc(a.artistName)}, a preview from <a href="${esc(okLink(a.trackViewUrl))}" target="_blank" rel="noopener">Apple Music</a>.${R.err.length?` (YouTube refused the full song: error ${esc(R.err.join(", "))}.)`:""}`; note();
+    const q=R.clip=new Audio(a.previewUrl); setVol(); q.onended=()=>setTimeout(()=>{ if(R.on&&R.clip===q) q.play().catch(()=>{}); },4000);
+    say(c.show,`${how} · ${t("30-second preview")} · <a href="${tubeLink(c)}" target="_blank" rel="noopener">${t("full song")}</a>`);
+    R.songNote=`${esc(a.trackName)}, ${esc(a.artistName)}, <a href="${esc(okLink(a.trackViewUrl))}" target="_blank" rel="noopener">Apple Music</a>.${R.err.length?` (YouTube: ${esc(R.err.join(", "))})`:""}`; note();
     q.onplaying=()=>{ R.playing=true; }; q.onpause=()=>{ R.playing=false; }; q.onerror=()=>{ if(R.clip===q){ R.clip=null; R.songNote=""; note(); i++; step(); } };
     if(R.on) q.play().catch(e=>{ if(R.clip===q&&e.name==="NotAllowedError") needTap(c); });
   };
   step();
 }
 async function loadMore(d,m,y,at){
-  const id=++trip; radioOff(); more={d,m,y,at,v:1}; $("moreBox").hidden=true; $("moreWait").textContent="Setting the rest of the page: the big headline, song, TV, cinema and one man's day …";
+  const id=++trip; radioOff(); more={d,m,y,at,v:1}; $("moreBox").hidden=true; $("moreWait").textContent=t("Setting the rest of the page: the big headline, song, TV, cinema and one man's day …");
   try{
-    const o=await getPage(query(d,m,y,at,{part:"more",v:1}),()=>{}); if(id!==trip) return;
+    findNear(at); await nearP; if(id!==trip) return;
+    // Punjabi and Hindi take the AI longer to write, so the page comes in two halves at once.
+    const part=k=>getPage(query(d,m,y,at,{part:k,v:1}),()=>{}); let o;
+    if(lang==="en") o=await part("more"); else{ const [a,b]=await Promise.all([part("rest"),part("life")]); o={...a,life:b.life,refs:[...(a.refs||[]),...(b.refs||[])].filter((q,i,l)=>l.findIndex(z=>z.uri===q.uri)===i)}; }
+    if(id!==trip) return;
     const k=o.dark||{};
-    $("darkBox").innerHTML=!o.dark?`<p class="wait">No well-documented statewide event was found for this date.</p>`:`<div class="dark"><span class="tag">${esc((at.state||at.country||"").toUpperCase())}</span><h3>${esc(k.title)}</h3><div class="when">${esc([k.date,k.where].filter(Boolean).join(" · "))}</div><p>${esc(k.story)}</p>${k.why?`<p class="why">${esc(k.why)}</p>`:""}</div>`;
-    const k0=stationSongs({d,m,y,at})[0]; if(k0) (o.hits=o.hits&&o.hits.length?o.hits:[{}])[0]={label:y<1927?"On the gramophone":"Song on the radio",title:k0[1],by:k0[2],note:(y*100+m<190211?"No Indian song was recorded before 1902; this is one of the ":"")+k0[3]};
-    $("hitsBox").innerHTML=(o.hits||[]).map(h=>`<div class="hit"><b>${esc(h.label)}</b><strong>${esc(h.title&&!/not recorded/i.test(h.title)?h.title:"Not recorded")}</strong><p>${esc([h.by,h.note].filter(x=>x&&!/not recorded/i.test(x)).join(". "))}</p></div>`).join("");
+    $("darkBox").innerHTML=!o.dark?`<p class="wait">${t("No well-documented statewide event was found for this date.")}</p>`:`<div class="dark"><span class="tag">${esc(placeWord(at.state||at.country||"").toUpperCase())}</span><h3>${esc(k.title)}</h3><div class="when">${esc([k.date,k.where].filter(Boolean).join(" · "))}</div><p>${esc(k.story)}</p>${k.why?`<p class="why">${esc(k.why)}</p>`:""}</div>`;
+    const k0=stationSongs({d,m,y,at})[0]; if(k0) (o.hits=o.hits&&o.hits.length?o.hits:[{}])[0]={label:t(y<1927?"On the gramophone":"Song on the radio"),title:sTitle(k0),by:sWords(k0[2]),note:y*100+m<190211?t("No Indian song was recorded before 1902; this is one of the first."):sWords(k0[3])};
+    $("hitsBox").innerHTML=(o.hits||[]).map(h=>`<div class="hit"><b>${esc(h.label)}</b><strong>${esc(h.title&&!/not recorded/i.test(h.title)?h.title:t("Not recorded"))}</strong><p>${esc([h.by,h.note].filter(x=>x&&!/not recorded/i.test(x)).join(". "))}</p></div>`).join("");
     const c=o.cinema; $("cineWrap").hidden=!c;
     if(c){
       const safe=u=>/^https:\/\//.test(u||"")?u:"", pic=c.poster&&/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(c.poster.src||"")?c.poster:null;
       const names=`<div class="film">${esc(c.film)}</div>${c.stars?`<div class="stars">${esc(c.stars)}</div>`:""}<div class="maker">${esc([c.maker,c.lang].filter(Boolean).join(" · "))}</div>`;
-      $("cineBox").innerHTML=`<div class="cine${pic?" pic":""}">${c.hall?`<div class="hall">${esc(c.hall)}</div><div class="town">${esc(c.town)}</div>`:`<div class="town">${y<1916?"TRAVELLING SHOW":"AT THE CINEMA"}</div>`}<span class="now">${y<1916?"TONIGHT":"NOW SHOWING"}</span>
+      $("cineBox").innerHTML=`<div class="cine${pic?" pic":""}">${c.hall?`<div class="hall">${esc(c.hall)}</div><div class="town">${esc(c.town)}</div>`:`<div class="town">${t(y<1916?"TRAVELLING SHOW":"AT THE CINEMA")}</div>`}<span class="now">${t(y<1916?"TONIGHT":"NOW SHOWING")}</span>
       ${pic?`<img class="poster" src="${esc(pic.src)}" width="${+pic.w||300}" height="${+pic.h||420}" alt="Original poster of ${esc(c.film)}">`:""}${names}
-      <div class="shows">Daily: ${esc((Array.isArray(c.shows)?c.shows:[]).join(" · "))}</div>${c.tickets.map(k=>`<div class="seat"><span>${esc(k.seat)}</span><b>${esc(k.price)}</b></div>`).join("")}</div>
-      <div class="note">${esc(c.hallNote||"")} ${c.hallSrc&&safe(c.hallSrc.uri)?`<a href="${esc(safe(c.hallSrc.uri))}" target="_blank" rel="noopener">Source: ${esc(c.hallSrc.title)}</a>.`:""} ${pic?`Original film poster, from <a href="${esc(safe(c.filmUri))}" target="_blank" rel="noopener">Wikipedia</a>.`:y<1916?"":"No original poster of this film was found."} The pairing of film and hall, show times and ticket rates are recreated.</div>`;
+      <div class="shows">${t("Daily:")} ${esc((Array.isArray(c.shows)?c.shows:[]).join(" · "))}</div>${c.tickets.map(k=>`<div class="seat"><span>${esc(k.seat)}</span><b>${esc(k.price)}</b></div>`).join("")}</div>
+      <div class="note">${esc(c.hallNote||"")} ${c.hallSrc&&safe(c.hallSrc.uri)?`<a href="${esc(safe(c.hallSrc.uri))}" target="_blank" rel="noopener">${t("Source:")} ${esc(c.hallSrc.title)}</a>.`:""} ${pic?t("Original film poster, from {0}.",`<a href="${esc(safe(c.filmUri))}" target="_blank" rel="noopener">${t("Wikipedia")}</a>`):y<1916?"":t("No original poster of this film was found.")} ${t("The pairing of film and hall, show times and ticket rates are recreated.")}</div>`;
       const im=$("cineBox").querySelector(".poster"); if(im) im.onerror=()=>{ im.parentNode.classList.remove("pic"); im.remove(); };
     }
     showLife(o.life,more); showRefs(o.refs); $("moreWait").textContent=""; $("moreBox").hidden=false; radioOn((o.hits||[])[0],more);
   }catch(e){
-    if(id!==trip) return; const w=$("moreWait"); w.textContent="The rest of the page did not arrive. "+e.message;
-    const b=document.createElement("button"); b.type="button"; b.className="again"; b.textContent="Try again"; b.onclick=()=>loadMore(d,m,y,at); w.appendChild(b);
+    if(id!==trip) return; const w=$("moreWait"); w.textContent=t("The rest of the page did not arrive.")+" "+t(e.message);
+    const b=document.createElement("button"); b.type="button"; b.className="again"; b.textContent=t("Try again"); b.onclick=()=>loadMore(d,m,y,at); w.appendChild(b);
   }
 }
 $("again").onclick=async()=>{
-  const id=trip,b=$("again"),x=more; b.disabled=true; b.textContent="Looking for him …";
-  try{ const o=await getPage(query(x.d,x.m,x.y,x.at,{part:"life",v:x.v%20+1}),()=>{}); if(id===trip){ x.v=x.v%20+1; showLife(o.life,x); watchDay(); $("lifeBox").scrollIntoView({behavior:"smooth",block:"start"}); } b.textContent="Meet another man of this day"; }
-  catch(e){ b.textContent="Could not find one. Tap to try again"; }
+  const id=trip,b=$("again"),x=more; b.disabled=true; b.textContent=t("Looking for him …");
+  try{ const o=await getPage(query(x.d,x.m,x.y,x.at,{part:"life",v:x.v%20+1}),()=>{}); if(id===trip){ x.v=x.v%20+1; showLife(o.life,x); $("lifeBox").scrollIntoView({behavior:"smooth",block:"start"}); } b.textContent=t("Meet another man of this day"); }
+  catch(e){ b.textContent=t("Could not find one. Tap to try again"); }
   b.disabled=false;
 };
+
+/* ====== LANGUAGE ====== */
+function setLang(l,save){
+  lang=l; document.documentElement.lang=l; if(save) try{ localStorage.setItem("tm_lang",l); }catch(e){}
+  if(l!=="en"&&!$("f_"+l)){ const f=document.createElement("link"); f.id="f_"+l; f.rel="stylesheet"; f.href="https://fonts.googleapis.com/css2?family=Noto+Serif+"+(l==="pa"?"Gurmukhi":"Devanagari")+":wght@400;700;900&display=swap"; document.head.appendChild(f); }
+  document.querySelectorAll("[data-t]").forEach(e=>{ if(e._en==null) e._en=e.innerHTML; const k=e.dataset.t; if(l==="en") e.innerHTML=e._en; else e.textContent=(k==="Use my location"?"📍 ":"")+(k?t(k):""); });
+  $("locQ").placeholder=t("Village, town or city");
+  document.querySelectorAll("#langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
+  Object.values(dials).forEach(d=>d.paint()); showPlace(); $("locMsg").textContent="";
+}
+$("langs").onclick=e=>{ const l=e.target.dataset.l; if(!l||l===lang||go.disabled) return; setLang(l,true); if(shown) go.onclick(); };
+setLang(lang);
 </script>
 </body>
 </html>
