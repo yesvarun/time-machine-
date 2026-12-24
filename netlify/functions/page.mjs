@@ -333,7 +333,7 @@ async function crossCheck(req, { d, m, y, p, lang, part, VARY, wrong, reply, rer
   const url = new URL(req.url); url.searchParams.delete("check");
   const r = await fetch(url, { signal: AbortSignal.timeout(22000) }).catch(() => null), o = r && r.ok ? await r.json().catch(() => null) : null;
   if (!o) return reply(502, { error: "The archive did not answer. Try again in a few minutes.", retry: true });
-  const t0 = Date.now(), ind = isIndia(p, y), found = tooEarly(o, y, ind), by = r.headers.get("x-page-by") || "", all = lines(o), done = []; let judge = "";
+  const t0 = Date.now(), ind = isIndia(p, y), found = tooEarly(o, y, ind), by = r.headers.get("x-page-by") || "", all = lines(o), done = []; let judge = "", dated = [];
   if ((reread && part !== "rest") || found.length) {
     const wikiText = await about().catch(() => "");
     const prompt = `You are a strict history checker. A newspaper page was written for ${placeParts(p).join(", ")} on ${d} ${MONTHS[m - 1]} ${y}. Find lines that are WRONG FOR THAT DATE AND PLACE, and correct only those.
@@ -341,11 +341,11 @@ ${history(d, m, y, p)}${wikiText ? "Background: " + wikiText + "\n" : ""}Wrong m
 ${found.length ? "Certainly wrong, must be corrected: " + found.map(x => "line " + x.no + " (" + x.what + " came later)").join("; ") + ".\n" : ""}The man in the story and his day are imagined on purpose: that is not an error. Leave style, spelling and correct lines alone. Do not guess: change a line only if you are sure it is wrong, and replace it with something you are sure was true there then, about as long, in ${lang === "en" ? "English" : TONGUE[lang][0] + " in " + TONGUE[lang][1] + " letters"}, keeping any place name that is right. A "place he is at" that did not exist yet: give "" as its text, and rewrite the story line that names it.
 LINES:
 ${all.map((x, i) => (i + 1) + ". [" + x.what + "] " + x.get()).join("\n")}
-Respond with ONLY valid JSON: {"fixes":[{"no":line number,"why":"max 12 words","text":"the corrected line"}]}. If nothing is wrong: {"fixes":[]}`;
+${o.clippings ? `First, for every news text (not the headline) that tells of a real, datable event, recall the exact day it happened and put it in "events". An event even ONE DAY after ${d} ${MONTHS[m - 1]} ${y} cannot be in this newspaper: fix both its headline and its text to what was really known by that day.\n` : ""}Respond with ONLY valid JSON: {${o.clippings ? '"events":[{"no":line number,"date":"YYYY-MM-DD, the true date"}],' : ""}"fixes":[{"no":line number,"why":"max 12 words","text":"the corrected line"}]}. If nothing is wrong: {"fixes":[]}`;
     const order = MODELS.filter(x => !by.startsWith(x)).concat(MODELS.filter(x => by.startsWith(x)));
     const res = await race(order.map(x => [x, false]), prompt, x => Array.isArray(x.fixes), Math.max(4000, 21000 - (Date.now() - t0))).catch(() => ({}));
     if (res.win) {
-      judge = res.win.by;
+      judge = res.win.by; dated = Array.isArray(res.win.page.events) ? res.win.page.events : [];
       for (const f of res.win.page.fixes.slice(0, 14)) {
         const x = f && all[+f.no - 1], t = f && typeof f.text === "string" ? f.text.trim() : null; if (!x || t === null || t === x.get()) continue;
         if (!t ? !/pays for|price|place he is at|note$/.test(x.what) : t.length > x.get().length * 2 + 80 || (t.length > 12 && wrong({ t }))) continue;
@@ -353,10 +353,13 @@ Respond with ONLY valid JSON: {"fixes":[{"no":line number,"why":"max 12 words","
       }
     }
   }
-  const left = new Set(tooEarly(o, y, ind).map(x => all[x.no - 1].what));                   // no model answered, or it missed one: take the thing out
+  // an event the checker itself dates after this day, and did not rewrite, leaves the page
+  const day = [y, m, d].map(n => String(n).padStart(2, "0")).join("-"), late = new Set(dated.filter(e => e && /^\d{4}-\d\d-\d\d$/.test(e.date || "") && !/-00/.test(e.date) && e.date > day).map(e => (/^news (\d+) /.exec((all[+e.no - 1] || {}).what || "") || [])[1]).filter(n => n && !done.some(x => x.startsWith("news " + n + " text"))));
+  if (late.size && o.clippings.length - late.size >= 4) { o.clippings = o.clippings.filter((c, i) => !late.has(String(i + 1))); done.push("dropped news " + [...late].join(", ") + ": later event"); }
+  const rest = lines(o), left = new Set(tooEarly(o, y, ind).map(x => rest[x.no - 1].what));                   // no model answered, or it missed one: take the thing out
   if (left.size) {
     if (o.clippings) { const ok = o.clippings.filter((c, i) => ![...left].some(k => k.startsWith("news " + (i + 1) + " "))); if (ok.length >= 4) o.clippings = ok; }
-    for (const x of all) if (left.has(x.what) && /pays for|note$/.test(x.what)) x.set("");
+    for (const x of rest) if (left.has(x.what) && /pays for|note$/.test(x.what)) x.set("");
   }
   for (const k of (o.life && o.life.day) || []) if (k.places) k.places = k.places.filter(z => z && z.name);
   console.log("cross-check", p.name, y, part || "news", "by", judge || "word list", "found", found.length, "fixed", done.join(" | ") || "nothing", left.size ? "left " + [...left].join(", ") : "");
