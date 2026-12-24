@@ -716,7 +716,7 @@ async function getPage(q,busy){
 function esc(s){const t=document.createElement("i");t.textContent=s==null?"":String(s);return t.innerHTML;}
 
 function render(o,dateStr,p){
-  const spelt=lang==="en"?"":String(o.place||"").replace(/\s*[(\[].*$/,"").slice(0,60); if(spelt&&!p[lang]){ p[lang]=spelt; try{ if(p===place) localStorage.setItem("tm_place",JSON.stringify(p)); }catch(e){} showPlace(); }
+  const spelt=lang==="en"?"":String(o.place||"").replace(/\s*[(\[,].*$/,"").slice(0,60); if(spelt&&!p[lang]){ p[lang]=spelt; try{ if(p===place) localStorage.setItem("tm_place",JSON.stringify(p)); }catch(e){} showPlace(); }
   document.getElementById("m_title").textContent=t("The {0} Time Gazette",p.name===HOME.name?t("Malwa"):placeName(p));
   document.getElementById("m_place").textContent=[placeName(p),lang!=="en"&&o.region||placeWord(p.state||p.country)].filter((x,i,l)=>x&&l.indexOf(x)===i).join(" · ").toUpperCase();
   document.getElementById("m_date").textContent=dateStr;
