@@ -426,7 +426,8 @@ export default async req => {
     if (!res.win) return fail(res);
     if (lang !== "en") res.win.page = oneScript(digits(res.win.page), lang);
     const w = res.win.page, refs = (Array.isArray(w.refs) ? w.refs : []).map(i => notes[i - 1]).filter(Boolean).slice(0, 6).map(x => ({ title: x.title, uri: x.uri }));
-    if (w.life) { pinPlaces(w.life.day, places, lang !== "en" && (Array.isArray(w.life.spelt) ? w.life.spelt : [])); delete w.life.spelt; if (future) for (const k of w.life.day) for (const q of (k && k.places) || []) q.sure = true; }
+    if (w.life) { pinPlaces(w.life.day, places, lang !== "en" && (Array.isArray(w.life.spelt) ? w.life.spelt : [])); delete w.life.spelt; if (future) { for (const k of w.life.day) for (const q of (k && k.places) || []) q.sure = true;
+      if (inIndia && /^\d/.test(w.life.earns || "")) w.life.earns = "\u20B9" + w.life.earns; } }
     if (!lifeOnly) {
       (future ? HIT_LABELS.map(x => lang3(lang, x)) : hitLabels(y, p).map(l => hitWord(l, lang))).forEach((l, i) => { if (w.hits[i]) w.hits[i].label = l; });
       const iso = +String(w.dark.iso || "").replace(/\D/g, "").slice(0, 8);
@@ -444,7 +445,7 @@ export default async req => {
       const x = await posterOf(String(w.cinema.film), y).catch(() => null); if (x) Object.assign(w.cinema, { poster: x.img, filmUri: x.uri });
     }
     if (film && w.cinema) { if (lang === "en" || !w.cinema.film) w.cinema.film = film.title.replace(/ \([^)]*\)$/, ""); refs.push({ title: film.title, uri: film.uri }); }
-    return reply(200, { hits: w.hits, cinema: w.cinema && w.cinema.film && Array.isArray(w.cinema.tickets) ? w.cinema : null, dark: w.dark, life: w.life, refs, ...(future ? { future } : {}) }, { "x-page-by": res.win.by, "x-notes": String(notes.length) + (lifeOnly ? "" : film ? " film" : " nofilm"), "Netlify-CDN-Cache-Control": "public, durable, max-age=" + (lifeOnly || future || y < 1916 || (w.cinema && w.cinema.poster) ? 2592000 : 1800), ...VARY });
+    return reply(200, { hits: w.hits, cinema: w.cinema && w.cinema.film && Array.isArray(w.cinema.tickets) ? w.cinema : null, dark: w.dark, life: w.life, refs, ...(future ? { future } : {}) }, { "x-page-by": res.win.by, "x-notes": String(notes.length) + (lifeOnly ? "" : film ? " film" : " nofilm"), "Netlify-CDN-Cache-Control": "public, durable, max-age=" + (part !== "rest" && p.at && places.length < 3 ? 600 : lifeOnly || future || y < 1916 || (w.cinema && w.cinema.poster) ? 2592000 : 1800), ...VARY });
   }
 
   if (future) {
