@@ -228,6 +228,19 @@ body{
   border:3px solid var(--stamp);border-radius:6px;padding:14px;font-size:14px}
 .foot{text-align:center;font-size:11px;color:#a08a5c;margin-top:22px;letter-spacing:1px}
 @media (prefers-reduced-motion: reduce){.status.on{animation:none}}
+/* ====== LAUNCH ====== */
+.launch{position:fixed;inset:0;z-index:60;overflow:hidden;color:#fff;text-align:center;touch-action:none;background:linear-gradient(180deg,#02060f 0%,#071a2b 45%,#123a4a 78%,#3b2413 100%);transition:opacity .55s}
+.launch[hidden]{display:none}.launch.out{opacity:0}
+.launch canvas{position:absolute;inset:0;width:100%;height:100%}
+.launch .rocket{position:absolute;left:50%;bottom:11vh;bottom:11dvh;height:50vh;height:50dvh;width:auto;transform:translate(-50%,0);z-index:2;will-change:transform;filter:drop-shadow(0 0 26px #ff9a3c66)}
+.launch .top{position:absolute;left:12px;right:12px;top:max(4vh,14px);z-index:1;text-shadow:0 2px 14px #000}
+.launch .to{font-family:'Special Elite',var(--ind);font-size:17px;line-height:1.4;color:var(--brass-hi)}
+.launch .count{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:min(23vh,42vw);line-height:1;color:#fff;letter-spacing:-2px!important}
+.launch .count.beat{animation:beat .5s ease-out}@keyframes beat{0%{transform:scale(1.45);opacity:.25}100%{transform:none;opacity:1}}
+.launch .count.go{font-size:min(13vh,19vw);line-height:1.25;color:#ffcf87}
+.launch .year{font-family:'VT323',monospace;font-size:min(9vh,52px);line-height:1;color:var(--nixie);text-shadow:0 0 14px #ff7b00}
+.launch.fly .top{top:30vh;transition:top 1.2s ease-in-out}.launch.fly .year{font-size:min(17vh,30vw)}
+.launch .skip{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;min-height:44px;padding:0 18px;font-family:'Special Elite',var(--ind);font-size:15px;color:#fff;background:#0007;border:1px solid #fff6;border-radius:22px;cursor:pointer}
 /* ====== RADIO BAR ====== */
 .radio{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#3a2517,#1f1209);border-top:2px solid var(--brass);box-shadow:0 -6px 18px #0009;font-family:'Special Elite',var(--ind)}
 .radio[hidden]{display:none}
@@ -358,6 +371,7 @@ body.on-air.sings{padding-bottom:146px}
   <div class="foot" data-t="foot">DIAL · TRAVEL · READ — any place, 1890 to 2090<br>Pages are recreated by AI, not real newspaper clippings.<br>Places © OpenStreetMap contributors</div>
 </div>
 
+<div class="launch" id="launch" aria-hidden="true" hidden><canvas id="sky"></canvas><img class="rocket" id="rocket" src="/rocket.svg" alt=""><div class="top"><div class="to" id="lTo"></div><div class="count" id="lCount"></div><div class="year" id="lYear"></div></div><button type="button" class="skip" id="lSkip"></button></div>
 <div class="radio" id="radio" role="region" aria-label="Radio" hidden><div class="in">
   <div class="song"><button type="button" id="rPlay" aria-label="Play">▶</button><div class="what"><b id="rTitle"></b><span id="rBy"></span></div></div>
   <div class="sung" id="rWords" hidden></div>
@@ -400,7 +414,7 @@ const WORDS={
 "The places are real; his visits are imagined.":["ਥਾਵਾਂ ਅਸਲੀ ਹਨ; ਉਸ ਦਾ ਉੱਥੇ ਜਾਣਾ ਕਲਪਨਾ ਹੈ।","जगहें असली हैं; उसका वहाँ जाना कल्पना है।"],"Wikidata may miss when a place closed.":["ਵਿਕੀਡਾਟਾ ਵਿੱਚ ਸ਼ਾਇਦ ਇਹ ਨਾ ਹੋਵੇ ਕਿ ਕੋਈ ਥਾਂ ਕਦੋਂ ਬੰਦ ਹੋਈ।","विकिडाटा में शायद यह न हो कि कोई जगह कब बंद हुई।"],"No source found says it was already there in {0}.":["ਕਿਸੇ ਸਰੋਤ ਤੋਂ ਪੱਕਾ ਨਹੀਂ ਹੋਇਆ ਕਿ ਇਹ {0} ਵਿੱਚ ਵੀ ਸੀ।","किसी स्रोत से पक्का नहीं हुआ कि यह {0} में थी।"],"Sources:":["ਸਰੋਤ:","स्रोत:"],"Source:":["ਸਰੋਤ:","स्रोत:"],
 "Earns:":["ਕਮਾਈ:","कमाई:"],"Spent in the day":["ਦਿਨ ਦਾ ਖ਼ਰਚਾ","दिन का ख़र्च"],"about {0}":["ਲਗਭਗ {0}","लगभग {0}"],"He is an imagined man. Prices are estimates for that time and place.":["ਇਹ ਬੰਦਾ ਕਲਪਨਾ ਹੈ। ਕੀਮਤਾਂ ਉਸ ਵੇਲੇ ਤੇ ਥਾਂ ਦਾ ਅੰਦਾਜ਼ਾ ਹਨ।","यह आदमी कल्पना है। दाम उस समय और जगह का अंदाज़ा हैं।"],"Background reading:":["ਹੋਰ ਪੜ੍ਹੋ:","और पढ़ें:"],
 "Composing the new song of this day …":["ਇਸ ਦਿਨ ਦਾ ਨਵਾਂ ਗੀਤ ਬਣ ਰਿਹਾ ਹੈ …","इस दिन का नया गीत बन रहा है …"],"New song of that day":["ਉਸ ਦਿਨ ਦਾ ਨਵਾਂ ਗੀਤ","उस दिन का नया गीत"],"New and old mix":["ਨਵਾਂ-ਪੁਰਾਣਾ ਮਿਕਸ","नया-पुराना मिक्स"],"This song was made by the app for this day and place. The singer is a machine voice; the song and its singer are imagined.":["ਇਹ ਗੀਤ ਐਪ ਨੇ ਇਸ ਦਿਨ ਤੇ ਥਾਂ ਲਈ ਆਪ ਬਣਾਇਆ ਹੈ। ਆਵਾਜ਼ ਮਸ਼ੀਨ ਦੀ ਹੈ; ਗੀਤ ਤੇ ਗਾਇਕ ਕਲਪਨਾ ਹਨ।","यह गीत ऐप ने इस दिन और जगह के लिए ख़ुद बनाया है। आवाज़ मशीन की है; गीत और गायक कल्पना हैं।"],
-"Text size":["ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ","अक्षरों का आकार"],"Playing":["ਚੱਲ ਰਿਹਾ","चल रहा है"],"Paused":["ਰੁਕਿਆ","रुका हुआ"],"Song of the time":["ਉਸ ਵੇਲੇ ਦਾ ਗੀਤ","उस समय का गीत"],"On the radio":["ਰੇਡੀਓ ’ਤੇ","रेडियो पर"],"The radio":["ਰੇਡੀਓ","रेडियो"],"Tuning in …":["ਰੇਡੀਓ ਲੱਗ ਰਿਹਾ …","रेडियो लग रहा है …"],"Tap ▶ to play the song":["ਗੀਤ ਲਈ ▶ ਦਬਾਓ","गीत के लिए ▶ दबाएँ"],"No song on record":["ਕੋਈ ਗੀਤ ਦਰਜ ਨਹੀਂ","कोई गीत दर्ज नहीं"],"No recording could be streamed.":["ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲੀ।","रिकॉर्डिंग नहीं चली।"],"Look on YouTube":["ਯੂਟਿਊਬ ’ਤੇ ਵੇਖੋ","यूट्यूब पर देखें"],"Song: {0}, played by YouTube.":["ਗੀਤ: {0}। ਯੂਟਿਊਬ ਤੋਂ।","गीत: {0}। यूट्यूब से।"],"30-second preview":["30 ਸਕਿੰਟ ਦਾ ਨਮੂਨਾ","30 सेकंड का नमूना"],"full song":["ਪੂਰਾ ਗੀਤ","पूरा गीत"],"On the gramophone":["ਗ੍ਰਾਮੋਫ਼ੋਨ ’ਤੇ","ग्रामोफ़ोन पर"],"Song on the radio":["ਰੇਡੀਓ ਦਾ ਗੀਤ","रेडियो का गीत"],"No Indian song was recorded before 1902; this is one of the first.":["1902 ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਭਾਰਤੀ ਗੀਤ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਇਆ; ਇਹ ਸਭ ਤੋਂ ਪਹਿਲਿਆਂ ਵਿੱਚੋਂ ਹੈ।","1902 से पहले कोई भारतीय गीत रिकॉर्ड नहीं हुआ; यह सबसे पहले गीतों में से है।"],
+"LIFT-OFF":["ਉਡਾਣ!","उड़ान!"],"Skip":["ਅੱਗੇ ਚੱਲੋ","आगे चलें"],"{0} had not been built yet. On this date its land was villages and fields; work on the city began in {1}.":["{0} ਅਜੇ ਬਣਿਆ ਨਹੀਂ ਸੀ। ਇਸ ਤਾਰੀਖ਼ ਨੂੰ ਇੱਥੇ ਪਿੰਡ ਤੇ ਖੇਤ ਸਨ; ਸ਼ਹਿਰ ਬਣਾਉਣ ਦਾ ਕੰਮ {1} ਵਿੱਚ ਸ਼ੁਰੂ ਹੋਇਆ।","{0} अभी बना नहीं था। इस तारीख़ को यहाँ गाँव और खेत थे; शहर बनाने का काम {1} में शुरू हुआ।"],"{0} was still being built on this date. Work began in {1}.":["ਇਸ ਤਾਰੀਖ਼ ਨੂੰ {0} ਅਜੇ ਬਣ ਰਿਹਾ ਸੀ। ਕੰਮ {1} ਵਿੱਚ ਸ਼ੁਰੂ ਹੋਇਆ ਸੀ।","इस तारीख़ को {0} अभी बन रहा था। काम {1} में शुरू हुआ था।"],"Text size":["ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ","अक्षरों का आकार"],"Playing":["ਚੱਲ ਰਿਹਾ","चल रहा है"],"Paused":["ਰੁਕਿਆ","रुका हुआ"],"Song of the time":["ਉਸ ਵੇਲੇ ਦਾ ਗੀਤ","उस समय का गीत"],"On the radio":["ਰੇਡੀਓ ’ਤੇ","रेडियो पर"],"The radio":["ਰੇਡੀਓ","रेडियो"],"Tuning in …":["ਰੇਡੀਓ ਲੱਗ ਰਿਹਾ …","रेडियो लग रहा है …"],"Tap ▶ to play the song":["ਗੀਤ ਲਈ ▶ ਦਬਾਓ","गीत के लिए ▶ दबाएँ"],"No song on record":["ਕੋਈ ਗੀਤ ਦਰਜ ਨਹੀਂ","कोई गीत दर्ज नहीं"],"No recording could be streamed.":["ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਚੱਲੀ।","रिकॉर्डिंग नहीं चली।"],"Look on YouTube":["ਯੂਟਿਊਬ ’ਤੇ ਵੇਖੋ","यूट्यूब पर देखें"],"Song: {0}, played by YouTube.":["ਗੀਤ: {0}। ਯੂਟਿਊਬ ਤੋਂ।","गीत: {0}। यूट्यूब से।"],"30-second preview":["30 ਸਕਿੰਟ ਦਾ ਨਮੂਨਾ","30 सेकंड का नमूना"],"full song":["ਪੂਰਾ ਗੀਤ","पूरा गीत"],"On the gramophone":["ਗ੍ਰਾਮੋਫ਼ੋਨ ’ਤੇ","ग्रामोफ़ोन पर"],"Song on the radio":["ਰੇਡੀਓ ਦਾ ਗੀਤ","रेडियो का गीत"],"No Indian song was recorded before 1902; this is one of the first.":["1902 ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਭਾਰਤੀ ਗੀਤ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਇਆ; ਇਹ ਸਭ ਤੋਂ ਪਹਿਲਿਆਂ ਵਿੱਚੋਂ ਹੈ।","1902 से पहले कोई भारतीय गीत रिकॉर्ड नहीं हुआ; यह सबसे पहले गीतों में से है।"],
 "Setting the rest of the page: the big headline, song, TV, cinema and one man's day …":["ਬਾਕੀ ਪੰਨਾ ਬਣ ਰਿਹਾ ਹੈ: ਵੱਡੀ ਖ਼ਬਰ, ਗੀਤ, ਟੀਵੀ, ਸਿਨੇਮਾ ਤੇ ਇੱਕ ਬੰਦੇ ਦਾ ਦਿਨ …","बाकी पन्ना बन रहा है: बड़ी ख़बर, गीत, टीवी, सिनेमा और एक आदमी का दिन …"],
 "No well-documented statewide event was found for this date.":["ਇਸ ਤਾਰੀਖ਼ ਲਈ ਕੋਈ ਪੱਕੀ ਵੱਡੀ ਘਟਨਾ ਨਹੀਂ ਮਿਲੀ।","इस तारीख़ के लिए कोई पक्की बड़ी घटना नहीं मिली।"],
 "TRAVELLING SHOW":["ਘੁੰਮਦਾ ਤਮਾਸ਼ਾ","घूमता तमाशा"],"AT THE CINEMA":["ਸਿਨੇਮੇ ਵਿੱਚ","सिनेमा में"],"TONIGHT":["ਅੱਜ ਰਾਤ","आज रात"],"NOW SHOWING":["ਚੱਲ ਰਹੀ ਹੈ","चल रही है"],"Daily:":["ਰੋਜ਼:","रोज़:"],"Wikipedia":["ਵਿਕੀਪੀਡੀਆ","विकिपीडिया"],"Original film poster, from {0}.":["ਫ਼ਿਲਮ ਦਾ ਅਸਲੀ ਪੋਸਟਰ, {0} ਤੋਂ।","फ़िल्म का असली पोस्टर, {0} से।"],"No original poster of this film was found.":["ਇਸ ਫ਼ਿਲਮ ਦਾ ਅਸਲੀ ਪੋਸਟਰ ਨਹੀਂ ਮਿਲਿਆ।","इस फ़िल्म का असली पोस्टर नहीं मिला।"],"The pairing of film and hall, show times and ticket rates are recreated.":["ਫ਼ਿਲਮ ਤੇ ਹਾਲ ਦਾ ਮੇਲ, ਸ਼ੋਅ ਦੇ ਵੇਲੇ ਤੇ ਟਿਕਟਾਂ ਦੇ ਰੇਟ ਅੰਦਾਜ਼ੇ ਨਾਲ ਬਣਾਏ ਹਨ।","फ़िल्म और हॉल का मेल, शो के समय और टिकट के दाम अंदाज़े से बनाए हैं।"],
@@ -428,18 +442,6 @@ function tick(){
   o.type="square"; o.frequency.value=1400+Math.random()*300;
   g.gain.setValueAtTime(.09,t); g.gain.exponentialRampToValueAtTime(.0001,t+.03);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t+.04);
-}
-function whoosh(){
-  if(muted) return; const a=ac(), t=a.currentTime;
-  const o=a.createOscillator(), g=a.createGain();
-  o.type="sawtooth";
-  o.frequency.setValueAtTime(90,t);
-  o.frequency.exponentialRampToValueAtTime(950,t+1.1);
-  o.frequency.exponentialRampToValueAtTime(140,t+2.1);
-  g.gain.setValueAtTime(.0001,t);
-  g.gain.exponentialRampToValueAtTime(.14,t+.25);
-  g.gain.exponentialRampToValueAtTime(.0001,t+2.2);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t+2.3);
 }
 function ding(){
   if(muted) return; const a=ac(), t=a.currentTime;
@@ -605,6 +607,55 @@ let scramble=null, shown=false;
 
 function daysIn(m,y){ return new Date(y,m,0).getDate(); }
 
+/* ====== LAUNCH: a full-screen countdown. The time capsule heats up, lifts off, leaves by the top edge, and the years run until the page is ready. ====== */
+function rumble(){
+  if(muted) return null; const a=ac(), n=a.sampleRate*2, b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0); let l=0; for(let i=0;i<n;i++){ l=(l+(Math.random()*2-1)*.05)/1.02; d[i]=l*4; }
+  const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain(); s.buffer=b; s.loop=true; f.type="lowpass"; f.frequency.value=160; g.gain.value=.0001; s.connect(f).connect(g).connect(a.destination); s.start();
+  return { set:(v,hz,sec)=>{ const x=a.currentTime; g.gain.cancelScheduledValues(x); g.gain.setTargetAtTime(muted?0:v,x,sec); f.frequency.setTargetAtTime(hz,x,sec); }, stop:()=>{ g.gain.setTargetAtTime(0,a.currentTime,.2); s.stop(a.currentTime+1.2); } };
+}
+function pip(f,len){ if(muted) return; const a=ac(), x=a.currentTime, o=a.createOscillator(), g=a.createGain(); o.frequency.value=f; g.gain.setValueAtTime(.12,x); g.gain.exponentialRampToValueAtTime(.0001,x+len); o.connect(g).connect(a.destination); o.start(x); o.stop(x+len+.02); }
+function launch(target,label){
+  const L=$("launch"), C=$("sky"), K=$("rocket"), N=$("lCount"), Y=$("lYear"), g=C.getContext("2d"), calm=matchMedia("(prefers-reduced-motion: reduce)").matches, from=NOW.getFullYear();
+  const dpr=Math.min(1.5,devicePixelRatio||1), W=innerWidth, H=innerHeight; C.width=W*dpr; C.height=H*dpr; g.setTransform(dpr,0,0,dpr,0,0);
+  L.className="launch"; L.hidden=false; document.body.style.overflow="hidden"; $("lTo").textContent=label; $("lSkip").textContent=t("Skip"); Y.textContent=from; K.style.transform="";
+  const stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*1.4,s:.3+Math.random()})), smoke=[], snd=rumble();
+  let n=10, nextAt=performance.now()+(calm?1e9:850), mode="count", heat=0, up=0, v=0, got=false, dead=false, free, last=performance.now(), flown=0; const done=new Promise(r=>free=r);
+  const puffs=["#e6e0d6","#ffd27a","#ff7a2a"].map(c=>{ const k=document.createElement("canvas"); k.width=k.height=64; const h=k.getContext("2d"), q=h.createRadialGradient(32,32,2,32,32,32); q.addColorStop(0,c); q.addColorStop(.45,c+"99"); q.addColorStop(1,c+"00"); h.fillStyle=q; h.fillRect(0,0,64,64); return k; });   // soft clouds, drawn once
+  const show=x=>{ N.textContent=x; N.classList.remove("beat"); void N.offsetWidth; N.classList.add("beat"); };
+  const lift=()=>{ if(mode!=="count") return; mode="fly"; N.classList.add("go"); show(t("LIFT-OFF")); if(snd) snd.set(.5,520,.15); pip(1320,.7); };
+  if(calm){ N.textContent=""; K.style.opacity=.9; }else{ show(n); pip(660,.12); }
+  const puff=(x,y,hot)=>{ if(smoke.length<230) smoke.push({x:x+(Math.random()-.5)*16,y,vx:(Math.random()-.5)*(hot?1.6:2.6),vy:hot?5+Math.random()*5:1.2+Math.random()*1.6,r:hot?6+Math.random()*7:7+Math.random()*9,a:1,hot}); };
+  const frame=now=>{
+    if(dead) return; const dt=Math.min(3,(now-last)/16.7); last=now;
+    if(mode==="count"&&now>=nextAt){ n--; if(n>0){ show(n); pip(n<4?880:660,.12); nextAt=now+(got?260:n>5?800:950); }else lift(); }
+    heat+=((mode==="fly"?1:n<=3?.75:n<=6?.3:.08)-heat)*.06*dt; if(snd&&mode==="count") snd.set(.03+heat*.3,120+heat*260,.1);
+    if(mode==="fly"&&!calm){ v+=(.05+v*.022)*dt; up+=v*dt; }
+    const kh=K.offsetHeight||H/2, base=H-kh-H*.11, shake=calm?0:heat*(mode==="fly"?2:3.2), sx=(Math.random()-.5)*shake; K.style.transform=`translate(calc(-50% + ${sx.toFixed(1)}px),${(-up).toFixed(1)}px)`;
+    const tail=base+kh*.955-up, cx=W/2+sx, gone=up>H+kh*.2;
+    if(mode==="fly"&&gone&&!L.classList.contains("fly")){ L.classList.add("fly"); N.textContent=""; if(snd) snd.set(.05,200,.6); }
+    if(gone) flown+=dt;
+    /* sky */
+    g.clearRect(0,0,W,H); const rush=mode==="fly"?Math.min(26,v*1.3):0; g.fillStyle="#fff"; g.strokeStyle="#cfe8ff";
+    for(const s of stars){ s.y+=rush*s.s*dt; if(s.y>H){ s.y=-20; s.x=Math.random()*W; } g.globalAlpha=.35+.6*Math.abs(Math.sin(now/900+s.x)); if(rush>3){ g.lineWidth=s.r; g.beginPath(); g.moveTo(s.x,s.y); g.lineTo(s.x,s.y-rush*2.2*s.s); g.stroke(); }else g.fillRect(s.x,s.y,s.r,s.r); }
+    /* exhaust */
+    if(!calm&&tail<H+60&&tail>-80){ const k=Math.random()<heat*1.4?Math.ceil(heat*3):0; for(let i=0;i<k;i++) puff(cx,tail+18*heat,heat>.4&&Math.random()<.45); if(heat<.25&&Math.random()<.3) puff(cx,tail,false); }
+    for(let i=smoke.length-1;i>=0;i--){ const p=smoke[i]; p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.y>H-14-p.r*.3){ p.y=H-14-p.r*.3; p.vy*=-.12; p.vx+=(p.x<W/2?-1:1)*(1.2+Math.random()*2); p.hot=false; } p.vx*=.985; p.r+=(p.hot?.35:.8)*dt; p.a-=(p.hot?.05:.013)*dt; if(p.a<=0){ smoke.splice(i,1); continue; } g.globalAlpha=p.a*(p.hot?.9:.5); const z=p.r*1.7; g.drawImage(puffs[p.hot?(p.a>.55?1:2):0],p.x-z,p.y-z,z*2,z*2); }
+    if(heat>.12&&!calm&&!gone){ const len=kh*(.1+heat*.62)*(.85+Math.random()*.3), w=kh*.088*(.7+heat*.5); for(const [k,c0,c1] of [[1,"#ff6a1acc","#ff3a0000"],[.62,"#ffc04dee","#ff8a1a00"],[.32,"#ffffff","#ffe9a000"]]){ const q=g.createLinearGradient(0,tail,0,tail+len*k); q.addColorStop(0,c0); q.addColorStop(1,c1); g.globalAlpha=1; g.fillStyle=q; g.beginPath(); g.moveTo(cx-w*k,tail); g.quadraticCurveTo(cx-w*1.35*k,tail+len*k*.4,cx,tail+len*k); g.quadraticCurveTo(cx+w*1.35*k,tail+len*k*.4,cx+w*k,tail); g.fill(); } }
+    g.globalAlpha=1;
+    /* the years run from today to the chosen one while it climbs; near the end they slow down until the page is here */
+    if(mode==="fly"||calm){ const far=Math.min(1,calm?(flown+=dt)/60:up/(H+kh*.2)), slow=far*.82+(gone||calm?.17*(1-Math.exp(-flown/130)):0), f=got&&(gone||calm)?1:slow; const yr=Math.round(from+(target-from)*f); if(+Y.textContent!==yr) Y.textContent=yr; if(got&&(gone||calm&&flown>40)){ Y.textContent=target; setTimeout(free,650); } }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  /* a phone that stops drawing (screen off, app in the background) must never hold the page back */
+  const guard=()=>{ if(document.hidden) free(); }; $("lSkip").onclick=()=>{ free(); api.end(); }; document.addEventListener("visibilitychange",guard);
+  const api={
+    ready(){ got=true; if(mode==="count") nextAt=Math.min(nextAt,performance.now()+260); const cap=setTimeout(free,9000); return done.then(()=>clearTimeout(cap)); },
+    end(){ if(L.hidden||L.classList.contains("out")) return; L.classList.add("out"); document.body.style.overflow=""; document.removeEventListener("visibilitychange",guard); if(snd) snd.stop(); setTimeout(()=>{ dead=true; L.hidden=true; K.style.transform=""; K.style.opacity=""; },560); }
+  };
+  return api;
+}
+
 go.onclick=async()=>{
   let d=dials.d_day.value, m=dials.d_mon.value, y=dials.d_yr.value;
   const dim=daysIn(m,y); if(d>dim){ d=dim; dials.d_day.set(d); }
@@ -614,7 +665,7 @@ go.onclick=async()=>{
   go.disabled=true; go.classList.add("busy"); status.removeAttribute("data-t"); document.querySelectorAll("#langs button").forEach(b=>b.disabled=true);
   paper.style.display="none"; errBox.style.display="none";
   status.textContent=t("TRAVELLING TO {0} …",placeName(at).toUpperCase()+", "+dateStr); status.classList.add("on");
-  whoosh();
+  const flight=launch(y,placeName(at)+" · "+dateStr);
   const rd=document.getElementById("rd");
   scramble=setInterval(()=>{ rd.textContent=String(1+Math.floor(Math.random()*28)).padStart(2,"0")
     +" "+mon(Math.floor(Math.random()*12))+" "+(Y_MIN+Math.floor(Math.random()*(Y_MAX-Y_MIN+1))); },70);
@@ -622,11 +673,11 @@ go.onclick=async()=>{
   try{
     meterSong=""; loadMore(d,m,y,at);
     const data=await ask(d,m,y,at);
-    render(data,dateStr,at);
+    await flight.ready(); render(data,dateStr,at); flight.end();
     ding();
     status.textContent=t("ARRIVED")+" · "+dateStr; shown=true;
   }catch(e){
-    errBox.style.display="block";
+    flight.end(); errBox.style.display="block";
     errBox.innerHTML="<b>"+t("TEMPORAL FAULT.")+"</b> "+esc(t(e.message||"Signal lost in the time stream."))
       +"<br><br>"+t("Pull TRAVEL again.");
     status.textContent=t("FAULT · RETRY");
@@ -639,8 +690,14 @@ go.onclick=async()=>{
 /* The server (netlify/functions/page.mjs) writes the prompt and calls Gemini; the page sends only a date and a place. */
 /* every trip gets its own address, so a shared cache can never mix two of them up */
 const tripKey=s=>{ let a=2166136261,b=5381; for(const c of s){ const n=c.codePointAt(0); a=Math.imul(a^n,16777619)>>>0; b=(Math.imul(b,33)^n)>>>0; } return a.toString(36)+b.toString(36); };
-const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",r:x&&x.part?6:3,...(lang==="en"?{}:{lang}),...x});
-async function ask(d,m,y,p){ return getPage(query(d,m,y,p), s=>status.textContent=s); }
+const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",r:7,...(lang==="en"?{}:{lang}),...x});
+async function ask(d,m,y,p){ return checked(query(d,m,y,p),s=>status.textContent=s); }
+/* A finished page of the past is read once more on the server and wrong lines come back corrected. If that takes too long, the first page is shown. */
+async function checked(q,busy){
+  const o=await getPage(q,busy); if(o.future) return o;
+  try{ const c=new AbortController(), k=setTimeout(()=>c.abort(),15000), r=await fetch("/api/page/"+tripKey(String(q))+"?"+q+"&check=1",{signal:c.signal}), j=r.ok?await r.json():null; clearTimeout(k); if(j&&(j.clippings||j.life||j.hits)) return j; }catch(e){}
+  return o;
+}
 async function getPage(q,busy){
   /* Gemini is sometimes busy: try up to 3 times before giving up */
   for(let n=1;;n++){
@@ -659,11 +716,11 @@ async function getPage(q,busy){
 function esc(s){const t=document.createElement("i");t.textContent=s==null?"":String(s);return t.innerHTML;}
 
 function render(o,dateStr,p){
-  const spelt=lang==="en"?"":String(o.place||"").slice(0,60); if(spelt&&!p[lang]){ p[lang]=spelt; try{ if(p===place) localStorage.setItem("tm_place",JSON.stringify(p)); }catch(e){} showPlace(); }
+  const spelt=lang==="en"?"":String(o.place||"").replace(/\s*[(\[,].*$/,"").slice(0,60); if(spelt&&!p[lang]){ p[lang]=spelt; try{ if(p===place) localStorage.setItem("tm_place",JSON.stringify(p)); }catch(e){} showPlace(); }
   document.getElementById("m_title").textContent=t("The {0} Time Gazette",p.name===HOME.name?t("Malwa"):placeName(p));
   document.getElementById("m_place").textContent=[placeName(p),lang!=="en"&&o.region||placeWord(p.state||p.country)].filter((x,i,l)=>x&&l.indexOf(x)===i).join(" · ").toUpperCase();
   document.getElementById("m_date").textContent=dateStr;
-  paper.classList.toggle("fut",!!o.future); $("futNote").hidden=!o.future; $("futNote").textContent=o.future?t("This day has not come yet. The page is imagined from real forecasts, plans and books. It is not a prediction."):"";
+  paper.classList.toggle("fut",!!o.future); { const c=o.city, n=o.future?t("This day has not come yet. The page is imagined from real forecasts, plans and books. It is not a prediction."):c?t(c.stage==="before"?"{0} had not been built yet. On this date its land was villages and fields; work on the city began in {1}.":"{0} was still being built on this date. Work began in {1}.",placeName(p)).replace("{1}",c.began):""; $("futNote").hidden=!n; $("futNote").textContent=n; }
   document.getElementById("overview").textContent=o.overview||"";
   document.getElementById("vibe").textContent="★ "+(o.vibe||t("ANOTHER TIME"));
   document.getElementById("clips").innerHTML=(o.clippings||[]).map(c=>
@@ -685,7 +742,7 @@ function render(o,dateStr,p){
   }
   if(o.searchHtml){ const f=document.createElement("iframe"); f.setAttribute("sandbox","allow-popups allow-popups-to-escape-sandbox"); f.title="Google Search suggestions"; f.srcdoc=o.searchHtml; S.appendChild(f); }
   paper.style.display="block";
-  paper.scrollIntoView({behavior:"smooth",block:"start"});
+  paper.scrollIntoView({behavior:$("launch").hidden?"smooth":"auto",block:"start"});
 }
 
 /* ====== SECOND HALF: dark headline, song / TV / ad, one man's day. Loads beside the main page. ====== */
@@ -907,7 +964,7 @@ async function loadMore(d,m,y,at){
   try{
     findNear(at); await nearP; if(id!==trip) return;
     // Punjabi and Hindi take the AI longer to write, so the page comes in two halves at once.
-    const part=k=>getPage(query(d,m,y,at,{part:k,v:1}),()=>{}); let o;
+    const part=k=>checked(query(d,m,y,at,{part:k,v:1}),()=>{}); let o;
     if(lang==="en") o=await part("more"); else{ const [a,b]=await Promise.all([part("rest"),part("life")]); o={...a,life:b.life,refs:[...(a.refs||[]),...(b.refs||[])].filter((q,i,l)=>l.findIndex(z=>z.uri===q.uri)===i)}; }
     if(id!==trip) return;
     const k=o.dark||{};
@@ -932,7 +989,7 @@ async function loadMore(d,m,y,at){
 }
 $("again").onclick=async()=>{
   const id=trip,b=$("again"),x=more; b.disabled=true; b.textContent=t("Looking for him …");
-  try{ const o=await getPage(query(x.d,x.m,x.y,x.at,{part:"life",v:x.v%20+1}),()=>{}); if(id===trip){ x.v=x.v%20+1; showLife(o.life,x); $("lifeBox").scrollIntoView({behavior:"smooth",block:"start"}); } b.textContent=t("Meet another man of this day"); }
+  try{ const o=await checked(query(x.d,x.m,x.y,x.at,{part:"life",v:x.v%20+1}),()=>{}); if(id===trip){ x.v=x.v%20+1; showLife(o.life,x); $("lifeBox").scrollIntoView({behavior:"smooth",block:"start"}); } b.textContent=t("Meet another man of this day"); }
   catch(e){ b.textContent=t("Could not find one. Tap to try again"); }
   b.disabled=false;
 };
