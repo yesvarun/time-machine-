@@ -417,7 +417,7 @@ export default async req => {
     const other = lifeOnly || future || (mine && mine.km < 40) ? null : wikidataHall(d, m, y, p).catch(e => { console.log("halls:", e.message); return null; });
     const [places, notes, film, about] = await Promise.all([part === "rest" ? [] : findPlaces(d, m, Math.min(y, now), p, v + (future ? y % 50 : 0), mine, here).catch(e => { console.log("places:", e.message); return []; }), future ? [] : readUp(m, y, p, lifeOnly, known).catch(() => []), lifeOnly || future ? null : findFilm(d, m, y, p).catch(() => null), future ? aboutHere() : ""]);
     const fut = future && { world: futureWorld(d, m, y, p, inIndia, inPunjab, about), hard: northIndia ? futureHard(n, y) : "", seeds: daySeeds(d, m, y, p.name, v, inIndia, inPunjab),
-      song: { mix: [...p.name].reduce((a, c) => a + c.codePointAt(0), d * 5 + m * 11 + y) % 5 < 2, tongue: lang === "pa" ? "in Punjabi" : lang === "hi" ? "in Hindi" : inIndia ? "in " + (inPunjab ? "Punjabi" : "Hindi") + " written in English letters" : "in English" } };
+      song: { mix: [...p.name].reduce((a, c) => a + c.codePointAt(0), d * 7 + m * 11 + y) % 5 < 2, tongue: lang === "pa" ? "in Punjabi" : lang === "hi" ? "in Hindi" : inIndia ? "in " + (inPunjab ? "Punjabi" : "Hindi") + " written in English letters" : "in English" } };
     console.log("film:", film && film.title + " " + film.out, "notes:", notes.map(x => x.title).join(" | "));
     let vague = null;   // a good page that names too few real places: one more model is asked, then it will do
     const enough = x => { if (part === "rest" || namedCount(x.life.day, places, lang !== "en") >= Math.min(3, places.length)) return true; if (vague) return true; vague = x; return false; };
