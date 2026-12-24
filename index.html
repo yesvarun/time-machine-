@@ -579,12 +579,13 @@ function placeNote(day,y){
   const src=l.map(q=>q.src||{}).filter((q,i,a)=>okLink(q.uri)&&a.findIndex(z=>z.uri===q.uri)===i);
   return ` The places are real; his visits are imagined.${src.some(q=>q.title==="Wikidata")?" Wikidata may miss when a place closed.":""}${l.some(q=>!q.sure)?` * No source found says it was already there in ${y}.`:""} Sources: ${src.map(q=>`<a href="${esc(q.uri)}" target="_blank" rel="noopener">${esc(q.title)}</a>`).join(", ")}.`;
 }
+const priced=(t,cur)=>/^[\d.,]+$/.test(String(t).trim())&&cur?cur+String(t).trim():t;
 function showLife(l,x){
   const day=(l.day||[]), sum=day.reduce((s,k)=>s+(+k.amt>0?+k.amt:0),0);
   const india=x.at.cc==="in"||(x.y<1947&&(x.at.cc==="pk"||x.at.cc==="bd")), early=x.y*10000+x.m*100+x.d<19570401;
   $("lifeBox").innerHTML=`<h3>${esc(l.title)}</h3>
     <div class="who">${esc([l.name,l.age,l.work].filter(Boolean).join(", "))}<br>${esc(l.home)}${l.earns?"<br>Earns: "+esc(l.earns):""}</div>
-    <p>${esc(l.intro)}</p>`+day.map(k=>`<div class="mom"><time>${esc(k.time)}</time><p>${esc(k.text)}</p>${pins(k.places)}${k.buy&&k.price?`<div class="cost"><span>${esc(k.buy)}</span><span>${esc(k.price)}</span></div>`:""}</div>`).join("")+
+    <p>${esc(l.intro)}</p>`+day.map(k=>`<div class="mom"><time>${esc(k.time)}</time><p>${esc(k.text)}</p>${pins(k.places)}${k.buy&&k.price?`<div class="cost"><span>${esc(k.buy)}</span><span>${esc(priced(k.price,l.cur))}</span></div>`:""}</div>`).join("")+
     (sum>0?`<div class="total"><span>Spent in the day</span><b>about ${esc(money(sum,l.cur,india,early))}</b></div>`:"")+
     `<p>${esc(l.close)}</p><div class="note">He is an imagined man. Prices are estimates for that time and place.${placeNote(day,x.y)}</div>`;
 }
