@@ -420,8 +420,8 @@ export default async req => {
   const tries = MODELS.map(x => [x, false]); if (recent) tries.unshift([MODELS[0], true]);
   const res = await race(tries, prompt, x => Array.isArray(x.clippings)), win = res.win;
   if (win) {
-    if (lang !== "en") { win.page = digits(win.page); const l = meterLabels(d, m, y, p), q = win.page.params; if (Array.isArray(q) && q.length === l.length) q.forEach((x, i) => { if (x) x.label = meterWord(l[i], lang, win.page.region); }); }
-    const o = { place: win.page.place, region: win.page.region, overview: win.page.overview, vibe: win.page.vibe, clippings: win.page.clippings, params: win.page.params };
+    if (lang !== "en") { win.page = digits(win.page); const l = meterLabels(d, m, y, p), q = win.page.params; if (Array.isArray(q) && q.length === l.length) q.forEach((x, i) => { if (x) x.label = meterWord(l[i], lang, String(win.page.region || "").split(",")[0]); }); }
+    const o = { place: win.page.place, region: String(win.page.region || "").split(",")[0], overview: win.page.overview, vibe: win.page.vibe, clippings: win.page.clippings, params: win.page.params };
     const src = ((win.g && win.g.groundingChunks) || []).map(x => x.web).filter(Boolean).slice(0, 6).map(w => ({ uri: w.uri, title: w.title }));
     if (src.length) { o.sources = src; o.searchHtml = (win.g.searchEntryPoint || {}).renderedContent; }
     else if (recent) o.unchecked = true;
