@@ -21,7 +21,7 @@ async function ask(model, t, by, y, signal) {
       tools: [{ google_search: {} }], generationConfig: { maxOutputTokens: 1500, thinkingConfig: { thinkingLevel: "low" } }
     })
   });
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(model + " " + r.status + " " + ((j.error && j.error.message) || "").slice(0, 120));
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(model + " " + r.status + " " + ((j.error && j.error.message) || "").slice(0, 400));
   const c = (j.candidates || [])[0] || {}, text = ((c.content || {}).parts || []).map(x => x.text || "").join("\n");
   const web = ((c.groundingMetadata || {}).groundingChunks || []).map(x => x.web).filter(w => w && /youtube/i.test(w.title + w.uri)).slice(0, 6);
   // The pages Google really opened come as redirect addresses; following one step shows the video.
@@ -38,8 +38,8 @@ const reply = (status, body, age) => new Response(JSON.stringify(body), { status
 export default async req => {
   const u = new URL(req.url).searchParams, t = clean(u.get("q"), 80), by = clean(u.get("by"), 80), y = parseInt(u.get("y"), 10);
   if (t.length < 2 || !(y >= 1890 && y <= 2100)) return reply(400, { id: null });
-  if (!env("GEMINI_API_KEY")) return reply(503, { id: null });
-  const signal = AbortSignal.timeout(20000); let asked = false;
+  if (!env("GEMINI_API_KEY")) return reply(503, { id: null, why: "nokey" });
+  const signal = AbortSignal.timeout(20000); let asked = false; const why = [];
   for (const model of MODELS) {
     if (signal.aborted) break;
     try {
@@ -48,8 +48,8 @@ export default async req => {
       console.log("song:", t, "|", model, l.length, "found,", ok.length, "checked");
       if (ok.length) return reply(200, { id: ok[0].id, title: ok[0].title, channel: ok[0].channel }, 2592000);
       if (l.length) break;
-    } catch (e) { console.log("song:", e.message); }
+    } catch (e) { console.log("song:", e.message); why.push(e.message); }
   }
-  return reply(200, { id: null }, asked ? 86400 : 0);
+  return reply(200, { id: null, why }, asked ? 86400 : 0);
 };
 export const config = { path: "/api/song", method: "GET", rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] } };
