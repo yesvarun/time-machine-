@@ -431,7 +431,7 @@ export default async req => {
       if (inIndia && /^\d/.test(w.life.earns || "")) w.life.earns = "\u20B9" + w.life.earns; } }
     if (!lifeOnly) {
       (future ? HIT_LABELS.map(x => lang3(lang, x)) : hitLabels(y, p).map(l => hitWord(l, lang))).forEach((l, i) => { if (w.hits[i]) w.hits[i].label = l; });
-      if (fut) w.hits.forEach((h, i) => { if (!h) return; const l = i ? [] : (Array.isArray(h.lines) ? h.lines : []).map(x => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 8); if (i) { delete h.lines; delete h.mood; delete h.voice; } else Object.assign(h, { lines: l, mix: fut.song.mix, desi: lang === "en" && inIndia }); });
+      if (fut) w.hits.forEach((h, i) => { if (!h) return; const l = i ? [] : (Array.isArray(h.lines) ? h.lines : []).map(x => String(x).replace(/[\s,;:.\u0964]+$/, "").trim().slice(0, 80)).filter(Boolean).slice(0, 8); if (i) { delete h.lines; delete h.mood; delete h.voice; } else Object.assign(h, { lines: l, mix: fut.song.mix, desi: lang === "en" && inIndia }); });
       const iso = +String(w.dark.iso || "").replace(/\D/g, "").slice(0, 8);
       if (!known && (!(iso > 10000000 && iso <= n) || /not recorded/i.test(w.dark.title))) w.dark = null;   // dated after the trip, or unsure
     }
