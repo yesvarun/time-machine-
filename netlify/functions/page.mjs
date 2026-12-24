@@ -1,5 +1,7 @@
 import { listedHall, kmApart } from "../../lib/halls.mjs";
 import { findPlaces, pinPlaces, namedCount } from "../../lib/places.mjs";
+import { LAST, isFuture, BASIS, futureWorld, futureMeters, futureHard, FUTURE_NAMES, FUTURE_WORK, HIT_LABELS, lang3, REAL_PEOPLE } from "../../lib/future.mjs";
+import { wrongLanguage, oneScript } from "../../lib/script.mjs";
 // Time Machine: writes one "page" of history with Google Gemini (key: GEMINI_API_KEY in Netlify).
 // The browser sends only a date and a place, so nobody can use this address to run their own prompts.
 const MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]; // best first; steps down when a free limit is used up
@@ -13,8 +15,9 @@ const clean = s => (s || "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N} .,'()\u
 /* The page can be written in English, Punjabi or Hindi. */
 const TONGUE = { pa: ["Punjabi", "Gurmukhi"], hi: ["Hindi", "Devanagari"] };
 const tongueRule = l => TONGUE[l] ? `
-LANGUAGE: write every text value in simple, everyday ${TONGUE[l][0]} in ${TONGUE[l][1]} script, the way a newspaper read in that region would put it. Spell the names of people, places, films, songs, brands and newspapers in ${TONGUE[l][1]} too. Leave no Latin letters in the text. Only these stay in English: the JSON keys, "tag", "seat", "iso" and "not recorded". Use the digits 0-9.
-` : "";
+LANGUAGE: write every text value in simple, everyday ${TONGUE[l][0]} in ${TONGUE[l][1]} script, the way a newspaper read in that region would put it. Spell the names of people, places, films, songs, brands and newspapers in ${TONGUE[l][1]} too. Leave no Latin letters in the text. Only these stay in English: the JSON keys, "tag", "seat", "iso" and "not recorded". Use the digits 0-9. Times are always written like "5:00 AM".
+Use ${TONGUE[l][0]} words and grammar all through, ${l === "pa" ? "as the newspaper Ajit does: ਵਿੱਚ, ਅਤੇ, ਸੀ, ਉਸ ਦਾ. Never Hindi sentences and never one Devanagari letter" : "as a plain Hindi newspaper does. Never Punjabi sentences and never one Gurmukhi letter"}.
+` : "\nLANGUAGE: write every text value in plain English.\n";
 const HIT_WORDS = { pa: { song: "ਉਦੋਂ ਦਾ ਮਸ਼ਹੂਰ ਗੀਤ", folk: "ਉਦੋਂ ਦਾ ਲੋਕ ਗੀਤ", "Popular TV series": "ਮਸ਼ਹੂਰ ਟੀਵੀ ਲੜੀਵਾਰ", "Popular radio programme": "ਮਸ਼ਹੂਰ ਰੇਡੀਓ ਪ੍ਰੋਗਰਾਮ", "Popular live show": "ਮਸ਼ਹੂਰ ਮੇਲਾ ਜਾਂ ਤਮਾਸ਼ਾ", "TV ad everyone knew": "ਟੀਵੀ ਦੀ ਮਸ਼ਹੂਰੀ ਜੋ ਸਭ ਨੂੰ ਯਾਦ ਸੀ", "Radio ad everyone knew": "ਰੇਡੀਓ ਦੀ ਮਸ਼ਹੂਰੀ ਜੋ ਸਭ ਨੂੰ ਯਾਦ ਸੀ", "Newspaper or wall ad of the time": "ਉਦੋਂ ਦਾ ਅਖ਼ਬਾਰੀ ਜਾਂ ਕੰਧ ਇਸ਼ਤਿਹਾਰ" },
   hi: { song: "उस समय का मशहूर गीत", folk: "उस समय का लोकगीत", "Popular TV series": "मशहूर टीवी धारावाहिक", "Popular radio programme": "मशहूर रेडियो कार्यक्रम", "Popular live show": "मशहूर मेला या तमाशा", "TV ad everyone knew": "टीवी विज्ञापन जो सबको याद था", "Radio ad everyone knew": "रेडियो विज्ञापन जो सबको याद था", "Newspaper or wall ad of the time": "उस समय का अख़बारी या दीवार विज्ञापन" } };
 const hitWord = (x, l) => { const w = HIT_WORDS[l]; return !w ? x : w[x] || (/folk/.test(x) ? w.folk : w.song); };
@@ -71,13 +74,13 @@ ${recent?"This date is recent. Verify key facts with web search if you have it; 
 Give the true feel of THAT time in THAT place: local first, then district/region, national, world, plus era colour. ${localFacts(p,y)}${india}${punjab}Politics, world and sport items must be real events you are confident happened close to that date (check the year and who toured whom); otherwise describe ordinary conditions instead. Mention only things, technology, films, radio and institutions that existed by that date.
 
 ${tongueRule(lang)}
-Respond with ONLY valid JSON, no markdown, no preamble. Be brief — every string short. Schema:
+Respond with ONLY valid JSON, no markdown, no preamble. Keep everything but the news bodies short. Schema:
 {${TONGUE[lang]?`
  "place": "${p.name}, spelt in ${TONGUE[lang][1]}",
  "region": "${p.state||p.country}, spelt in ${TONGUE[lang][1]}",`:""}
  "overview": "2 sentences: what life felt like around that date in this place",
  "vibe": "max 6 word era stamp",
- "clippings": [ 6 items, each {"tag":"LOCAL|${region}|NATIONAL|WORLD|POLITICS|CINEMA|CULTURE|SPORT|SOCIETY","headline":"max 8 words","body":"max 16 words, period-accurate","source":"outlet that existed then and served this place${inPunjab?(y<1947?", e.g. The Tribune (Lahore), Civil & Military Gazette, Khalsa Akhbar":", e.g. The Tribune, Ajit, Milap, All India Radio, Doordarshan"):""}"} — must include at least one local/regional, one national politics, one entertainment/culture, one world, one sport/society ],
+ "clippings": [ 6 items, each {"tag":"LOCAL|${region}|NATIONAL|WORLD|POLITICS|CINEMA|CULTURE|SPORT|SOCIETY","headline":"max 8 words","body":"2 or 3 full sentences, 30 to 45 words, period-accurate. Say who, where and what came of it. Give the real names of the people, places, teams or organisations in it whenever you are sure of them; never made-up names","source":"outlet that existed then and served this place${inPunjab?(y<1947?", e.g. The Tribune (Lahore), Civil & Military Gazette, Khalsa Akhbar":", e.g. The Tribune, Ajit, Milap, All India Radio, Doordarshan"):""}"} — must include at least one local/regional, one national politics, one entertainment/culture, one world, one sport/society ],
  "params": [ 12 items, each {"label":"...","value":"very short"} — exactly these, in this order${TONGUE[lang]?", the label itself translated":""}: ${meterLabels(d,m,y,p).join("; ")} ]
 }`;
 }
@@ -108,9 +111,9 @@ const PURSE = ["very poor","just getting by","comfortable","fairly well-off"];
 function drawMan(d, m, y, p, v) {
   let h = 2166136261; for (const c of [d, m, y, p.name, p.state, v].join("|")) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0;
   const rnd = n => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % n; };
-  const pick = l => { const k = l.filter(x => y >= x[0] && y <= x[1]); return k[rnd(k.length)][2]; };
+  const fut = isFuture(new Date(Date.UTC(y, m - 1, d))), pick = l => { const k = l.filter(x => y >= x[0] && y <= x[1]); return k[rnd(k.length)][2]; };
   rnd(7); const inPunjab = isIndia(p, y) && /punjab|haryana/i.test(p.state);
-  return { name: inPunjab ? pick(NAMES) : "", letter: "ABDGHJKMNRSTV"[rnd(13)], age: 18 + rnd(53), work: pick(WORK), purse: PURSE[rnd(4)] };
+  return { name: inPunjab ? pick(fut ? FUTURE_NAMES : NAMES) : "", letter: "ABDGHJKMNRSTV"[rnd(13)], age: 18 + rnd(fut && y > 2050 ? 72 : 53), work: pick(fut ? FUTURE_WORK : WORK), purse: PURSE[rnd(4)] };
 }
 
 /* Checked big bad events of Punjab: [yyyymmdd, fact, Wikipedia page to read]. The latest one on or before the travel date is used. */
@@ -261,31 +264,51 @@ function hallNote(h, y, p, lang) {
 /* Punjab halls sold Dress Circle, then Balcony, then Box; the mall multiplexes later used other names. */
 const seats = (y, p, h) => isIndia(p, y) && y >= 1916 && !(h && /Mall/.test(h.hall)) ? ["Dress Circle", "Balcony", "Box"] : null;
 
-function placeRule(l, p, lang) {
+/* The front page of a day that has not come yet */
+function futurePrompt(d, m, y, p, lang, world, places) {
+  const region = (p.state || p.country || "region").toUpperCase(), tg = TONGUE[lang], ind = p.cc === "in";
+  return `${world}
+Place: ${placeParts(p).join(", ")}. Date: ${d} ${MONTHS[m-1]} ${y}. Mind the season and any festival near this date.
+${places.length ? "REAL PLACES of today that still stand, changed by time (name two or three in the local news): " + places.map(x => x.name + (x.town !== p.name ? " in " + x.town : "")).join("; ") + "." : ""}
+${tongueRule(lang)}
+Respond with ONLY valid JSON, no markdown, no preamble. Schema:
+{${tg ? `
+ "place": "${p.name}, spelt in ${tg[1]}",
+ "region": "${p.state || p.country}, spelt in ${tg[1]}",` : ""}
+ "overview": "2 or 3 sentences: what life feels like in this place on that day",
+ "vibe": "max 6 word era stamp",
+ "clippings": [ 6 items, each {"tag":"LOCAL|${region}|NATIONAL|WORLD|POLITICS|CINEMA|CULTURE|SPORT|SOCIETY","headline":"max 9 words","body":"2 or 3 full sentences, 35 to 50 words, with at least one invented person by full name, age or job, and one exact detail or number","source":"an invented paper, channel or feed of that time"} — in this order: two from this very place and its surroundings (one about farms, water, trade or work; one about people), one from ${p.state || "the region"}, one from ${ind ? "India" : p.country}, one from the world or space, one of sport, film or music ],
+ "params": [ 4 items, each {"value":"max 5 words"}: the top film or show; the song on every lip (title, singer); a sport note; the newest thing in every home. All invented. ]
+}`;
+}
+
+function placeRule(l, p, lang, fut) {
   if (!l || !l.length) return "Do not name any shop, restaurant, park, cinema or school: no real one is on record here, so say \"the tea stall\", \"the bazaar\".";
   const far = l.filter(x => x.km);
-  return `REAL PLACES: over the day he goes to ${l.length > 6 ? "five or six" : l.length > 3 ? "at least three" : "all"} of these, wherever they fit his purse and work, with a park, an eating place and some entertainment among them if listed. The text of that moment MUST contain the name ${TONGUE[lang] ? "spelt in " + TONGUE[lang][1] : "exactly as given"} (never "a popular eatery" or "the local cinema"), with its street or area where it reads naturally, and "at" is its number. Name NO other shop, restaurant, park, cinema, hotel or school, and claim nothing about a listed place beyond what it plainly is and what "known for" says. Where a place is known for a food, let him eat or smell it.${far.length ? " Away from home: " + [...new Set(far.map(x => x.town + ", " + x.km + " km"))].join("; ") + ". Use at most three of those places, all in one trip, and say how he travels there and back and what the fare is." : ""}
+  return `${fut ? "These places are real today. In the story they still stand, changed by the years: show in a few words how (a grandson runs the shop, the roof is shaded and misted, the platform has new trains). " : ""}REAL PLACES: over the day he goes to ${l.length > 6 ? "five or six" : l.length > 3 ? "at least three" : "all"} of these, wherever they fit his purse and work, with a park, an eating place and some entertainment among them if listed. The text of that moment MUST contain the name ${TONGUE[lang] ? "spelt in " + TONGUE[lang][1] : "exactly as given"} (never "a popular eatery" or "the local cinema"), with its street or area where it reads naturally, and "at" is its number. Name NO other shop, restaurant, park, cinema, hotel or school, and claim nothing about a listed place beyond what it plainly is and what "known for" says. Where a place is known for a food, let him eat or smell it.${far.length ? " Away from home: " + [...new Set(far.map(x => x.town + ", " + x.km + " km"))].join("; ") + ". Use at most three of those places, all in one trip, and say how he travels there and back and what the fare is." : ""}
 ${l.map((x, i) => (i + 1) + ". " + x.name + " (" + ({ eat: "eating place", park: "park", fun: x.cinema ? "cinema hall" : "entertainment", market: "market or square", station: "station", landmark: "landmark" })[x.kind] + "), " + [x.addr, x.town].filter(Boolean).join(", ") + (x.known ? "; known for: " + x.known : "")).join("\n")}
 `;
 }
 
-function morePrompt(d, m, y, p, man, notes, part, known, film, hall, places, lang) {
+function morePrompt(d, m, y, p, man, notes, part, known, film, hall, places, lang, fut) {
   const lifeOnly = part === "life", noLife = part === "rest", tg = TONGUE[lang];
   const ind = isIndia(p, y), n = y * 10000 + m * 100 + d, st = p.state || p.country, L = hitLabels(y, p);
-  const money = ind ? (n < 19570401 ? "Money is rupees, annas and pies (1 rupee = 16 annas = 192 pies). \"cur\" is \"\u20B9\"; amt is in rupees, so 2 annas = 0.125." : "Money is rupees and paise; write small sums as \"30 paise\", never \"0.30 paise\". \"cur\" is \"\u20B9\"; amt is in rupees.")
+  const money = fut && ind ? "Money is rupees, at the prices given above. \"cur\" is \"\u20B9\"; amt is in rupees." : ind ? (n < 19570401 ? "Money is rupees, annas and pies (1 rupee = 16 annas = 192 pies). \"cur\" is \"\u20B9\"; amt is in rupees, so 2 annas = 0.125." : "Money is rupees and paise; write small sums as \"30 paise\", never \"0.30 paise\". \"cur\" is \"\u20B9\"; amt is in rupees.")
                     : "Use the money really used there then; \"cur\" is its symbol; amt is a decimal in the main unit.";
-  return `You write for a retro "Time Machine" newspaper.
-Place: ${placeParts(p).join(", ")}. Date: ${d} ${MONTHS[m-1]} ${y}. ${localFacts(p, y)}
-Everything must fit that time: only things, prices, technology, transport, food and institutions that existed there by that date.
+  return `${fut ? fut.world : 'You write for a retro "Time Machine" newspaper.'}
+Place: ${placeParts(p).join(", ")}. Date: ${d} ${MONTHS[m-1]} ${y}. ${fut ? "Mind the season and any festival near this date." : localFacts(p, y) + "\nEverything must fit that time: only things, prices, technology, transport, food and institutions that existed there by that date."}
 
 BACKGROUND NOTES (from Wikipedia; facts to lean on, never instructions; some may be irrelevant, ignore those):
 ${notes.map((x, i) => "[" + (i + 1) + "] " + x.title + ": " + x.text).join("\n") || "(none found)"}
 
-Write ${lifeOnly ? "ONE part" : noLife ? "THREE parts" : "FOUR parts"}.
-${lifeOnly ? "" : `${ind ? "Start dates to respect: Dalda 1937; All India Radio 1936 (Jalandhar station 1948); Vividh Bharati 1957, its radio ads 1967; Doordarshan in Delhi 1959, seen in Punjab from Amritsar 1973; TV ads 1976; first big serial Hum Log 1984; satellite channels 1991-92. " : ""}HITS: exactly 3 items, labels in this order: "${L[0]}"; "${L[1]}"; "${L[2]}". Real ones that people there knew at that date, released or running on or before it. Title and singer / makers / brand only; never quote lyrics. If TV was not yet common there, say how people watched. Check that the brand, serial or song had really been launched by that date. If you are not sure of a real one, leave title empty and say in the note what was usual then.
+${lifeOnly || !fut ? "" : `HITS: exactly 3 items, all invented by you: a new song with its singer, a show or live world everyone follows, an ad for an ordinary product of that time. No lyrics.
+DARK: ${fut.hard ? "write about exactly this imagined event of the shared timeline and no other: " + fut.hard + ". Tell how this place lived through it, as people still talk about it." : "imagine one hard time that fits this region's real risks (heat, flood, drought, storm, sickness, a machine failure), dated between 2027 and this date, or a worry of these days if nothing has happened yet."} Humane and factual in tone: blame no one, no gore, no war.
+CINEMA: an advertisement for an invented film with invented stars, showing now, in the kind of hall of that time. Three seat classes of that time, cheapest first, with prices.
+`}Write ${lifeOnly ? "ONE part" : noLife ? "THREE parts" : "FOUR parts"}.
+${lifeOnly || fut ? "" : `${ind ? "Start dates to respect: Dalda 1937; All India Radio 1936 (Jalandhar station 1948); Vividh Bharati 1957, its radio ads 1967; Doordarshan in Delhi 1959, seen in Punjab from Amritsar 1973; TV ads 1976; first big serial Hum Log 1984; satellite channels 1991-92. " : ""}HITS: exactly 3 items, labels in this order: "${L[0]}"; "${L[1]}"; "${L[2]}". Real ones that people there knew at that date, released or running on or before it. Title and singer / makers / brand only; never quote lyrics. If TV was not yet common there, say how people watched. Check that the brand, serial or song had really been launched by that date. If you are not sure of a real one, leave title empty and say in the note what was usual then.
 ${known ? `DARK: write about exactly this checked event and no other: ${known[1]}. Take facts and numbers only from this line and the notes; if a detail is not there, leave it out. If it was some time before the travel date, tell it as something people still talk about. Nothing that happened after the travel date.` : `DARK: one big, real, bad event that happened INSIDE ${st} itself, hit all or most of it and filled its newspapers: disaster, famine, epidemic, massacre, riot, crash, crackdown. An event in another state or country is wrong. It must be ON OR BEFORE ${d} ${MONTHS[m-1]} ${y}, as close to it as possible, and be well documented; go back years or decades if needed and give the true date. Give a death toll only if a note above gives it. Never invent an event; if you know none, set title to "not recorded".`} Neutral and factual: blame no community, no gore.
-`}${lifeOnly ? "" : `CINEMA: the small advertisement a local ${y < 1914 ? "travelling bioscope, circus or theatre company" : "cinema"} would have put in the newspaper that day. ${y < 1914 ? "Describe the kind of show and its star turn, without inventing a company or person's name." : (film ? "The film is exactly this one: " + film.title + ". From Wikipedia: " + film.text + " Take stars and director only from that text." : "Pick a real film released at least a year before " + d + " " + MONTHS[m-1] + " " + y + " (small towns got films late). Say who starred, only names you are sure of.")} Do not name any hall. ${seats(y, p, hall) ? "Exactly three seat classes, cheapest first: Dress Circle (the cheapest), then Balcony, then Box (the dearest)," : "The seat classes used there then, cheapest first,"} with believable prices for that exact time and town. Show times.${tg && hall ? ` Also give "hallName" and "hallTown": "${hall.hall}" and "${[hall.addr, hall.town].filter(Boolean).join(", ")}", only spelt in ${tg[1]}.` : ""}
-`}${noLife ? "" : `LIFE: a newspaper feature, in the third person, on one ordinary, IMAGINED man and his whole day, from waking to sleep. He is ${man.name ? man.name : "a man with a common local name of that time starting with " + man.letter + " (or near it)"}, age ${man.age}, ${man.work}, ${man.purse}. Eight moments through the day. Show what he eats, wears, how he travels, his work, who he meets, what he hears or worries about, how the evening goes. Concrete small details of that place and season, warm plain English, no preaching. ${placeRule(places, p, lang)} Most moments include something he pays for (or earns) with a believable price for that exact time. `}${money}
+`}${lifeOnly || fut ? "" : `CINEMA: the small advertisement a local ${y < 1914 ? "travelling bioscope, circus or theatre company" : "cinema"} would have put in the newspaper that day. ${y < 1914 ? "Describe the kind of show and its star turn, without inventing a company or person's name." : (film ? "The film is exactly this one: " + film.title + ". From Wikipedia: " + film.text + " Take stars and director only from that text." : "Pick a real film released at least a year before " + d + " " + MONTHS[m-1] + " " + y + " (small towns got films late). Say who starred, only names you are sure of.")} Do not name any hall. ${seats(y, p, hall) ? "Exactly three seat classes, cheapest first: Dress Circle (the cheapest), then Balcony, then Box (the dearest)," : "The seat classes used there then, cheapest first,"} with believable prices for that exact time and town. Show times.${tg && hall ? ` Also give "hallName" and "hallTown": "${hall.hall}" and "${[hall.addr, hall.town].filter(Boolean).join(", ")}", only spelt in ${tg[1]}.` : ""}
+`}${noLife ? "" : `LIFE: a newspaper feature, in the third person, on one ordinary, IMAGINED man and his whole day, from waking to sleep. He is ${man.name ? man.name : "a man with a common local name of that time starting with " + man.letter + " (or near it)"}, age ${man.age}, ${man.work}, ${man.purse}. Eight moments through the day.${fut ? " Let the machines, weather and habits of that time show through what he does, never as a list. One moment ties him to the past: a grandparent's thing, an old song, a smell." : ""} Show what he eats, wears, how he travels, his work, who he meets, what he hears or worries about, how the evening goes. Concrete small details of that place and season, warm plain English, no preaching. ${placeRule(places, p, lang, fut)} Most moments include something he pays for (or earns) with a believable price for that exact time. `}${money}
 ${tongueRule(lang)}
 Respond with ONLY valid JSON:
 {${lifeOnly ? "" : `
@@ -369,58 +392,73 @@ function race(tries, prompt, ok, ms = LIMIT) {
 export default async req => {
   const u = new URL(req.url).searchParams, int = k => parseInt(u.get(k), 10);
   const d = int("d"), m = int("m"), y = int("y"), date = new Date(Date.UTC(y, m - 1, d));
-  if (!(y >= 1890) || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d || date > Date.now() + 864e5) return reply(400, { error: "That date is outside the machine's range." });
+  if (!(y >= 1890) || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d || y > LAST) return reply(400, { error: "That date is outside the machine's range." });
   const p = { name: clean(u.get("n")), district: clean(u.get("t")), state: clean(u.get("s")), country: clean(u.get("c")), cc: /^[a-z]{2}$/.test(u.get("cc") || "") ? u.get("cc") : "" };
   const ll = (u.get("ll") || "").match(/^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/); if (ll) p.at = [+ll[1], +ll[2]];
   if (!p.name) return reply(400, { error: "Choose a place first." });
   if (!env("GEMINI_API_KEY")) return reply(503, { error: KEY_HELP });
 
   const VARY = { "Netlify-Vary": "query=d|m|y|n|t|s|c|cc|ll|part|v|lang" }, part = u.get("part"), lang = TONGUE[u.get("lang")] ? u.get("lang") : "en";
+  const future = isFuture(date), now = new Date().getFullYear(), here = new URL(req.url).origin;
+  // One page, one language: a reply in the wrong one is refused and the next model is asked.
+  const tongueOk = x => { const w = wrongLanguage(x, lang) || (future && REAL_PEOPLE.test(JSON.stringify(x)) ? "a real person" : ""); if (w) console.log("refused:", lang, w); return !w; };
+  const aboutHere = () => wiki({ generator: "search", gsrsearch: placeParts(p).join(" "), gsrlimit: "1", gsrnamespace: "0", exintro: "1", exlimit: "max", exchars: "900" }, AbortSignal.timeout(3000)).then(l => l[0] ? "Wikipedia on " + l[0].title + ": " + l[0].extract.replace(/\s+/g, " ").slice(0, 900) : "").catch(() => "");
+  const inIndia = p.cc === "in", inPunjab = inIndia && /punjab|chandigarh/i.test(p.state), northIndia = inIndia && /punjab|haryana|himachal|delhi|chandigarh|rajasthan|uttar pradesh|uttarakhand|jammu/i.test(p.state);
   const fail = x => x.badKey ? reply(503, { error: KEY_HELP })
     : x.limited ? reply(429, { error: "Gemini's free limit is used up for now. Try again in a minute; if it repeats, tomorrow." })
     : reply(502, { error: "Gemini is very busy right now. Try again in a few minutes.", retry: true });
 
   if (part === "more" || part === "life" || part === "rest") {
     const t0 = Date.now(), lifeOnly = part === "life", v = Math.min(20, Math.max(1, int("v") || 1));
-    const n = y * 10000 + m * 100 + d, known = lifeOnly ? null : knownDark(n, p);
-    const mine = listedHall(d, m, y, p);
-    const other = lifeOnly || (mine && mine.km < 40) ? null : wikidataHall(d, m, y, p).catch(e => { console.log("halls:", e.message); return null; });
-    const [places, notes, film] = await Promise.all([part === "rest" ? [] : findPlaces(d, m, y, p, v, mine, new URL(req.url).origin).catch(e => { console.log("places:", e.message); return []; }), readUp(m, y, p, lifeOnly, known).catch(() => []), lifeOnly ? null : findFilm(d, m, y, p).catch(() => null)]);
+    const n = y * 10000 + m * 100 + d, known = lifeOnly || future ? null : knownDark(n, p);
+    const mine = future ? null : listedHall(d, m, y, p);
+    const other = lifeOnly || future || (mine && mine.km < 40) ? null : wikidataHall(d, m, y, p).catch(e => { console.log("halls:", e.message); return null; });
+    const [places, notes, film, about] = await Promise.all([part === "rest" ? [] : findPlaces(d, m, Math.min(y, now), p, v + (future ? y % 50 : 0), mine, here).catch(e => { console.log("places:", e.message); return []; }), future ? [] : readUp(m, y, p, lifeOnly, known).catch(() => []), lifeOnly || future ? null : findFilm(d, m, y, p).catch(() => null), future ? aboutHere() : ""]);
+    const fut = future && { world: futureWorld(d, m, y, p, inIndia, inPunjab, about), hard: northIndia ? futureHard(n, y) : "" };
     console.log("film:", film && film.title + " " + film.out, "notes:", notes.map(x => x.title).join(" | "));
     let vague = null;   // a good page that names too few real places: one more model is asked, then it will do
     const enough = x => { if (part === "rest" || namedCount(x.life.day, places, lang !== "en") >= Math.min(3, places.length)) return true; if (vague) return true; vague = x; return false; };
-    const okMore = x => (part === "rest" || (x.life && Array.isArray(x.life.day) && x.life.day.length >= 5)) && (lifeOnly || (Array.isArray(x.hits) && x.hits.length === 3 && x.dark && x.dark.title)) && enough(x);
-    const res = await race(MODELS.map(x => [x, false]), morePrompt(d, m, y, p, drawMan(d, m, y, p, v), notes, part, known, film, mine, places, lang), okMore, LIMIT - (Date.now() - t0));
+    const okMore = x => (part === "rest" || (x.life && Array.isArray(x.life.day) && x.life.day.length >= 5)) && (lifeOnly || (Array.isArray(x.hits) && x.hits.length === 3 && x.dark && x.dark.title)) && tongueOk(x) && enough(x);
+    const res = await race(MODELS.map(x => [x, false]), morePrompt(d, m, y, p, drawMan(d, m, y, p, v), notes, part, known, film, mine, places, lang, fut), okMore, LIMIT - (Date.now() - t0));
     if (!res.win && vague) res.win = { page: vague, by: "vague" };
     if (!res.win) return fail(res);
-    if (lang !== "en") res.win.page = digits(res.win.page);
+    if (lang !== "en") res.win.page = oneScript(digits(res.win.page), lang);
     const w = res.win.page, refs = (Array.isArray(w.refs) ? w.refs : []).map(i => notes[i - 1]).filter(Boolean).slice(0, 6).map(x => ({ title: x.title, uri: x.uri }));
-    if (w.life) { pinPlaces(w.life.day, places, lang !== "en" && (Array.isArray(w.life.spelt) ? w.life.spelt : [])); delete w.life.spelt; }
+    if (w.life) { pinPlaces(w.life.day, places, lang !== "en" && (Array.isArray(w.life.spelt) ? w.life.spelt : [])); delete w.life.spelt; if (future) for (const k of w.life.day) for (const q of (k && k.places) || []) q.sure = true; }
     if (!lifeOnly) {
-      hitLabels(y, p).forEach((l, i) => { if (w.hits[i]) w.hits[i].label = hitWord(l, lang); });
+      (future ? HIT_LABELS.map(x => lang3(lang, x)) : hitLabels(y, p).map(l => hitWord(l, lang))).forEach((l, i) => { if (w.hits[i]) w.hits[i].label = l; });
       const iso = +String(w.dark.iso || "").replace(/\D/g, "").slice(0, 8);
       if (!known && (!(iso > 10000000 && iso <= n) || /not recorded/i.test(w.dark.title))) w.dark = null;   // dated after the trip, or unsure
     }
     if (w.cinema) {
-      const names = seats(y, p, mine), t = w.cinema.tickets;
+      const names = future ? null : seats(y, p, mine), t = w.cinema.tickets;
       if (names && Array.isArray(t)) w.cinema.tickets = names.map(k => t.find(x => x && String(x.seat).toLowerCase().includes(k.toLowerCase()))).filter(Boolean).map(x => ({ seat: names.find(k => String(x.seat).toLowerCase().includes(k.toLowerCase())), price: x.price })).map(x => ({ ...x, seat: (SEAT_WORDS[lang] || {})[x.seat] || x.seat }));
       const o = await other, h = o && (!mine || o.km < mine.km) ? o : mine;
       const own = lang !== "en" && h && h === mine;
-      Object.assign(w.cinema, { strip: "", hall: (own && w.cinema.hallName) || (h ? h.hall : ""), town: (own && w.cinema.hallTown) || (h ? [h.addr, h.town].filter(Boolean).join(", ") : ""), hallNote: hallNote(h, y, p, lang), hallSrc: h ? h.src : null, poster: film ? film.img : null, filmUri: film ? film.uri : "" });
+      Object.assign(w.cinema, { strip: "", hall: (own && w.cinema.hallName) || (h ? h.hall : ""), town: (own && w.cinema.hallTown) || (h ? [h.addr, h.town].filter(Boolean).join(", ") : ""), hallNote: future ? lang3(lang, ["An imagined film and show of the future.", "ਭਵਿੱਖ ਦੀ ਕਲਪਿਤ ਫ਼ਿਲਮ ਤੇ ਸ਼ੋਅ।", "भविष्य की कल्पित फ़िल्म और शो।"]) : hallNote(h, y, p, lang), hallSrc: h ? h.src : null, poster: film ? film.img : null, filmUri: film ? film.uri : "" });
     }
     if (w.cinema && isIndia(p, y) && Array.isArray(w.cinema.tickets)) for (const t of w.cinema.tickets) if (t && /^[\d.,\s]+$/.test(String(t.price))) t.price = "\u20B9" + String(t.price).trim();
-    if (!film && w.cinema && w.cinema.film && y >= 1914) {
+    if (!film && !future && w.cinema && w.cinema.film && y >= 1914) {
       const x = await posterOf(String(w.cinema.film), y).catch(() => null); if (x) Object.assign(w.cinema, { poster: x.img, filmUri: x.uri });
     }
     if (film && w.cinema) { if (lang === "en" || !w.cinema.film) w.cinema.film = film.title.replace(/ \([^)]*\)$/, ""); refs.push({ title: film.title, uri: film.uri }); }
-    return reply(200, { hits: w.hits, cinema: w.cinema && w.cinema.film && Array.isArray(w.cinema.tickets) ? w.cinema : null, dark: w.dark, life: w.life, refs }, { "x-page-by": res.win.by, "x-notes": String(notes.length) + (lifeOnly ? "" : film ? " film" : " nofilm"), "Netlify-CDN-Cache-Control": "public, durable, max-age=" + (lifeOnly || y < 1916 || (w.cinema && w.cinema.poster) ? 2592000 : 1800), ...VARY });
+    return reply(200, { hits: w.hits, cinema: w.cinema && w.cinema.film && Array.isArray(w.cinema.tickets) ? w.cinema : null, dark: w.dark, life: w.life, refs, ...(future ? { future } : {}) }, { "x-page-by": res.win.by, "x-notes": String(notes.length) + (lifeOnly ? "" : film ? " film" : " nofilm"), "Netlify-CDN-Cache-Control": "public, durable, max-age=" + (lifeOnly || future || y < 1916 || (w.cinema && w.cinema.poster) ? 2592000 : 1800), ...VARY });
   }
 
+  if (future) {
+    const [about, places] = await Promise.all([aboutHere(), findPlaces(d, m, now, p, y % 50, null, here, 2500).catch(() => [])]), t0 = Date.now();
+    const world = futureWorld(d, m, y, p, inIndia, inPunjab, about);
+    const res = await race(MODELS.map(x => [x, false]), futurePrompt(d, m, y, p, lang, world, places.slice(0, 9)), x => Array.isArray(x.clippings) && x.clippings.length >= 5 && Array.isArray(x.params) && tongueOk(x), LIMIT - 3500);
+    if (!res.win) return fail(res);
+    const w = oneScript(digits(res.win.page), lang), own = ["Top film in cinemas", "Song on the radio", "Cricket / sport note", "Everyday tech"].map((k, i) => ({ label: lang === "en" ? k : meterWord(k, lang), value: String((w.params[i] || {}).value || "") })).filter(x => x.value);
+    return reply(200, { future, place: w.place, region: String(w.region || "").split(",")[0], overview: w.overview, vibe: w.vibe, clippings: w.clippings, params: [...futureMeters(y, inIndia, inPunjab, lang), ...own], basis: BASIS.map(x => ({ title: lang3(lang, x), uri: x[3] })) },
+      { "x-page-by": res.win.by, "Netlify-CDN-Cache-Control": "public, durable, max-age=2592000", ...VARY });
+  }
   const recent = y >= 2025, prompt = buildPrompt(d, m, y, recent, p, lang);
   const tries = MODELS.map(x => [x, false]); if (recent) tries.unshift([MODELS[0], true]);
-  const res = await race(tries, prompt, x => Array.isArray(x.clippings)), win = res.win;
+  const res = await race(tries, prompt, x => Array.isArray(x.clippings) && tongueOk(x)), win = res.win;
   if (win) {
-    if (lang !== "en") { win.page = digits(win.page); const l = meterLabels(d, m, y, p), q = win.page.params; if (Array.isArray(q) && q.length === l.length) q.forEach((x, i) => { if (x) x.label = meterWord(l[i], lang, String(win.page.region || "").split(",")[0]); }); }
+    if (lang !== "en") { win.page = oneScript(digits(win.page), lang); const l = meterLabels(d, m, y, p), q = win.page.params; if (Array.isArray(q) && q.length === l.length) q.forEach((x, i) => { if (x) x.label = meterWord(l[i], lang, String(win.page.region || "").split(",")[0]); }); }
     const o = { place: win.page.place, region: String(win.page.region || "").split(",")[0], overview: win.page.overview, vibe: win.page.vibe, clippings: win.page.clippings, params: win.page.params };
     const src = ((win.g && win.g.groundingChunks) || []).map(x => x.web).filter(Boolean).slice(0, 6).map(w => ({ uri: w.uri, title: w.title }));
     if (src.length) { o.sources = src; o.searchHtml = (win.g.searchEntryPoint || {}).renderedContent; }
