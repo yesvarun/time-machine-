@@ -519,13 +519,15 @@ go.onclick=async()=>{
 };
 
 /* The server (netlify/functions/page.mjs) writes the prompt and calls Gemini; the page sends only a date and a place. */
+/* every trip gets its own address, so a shared cache can never mix two of them up */
+const tripKey=s=>{ let a=2166136261,b=5381; for(const c of s){ const n=c.codePointAt(0); a=Math.imul(a^n,16777619)>>>0; b=(Math.imul(b,33)^n)>>>0; } return a.toString(36)+b.toString(36); };
 const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",...x});
 async function ask(d,m,y,p){ return getPage(query(d,m,y,p), s=>status.textContent=s); }
 async function getPage(q,busy){
   /* Gemini is sometimes busy: try up to 3 times before giving up */
   for(let n=1;;n++){
     let r=null, j=null;
-    try{ r=await fetch("/api/page?"+q); }
+    try{ r=await fetch("/api/page/"+tripKey(String(q))+"?"+q); }
     catch(e){ if(n===3) throw new Error("Cannot reach the time stream. Check the internet."); }
     if(r){ try{ j=await r.json(); }catch(e){} }
     if(r&&r.ok&&j) return j;
@@ -575,7 +577,7 @@ const pins=l=>(Array.isArray(l)?l:[]).map(q=>`<a class="pin" href="${esc(okLink(
 function placeNote(day,y){
   const l=day.flatMap(k=>Array.isArray(k.places)?k.places:[]).filter((q,i,a)=>a.findIndex(z=>z.name===q.name)===i); if(!l.length) return "";
   const src=l.map(q=>q.src||{}).filter((q,i,a)=>okLink(q.uri)&&a.findIndex(z=>z.uri===q.uri)===i);
-  return ` The places are real; his visits are imagined.${l.some(q=>!q.sure)?` * No source found says it was already there in ${y}.`:""} Sources: ${src.map(q=>`<a href="${esc(q.uri)}" target="_blank" rel="noopener">${esc(q.title)}</a>`).join(", ")}.`;
+  return ` The places are real; his visits are imagined.${src.some(q=>q.title==="Wikidata")?" Wikidata may miss when a place closed.":""}${l.some(q=>!q.sure)?` * No source found says it was already there in ${y}.`:""} Sources: ${src.map(q=>`<a href="${esc(q.uri)}" target="_blank" rel="noopener">${esc(q.title)}</a>`).join(", ")}.`;
 }
 function showLife(l,x){
   const day=(l.day||[]), sum=day.reduce((s,k)=>s+(+k.amt>0?+k.amt:0),0);
