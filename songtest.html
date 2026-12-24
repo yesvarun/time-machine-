@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Song test</title><pre id="o">loading</pre><div id="p"></div><script>
+const out=[];let ids=[],i=-1,p,t,why="";
+const show=()=>document.getElementById("o").textContent=out.join("\n")+(i>=ids.length?"\nALL DONE":"");
+fetch("/").then(r=>r.text()).then(h=>{const a=h.indexOf("const STATION=["),b=h.indexOf("]];",a);const S=new Function(h.slice(a,b+3)+"return STATION")();ids=[["CONTROL","M7lc1UVf-VE"],...S.flatMap(k=>k[4].map(v=>[k[1],v]))];
+const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);});
+function next(r){ if(i>=0){out.push(ids[i][1]+" "+ids[i][0]+": "+r);} clearTimeout(t); i++; show(); if(i>=ids.length)return; p.loadVideoById(ids[i][1]); t=setTimeout(()=>next("timeout state "+p.getPlayerState()),9000);}
+window.onYouTubeIframeAPIReady=()=>{p=new YT.Player("p",{width:320,height:200,videoId:"M7lc1UVf-VE",playerVars:{autoplay:0,playsinline:1},events:{onReady:()=>{p.mute();next()},onError:e=>next("ERROR "+e.data),onStateChange:e=>{if(e.data===1&&i>=0&&p.getVideoData().video_id===ids[i][1])next("PLAYS "+Math.round(p.getDuration())+"s | "+p.getVideoData().title)}}})};
+</script>
