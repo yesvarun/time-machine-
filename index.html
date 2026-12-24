@@ -813,11 +813,11 @@ const sTitle=k=>lang==="en"?k[1]:k[lang==="pa"?5:6]||k[1], sWords=s=>lang==="en"
 let meterSong="";                                       // the era meter names a second song of the day
 const real=s=>s&&!/not recorded|^n\/?a$|unknown/i.test(s)?s:"";
 async function radioOn(hit,x){
-  radioOff(); const id=R.id,y=R.year=x.y,list=[];
+  radioOff(); const id=R.id,y=R.year=x.y,fut=isFut(x.d,x.m,x.y),list=[];
   const add=(n,by)=>{ n=real(n); if(n&&!list.some(c=>alike(n,c.t)>=.6)) list.push({t:n,by:real(by)||"",show:n,who:real(by)||""}); };
   stationSongs(x).forEach(k=>list.push({t:k[1],by:k[2],from:sWords(k[3]),ids:[...k[4]],show:sTitle(k),who:sWords(k[2])}));
   if(hit&&!fut) add(lang==="en"?hit.title:String(hit.latin||"").split(/\s[-\u2013]\s|,/)[0],lang==="en"?hit.by:String(hit.latin||"").split(/\s[-\u2013]\s|,/).slice(1).join(" "));
-  const said=(list[0]||{}).show||"",say=(a,b)=>{ $("rTitle").textContent=a; $("rBy").innerHTML=b; },fut=isFut(x.d,x.m,x.y), how=t(fut?"Old favourites on the radio":y<1927?"Song of the time":"On the radio");
+  const said=(list[0]||{}).show||"",say=(a,b)=>{ $("rTitle").textContent=a; $("rBy").innerHTML=b; },how=t(fut?"Old favourites on the radio":y<1927?"Song of the time":"On the radio");
   const tubeLink=c=>esc("https://www.youtube.com/results?search_query="+encodeURIComponent(c.t+" "+c.by));
   $("radio").hidden=false; document.body.classList.add("on-air"); say(said||t("The radio"),t("Tuning in …")); setOn(!muted);
   const needTap=c=>{ R.line=""; say(c.show,t("Tap ▶ to play the song")); $("rPlay").textContent="▶"; };
