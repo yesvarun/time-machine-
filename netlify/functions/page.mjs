@@ -141,7 +141,8 @@ function knownDark(n, p) {
 async function wiki(params, signal) {
   const q = new URLSearchParams({ action: "query", format: "json", formatversion: "2", prop: "extracts", explaintext: "1", redirects: "1", ...params });
   const ask = () => fetch("https://en.wikipedia.org/w/api.php?" + q, { signal, headers: { "user-agent": "TimeMachine/1.0 (https://machinet.netlify.app)" } });
-  let r = await ask(); if (r.status === 429 || r.status >= 500) { await new Promise(k => setTimeout(k, 900)); r = await ask(); }
+  let r = await ask();
+  for (const ms of [700, 1600]) if (r.status === 429 || r.status >= 500) { await new Promise(k => setTimeout(k, ms)); r = await ask(); }
   if (!r.ok) throw new Error("wiki " + r.status);
   return (((await r.json()).query || {}).pages || []).filter(x => x.extract).sort((a, b) => (a.index || 0) - (b.index || 0));
 }
@@ -367,7 +368,7 @@ export default async req => {
       const x = await posterOf(String(w.cinema.film), y).catch(() => null); if (x) Object.assign(w.cinema, { poster: x.img, filmUri: x.uri });
     }
     if (film && w.cinema) { w.cinema.film = film.title.replace(/ \([^)]*\)$/, ""); refs.push({ title: film.title, uri: film.uri }); }
-    return reply(200, { hits: w.hits, cinema: w.cinema && w.cinema.film && Array.isArray(w.cinema.tickets) ? w.cinema : null, dark: w.dark, life: w.life, refs }, { "x-page-by": res.win.by, "x-notes": String(notes.length) + (lifeOnly ? "" : film ? " film" : " nofilm"), "Netlify-CDN-Cache-Control": "public, durable, max-age=2592000", ...VARY });
+    return reply(200, { hits: w.hits, cinema: w.cinema && w.cinema.film && Array.isArray(w.cinema.tickets) ? w.cinema : null, dark: w.dark, life: w.life, refs }, { "x-page-by": res.win.by, "x-notes": String(notes.length) + (lifeOnly ? "" : film ? " film" : " nofilm"), "Netlify-CDN-Cache-Control": "public, durable, max-age=" + (lifeOnly || y < 1916 || (w.cinema && w.cinema.poster) ? 2592000 : 1800), ...VARY });
   }
 
   const recent = y >= 2025, prompt = buildPrompt(d, m, y, recent, p);
