@@ -1,5 +1,5 @@
 import { listedHall, kmApart } from "../../lib/halls.mjs";
-import { findPlaces, pinPlaces } from "../../lib/places.mjs";
+import { findPlaces, pinPlaces, namedCount } from "../../lib/places.mjs";
 // Time Machine: writes one "page" of history with Google Gemini (key: GEMINI_API_KEY in Netlify).
 // The browser sends only a date and a place, so nobody can use this address to run their own prompts.
 const MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]; // best first; steps down when a free limit is used up
@@ -236,14 +236,14 @@ const seats = (y, p, h) => isIndia(p, y) && y >= 1916 && !(h && /Mall/.test(h.ha
 function placeRule(l, p) {
   if (!l || !l.length) return "Do not name any shop, restaurant, park, cinema or school: no real one is on record here, so say \"the tea stall\", \"the bazaar\".";
   const far = l.filter(x => x.km);
-  return `REAL PLACES: over the day he goes to ${l.length > 6 ? "five or six" : l.length > 3 ? "at least three" : "all"} of these, wherever they fit his purse and work, with a park, an eating place and some entertainment among them if listed. Write each name exactly as given and mention its street or area where it reads naturally. Name NO other shop, restaurant, park, cinema, hotel or school, and claim nothing about a listed place beyond what it plainly is.${far.length ? " Places in " + far[0].town + " are " + far[0].km + " km away: use at most three of them, all in one trip, and say how he travels there and back and what the fare is." : ""}
+  return `REAL PLACES: over the day he goes to ${l.length > 6 ? "five or six" : l.length > 3 ? "at least three" : "all"} of these, wherever they fit his purse and work, with a park, an eating place and some entertainment among them if listed. The text of that moment MUST contain the name exactly as given (never "a popular eatery" or "the local cinema"), with its street or area where it reads naturally, and "at" is its number. Name NO other shop, restaurant, park, cinema, hotel or school, and claim nothing about a listed place beyond what it plainly is.${far.length ? " Places in " + far[0].town + " are " + far[0].km + " km away: use at most three of them, all in one trip, and say how he travels there and back and what the fare is." : ""}
 ${l.map((x, i) => (i + 1) + ". " + x.name + " (" + ({ eat: "eating place", park: "park", fun: x.cinema ? "cinema hall" : "entertainment", market: "market or square", station: "station", landmark: "landmark" })[x.kind] + "), " + [x.addr, x.town].filter(Boolean).join(", ")).join("\n")}
 `;
 }
 
 function morePrompt(d, m, y, p, man, notes, lifeOnly, known, film, hall, places) {
   const ind = isIndia(p, y), n = y * 10000 + m * 100 + d, st = p.state || p.country, L = hitLabels(y, p);
-  const money = ind ? (n < 19570401 ? "Money is rupees, annas and pies (1 rupee = 16 annas = 192 pies). \"cur\" is \"\u20B9\"; amt is in rupees, so 2 annas = 0.125." : "Money is rupees and paise. \"cur\" is \"\u20B9\"; amt is in rupees.")
+  const money = ind ? (n < 19570401 ? "Money is rupees, annas and pies (1 rupee = 16 annas = 192 pies). \"cur\" is \"\u20B9\"; amt is in rupees, so 2 annas = 0.125." : "Money is rupees and paise; write small sums as \"30 paise\", never \"0.30 paise\". \"cur\" is \"\u20B9\"; amt is in rupees.")
                     : "Use the money really used there then; \"cur\" is its symbol; amt is a decimal in the main unit.";
   return `You write for a retro "Time Machine" newspaper.
 Place: ${placeParts(p).join(", ")}. Date: ${d} ${MONTHS[m-1]} ${y}. ${localFacts(p, y)}
@@ -357,8 +357,11 @@ export default async req => {
     const other = lifeOnly || (mine && mine.km < 40) ? null : wikidataHall(d, m, y, p).catch(e => { console.log("halls:", e.message); return null; });
     const [places, notes, film] = await Promise.all([findPlaces(d, m, y, p, v, mine).catch(e => { console.log("places:", e.message); return []; }), readUp(m, y, p, lifeOnly, known).catch(() => []), lifeOnly ? null : findFilm(d, m, y, p).catch(() => null)]);
     console.log("film:", film && film.title + " " + film.out, "notes:", notes.map(x => x.title).join(" | "));
-    const okMore = x => x.life && Array.isArray(x.life.day) && x.life.day.length >= 5 && (lifeOnly || (Array.isArray(x.hits) && x.hits.length === 3 && x.dark && x.dark.title));
+    let vague = null;   // a good page that names too few real places: one more model is asked, then it will do
+    const enough = x => { if (namedCount(x.life.day, places) >= Math.min(3, places.length)) return true; if (vague) return true; vague = x; return false; };
+    const okMore = x => x.life && Array.isArray(x.life.day) && x.life.day.length >= 5 && (lifeOnly || (Array.isArray(x.hits) && x.hits.length === 3 && x.dark && x.dark.title)) && enough(x);
     const res = await race(MODELS.map(x => [x, false]), morePrompt(d, m, y, p, drawMan(d, m, y, p, v), notes, lifeOnly, known, film, mine, places), okMore, LIMIT - (Date.now() - t0));
+    if (!res.win && vague) res.win = { page: vague, by: "vague" };
     if (!res.win) return fail(res);
     const w = res.win.page, refs = (Array.isArray(w.refs) ? w.refs : []).map(i => notes[i - 1]).filter(Boolean).slice(0, 6).map(x => ({ title: x.title, uri: x.uri }));
     pinPlaces(w.life.day, places);
