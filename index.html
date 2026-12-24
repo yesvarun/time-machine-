@@ -590,7 +590,7 @@ async function loadMore(d,m,y,at){
     $("hitsBox").innerHTML=(o.hits||[]).map(h=>`<div class="hit"><b>${esc(h.label)}</b><strong>${esc(h.title&&!/not recorded/i.test(h.title)?h.title:"Not recorded")}</strong><p>${esc([h.by,h.note].filter(x=>x&&!/not recorded/i.test(x)).join(". "))}</p></div>`).join("");
     const c=o.cinema; $("cineWrap").hidden=!c;
     if(c){
-      const safe=u=>/^https:\/\//.test(u||"")?u:"", pic=c.poster&&/^https:\/\/upload\.wikimedia\.org\//.test(c.poster.src||"")?c.poster:null;
+      const safe=u=>/^https:\/\//.test(u||"")?u:"", pic=c.poster&&/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(c.poster.src||"")?c.poster:null;
       const names=`<div class="film">${esc(c.film)}</div>${c.stars?`<div class="stars">${esc(c.stars)}</div>`:""}<div class="maker">${esc([c.maker,c.lang].filter(Boolean).join(" · "))}</div>`;
       $("cineBox").innerHTML=`<div class="cine${pic?" pic":""}">${c.hall?`<div class="hall">${esc(c.hall)}</div><div class="town">${esc(c.town)}</div>`:`<div class="town">${y<1916?"TRAVELLING SHOW":"AT THE CINEMA"}</div>`}<span class="now">${y<1916?"TONIGHT":"NOW SHOWING"}</span>
       ${pic?`<img class="poster" src="${esc(pic.src)}" width="${+pic.w||300}" height="${+pic.h||420}" alt="Original poster of ${esc(c.film)}">`:""}${names}

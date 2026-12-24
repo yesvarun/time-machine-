@@ -164,17 +164,31 @@ async function readUp(m, y, p, lifeOnly, known) {
   return out;
 }
 
+/* The article's own infobox picture, if it is a poster: 2 = Wikipedia itself calls it one, 1 = infobox picture, 0 = none, a still or a disc cover. */
+const PICS = { piprop: "thumbnail|name", pithumbsize: "640", pilicense: "any", pilimit: "20", rvprop: "content", rvslots: "main", rvsection: "0" };
+function posterFrom(x, w) {
+  const box = k => ((w.match(new RegExp("\\|\\s*" + k + "\\s*=([^\\n]*)", "i")) || [])[1] || "").trim(), norm = t => t.replace(/[_\s]+/g, " ").toLowerCase();
+  const file = norm(x.pageimage || ""), tag = file + " " + norm(box("caption") + " " + box("alt")), same = file && x.thumbnail && norm(box("image")).includes(file);
+  const poster = !same || /still|screen ?shot|scene|dvd|vcd|title card|cover|logo|soundtrack/.test(tag) ? 0 : /poster/.test(tag) ? 2 : 1;
+  return { poster, img: poster ? { src: x.thumbnail.source, w: x.thumbnail.width, h: x.thumbnail.height } : null };
+}
+async function posterOf(name, y) {
+  const same = t => t.replace(/ \([^)]*\)$/, "").toLowerCase().replace(/[^a-z0-9]/g, "") === name.replace(/ \([^)]*\)$/, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const l = await wiki({ generator: "search", gsrsearch: 'intitle:"' + name.replace(/["()]/g, " ").trim() + '" film', gsrlimit: "8", gsrnamespace: "0", prop: "extracts|revisions|pageimages", exintro: "1", exlimit: "max", exchars: "300", ...PICS }, AbortSignal.timeout(5000));
+  const x = l.find(x => same(x.title) && (x.extract.match(/\b(1[89]|20)\d\d\b/g) || []).some(k => +k <= y && +k >= y - 3)); if (!x) return null;
+  const { img } = posterFrom(x, ((((x.revisions || [])[0] || {}).slots || {}).main || {}).content || "");
+  return img && { img, uri: "https://en.wikipedia.org/wiki/" + encodeURIComponent(x.title.replace(/ /g, "_")) };
+}
+
 /* A film that was really out by the travel date: titles, casts and release dates come from Wikipedia. */
 async function findFilm(d, m, y, p) {
   if (y < 1914) return null;
-  const signal = AbortSignal.timeout(+env("WIKI_MS") || 3500), ind = isIndia(p, y), n = y * 10000 + m * 100 + d, lang = ind && LANG[(p.state || "").toLowerCase()];
-  const get = async (s, yy, local) => (await wiki({ generator: "search", gsrsearch: s, gsrlimit: "20", gsrnamespace: "0", gsrsort: "incoming_links_desc", prop: "extracts|revisions|pageimages", piprop: "thumbnail|name", pithumbsize: "640", pilicense: "any", pilimit: "20", exintro: "1", exlimit: "max", exchars: "500",
-      rvprop: "content", rvslots: "main", rvsection: "0" }, signal)).map(x => {
+  const signal = AbortSignal.timeout(+env("WIKI_MS") || 8000), ind = isIndia(p, y), n = y * 10000 + m * 100 + d, lang = ind && LANG[(p.state || "").toLowerCase()];
+  const get = async (s, yy, local) => (await wiki({ generator: "search", gsrsearch: s, gsrlimit: "20", gsrnamespace: "0", gsrsort: "incoming_links_desc", prop: "extracts|revisions|pageimages", ...PICS, exintro: "1", exlimit: "max", exchars: "500",
+      }, signal)).map(x => {
     const w = ((((x.revisions || [])[0] || {}).slots || {}).main || {}).content || "", k = w.match(/film date[^}]*?\|\s*(\d{4})\s*\|\s*(\d{1,2})\s*(?:\|\s*(\d{1,2}))?/i);
-    const box = k => ((w.match(new RegExp("\\|\\s*" + k + "\\s*=([^\\n]*)", "i")) || [])[1] || "").trim(), norm = t => t.replace(/[_\s]+/g, " ").toLowerCase();
-    const file = norm(x.pageimage || ""), tag = file + " " + norm(box("caption") + " " + box("alt")), same = file && x.thumbnail && norm(box("image")).includes(file);
-    const poster = !same || /still|screen ?shot|scene|dvd|vcd|title card|cover|logo|soundtrack/.test(tag) ? 0 : /poster/.test(tag) ? 2 : 1;   // 2 = Wikipedia itself calls it a poster
-    return { poster, img: poster ? { src: x.thumbnail.source, w: x.thumbnail.width, h: x.thumbnail.height } : null, title: x.title, text: x.extract.replace(/\s+/g, " "), out: k ? +k[1] * 10000 + +k[2] * 100 + +(k[3] || 28) : yy < y ? yy * 10000 + 1231 : 0, local, uri: "https://en.wikipedia.org/wiki/" + encodeURIComponent(x.title.replace(/ /g, "_")) };
+    const { poster, img } = posterFrom(x, w);
+    return { poster, img, title: x.title, text: x.extract.replace(/\s+/g, " "), out: k ? +k[1] * 10000 + +k[2] * 100 + +(k[3] || 28) : yy < y ? yy * 10000 + 1231 : 0, local, uri: "https://en.wikipedia.org/wiki/" + encodeURIComponent(x.title.replace(/ /g, "_")) };
   });
   const cat = (yy, l) => 'incategory:"' + yy + ' films" incategory:"' + (l === "Punjabi" ? "Punjabi-language Indian films" : yy + " " + l + "-language films|" + Math.floor(yy / 10) * 10 + "s " + l + "-language films") + '"';
   const jobs = [];
@@ -182,7 +196,9 @@ async function findFilm(d, m, y, p) {
     jobs.push(!ind ? get('incategory:"' + yy + ' films"', yy) : yy >= 1931 ? get(cat(yy, "Hindi"), yy) : get('incategory:"' + yy + ' films" "Indian silent film"', yy));
     if (lang && !/ or |,/.test(lang) && yy >= 1935) jobs.push(get(cat(yy, lang), yy, true));
   }
-  const all = (await Promise.allSettled(jobs)).flatMap(j => j.status === "fulfilled" ? j.value : []).filter(x => x.out && x.out <= n && n - x.out < 15000);
+  const web = /streaming|netflix|prime video|zee5|jiocinema|hotstar|sonyliv|television film|web film/i;   // never shown in a hall
+  const got = await Promise.allSettled(jobs); got.forEach(j => j.reason && console.log("film search:", j.reason.message));
+  const all = got.flatMap(j => j.status === "fulfilled" ? j.value : []).filter(x => x.out && x.out <= n && n - x.out < 15000 && !web.test(x.text));
   const best = Math.max(0, ...all.map(x => x.poster)); for (let i = all.length; i--;) if (all[i].poster < best) all.splice(i, 1);   // a film whose original poster exists comes first
   const main = all.filter(x => !x.local), fresh = main.filter(x => Math.floor(x.out / 10000) === y).slice(0, 3), old = main.filter(x => Math.floor(x.out / 10000) < y).slice(0, 3), pool = [...fresh, ...old, ...all.filter(x => x.local).slice(0, 2)];
   return pool.length ? pool[(d * 7 + m * 31 + y) % pool.length] : null;
@@ -204,7 +220,7 @@ function hallNote(h, y, p) {
   if (!h) return y < 1916 ? "Films came with travelling shows then, so no hall is named." : "No newspaper or record naming a cinema near " + p.name + " in " + y + " was found, so no name is given.";
   const own = h.km < 9;
   return (own ? "" : "No cinema record was found for " + p.name + " itself in " + y + ". This is one of the nearest documented halls, about " + h.km + " km away. ") + h.hall + " is a real hall"
-    + (h.sure ? ", on record as running in " + y + "." : ". The source does not say when it opened or closed, so " + y + " is not confirmed.");
+    + (h.src.title === "Wikidata" ? " open in " + y + "; this is the name on record, and it may have had another one then." : h.sure ? ", on record as running in " + y + "." : ". The source does not give all its dates, so " + y + " is not confirmed.");
 }
 
 /* Punjab halls sold Dress Circle, then Balcony, then Box; the mall multiplexes later used other names. */
@@ -340,6 +356,9 @@ export default async req => {
       if (names && Array.isArray(t)) w.cinema.tickets = names.map(k => t.find(x => x && String(x.seat).toLowerCase().includes(k.toLowerCase()))).filter(Boolean).map(x => ({ seat: names.find(k => String(x.seat).toLowerCase().includes(k.toLowerCase())), price: x.price }));
       const o = await other, h = o && (!mine || o.km < mine.km) ? o : mine;
       Object.assign(w.cinema, { strip: "", hall: h ? h.hall : "", town: h ? h.town : "", hallNote: hallNote(h, y, p), hallSrc: h ? h.src : null, poster: film ? film.img : null, filmUri: film ? film.uri : "" });
+    }
+    if (!film && w.cinema && w.cinema.film && y >= 1914) {
+      const x = await posterOf(String(w.cinema.film), y).catch(() => null); if (x) Object.assign(w.cinema, { poster: x.img, filmUri: x.uri });
     }
     if (film && w.cinema) { w.cinema.film = film.title.replace(/ \([^)]*\)$/, ""); refs.push({ title: film.title, uri: film.uri }); }
     return reply(200, { hits: w.hits, cinema: w.cinema && w.cinema.film && Array.isArray(w.cinema.tickets) ? w.cinema : null, dark: w.dark, life: w.life, refs }, { "x-page-by": res.win.by, "x-notes": String(notes.length), "Netlify-CDN-Cache-Control": "public, durable, max-age=2592000", ...VARY });
