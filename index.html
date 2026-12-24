@@ -190,6 +190,16 @@ body{
 .hit b{display:block;font-size:11px;letter-spacing:1px;color:var(--ink-soft);font-weight:400;text-transform:uppercase}
 .hit strong{font-family:'Playfair Display',serif;font-size:18px;line-height:1.25;display:block}
 .hit p{font-size:13.5px;line-height:1.45}
+.cine{position:relative;margin:4px 2px 8px;padding:14px 12px 12px;border:3px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;text-align:center;overflow:hidden;
+  background:radial-gradient(#2a231a33 1px,transparent 1.5px) 0 0/6px 6px,linear-gradient(180deg,#f3e8cd,#dcc793)}
+.cine .hall{font-family:'Playfair Display',serif;font-weight:900;font-size:22px;line-height:1.15;letter-spacing:1px;text-transform:uppercase}
+.cine .town{font-size:12px;letter-spacing:2px;margin-top:3px}
+.cine .now{display:block;background:var(--ink);color:var(--paper);font-size:13px;letter-spacing:4px;padding:6px 0 5px;margin:10px -12px 0}
+.cine .film{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(34px,12vw,54px);line-height:1;color:var(--stamp);text-shadow:2px 2px 0 var(--ink);transform:rotate(-3deg);margin:22px 0 16px;overflow-wrap:anywhere;text-transform:uppercase}
+.cine .stars{font-weight:700;font-size:16px;line-height:1.4}.cine .maker{font-size:12.5px;margin-top:3px}
+.cine .strip{display:inline-block;background:var(--stamp);color:#fff;font-size:14px;letter-spacing:1px;padding:6px 14px 5px;margin:12px 0 2px;transform:rotate(1.5deg)}
+.cine .shows{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:8px 0;margin:12px 0 8px;font-size:15px}
+.cine .seat{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:4px 6px;border-bottom:1px dotted var(--ink);text-align:left}.cine .seat b{white-space:nowrap}
 .dark{background:#1d1812;color:var(--paper);padding:14px;border-radius:3px;margin:0 2px 6px}
 .dark .tag{display:inline-block;background:var(--stamp);color:#fff;font-size:10px;letter-spacing:1.5px;padding:3px 7px;margin-bottom:8px}
 .dark h3{font-family:'Playfair Display',serif;font-weight:900;font-size:23px;line-height:1.15}
@@ -279,6 +289,7 @@ body{
       <div id="darkBox"></div>
       <div class="sect">Song · TV · Ad</div>
       <div id="hitsBox"></div>
+      <div id="cineWrap"><div class="sect">Now Showing</div><div id="cineBox"></div></div>
       <div class="sect">One Man, One Day</div>
       <div id="lifeBox" class="life"></div>
       <button class="again" id="again" type="button">Meet another man of this day</button>
@@ -568,12 +579,17 @@ function showRefs(list){
   list.forEach(k=>{ if(!/^https:/.test(k.uri))return; const a=document.createElement("a"); a.href=k.uri; a.target="_blank"; a.rel="noopener"; a.textContent=k.title+" (Wikipedia)"; R.appendChild(a); });
 }
 async function loadMore(d,m,y,at){
-  const id=++trip; more={d,m,y,at,v:1}; $("moreBox").hidden=true; $("moreWait").textContent="Setting the rest of the page: the big headline, song, TV and one man's day …";
+  const id=++trip; more={d,m,y,at,v:1}; $("moreBox").hidden=true; $("moreWait").textContent="Setting the rest of the page: the big headline, song, TV, cinema and one man's day …";
   try{
     const o=await getPage(query(d,m,y,at,{part:"more",v:1}),()=>{}); if(id!==trip) return;
     const k=o.dark||{};
     $("darkBox").innerHTML=!o.dark?`<p class="wait">No well-documented statewide event was found for this date.</p>`:`<div class="dark"><span class="tag">${esc((at.state||at.country||"").toUpperCase())}</span><h3>${esc(k.title)}</h3><div class="when">${esc([k.date,k.where].filter(Boolean).join(" · "))}</div><p>${esc(k.story)}</p>${k.why?`<p class="why">${esc(k.why)}</p>`:""}</div>`;
     $("hitsBox").innerHTML=(o.hits||[]).map(h=>`<div class="hit"><b>${esc(h.label)}</b><strong>${esc(h.title&&!/not recorded/i.test(h.title)?h.title:"Not recorded")}</strong><p>${esc([h.by,h.note].filter(x=>x&&!/not recorded/i.test(x)).join(". "))}</p></div>`).join("");
+    const c=o.cinema; $("cineWrap").hidden=!c;
+    if(c) $("cineBox").innerHTML=`<div class="cine"><div class="hall">${esc(c.hall)}</div><div class="town">${esc(c.town)}</div><span class="now">${y<1914?"TONIGHT":"NOW SHOWING"}</span>
+      <div class="film">${esc(c.film)}</div>${c.stars?`<div class="stars">${esc(c.stars)}</div>`:""}<div class="maker">${esc([c.maker,c.lang].filter(Boolean).join(" · "))}</div>${c.strip?`<div class="strip">${esc(c.strip)}</div>`:""}
+      <div class="shows">Daily: ${esc((Array.isArray(c.shows)?c.shows:[]).join(" · "))}</div>${c.tickets.map(k=>`<div class="seat"><span>${esc(k.seat)}</span><b>${esc(k.price)}</b></div>`).join("")}</div>
+      <div class="note">Recreated ad. ${c.sure===true?"":"The theatre name is a guess. "}Ticket rates are estimates.</div>`;
     showLife(o.life,more); showRefs(o.refs); $("moreWait").textContent=""; $("moreBox").hidden=false;
   }catch(e){
     if(id!==trip) return; const w=$("moreWait"); w.textContent="The rest of the page did not arrive. "+e.message;
