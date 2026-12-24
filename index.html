@@ -186,6 +186,28 @@ body{
 }
 .pm b{display:block;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brass);margin-bottom:3px}
 .pm span{font-family:'VT323',monospace;font-size:17px;color:var(--nixie);line-height:1.15;display:block;text-shadow:0 0 6px #ff7b0066}
+.hit{border-left:4px solid var(--stamp);padding:2px 0 2px 11px;margin:0 2px 13px}
+.hit b{display:block;font-size:11px;letter-spacing:1px;color:var(--ink-soft);font-weight:400;text-transform:uppercase}
+.hit strong{font-family:'Playfair Display',serif;font-size:18px;line-height:1.25;display:block}
+.hit p{font-size:13.5px;line-height:1.45}
+.dark{background:#1d1812;color:var(--paper);padding:14px;border-radius:3px;margin:0 2px 6px}
+.dark .tag{display:inline-block;background:var(--stamp);color:#fff;font-size:10px;letter-spacing:1.5px;padding:3px 7px;margin-bottom:8px}
+.dark h3{font-family:'Playfair Display',serif;font-weight:900;font-size:23px;line-height:1.15}
+.dark .when{font-size:12px;color:#d9c48f;margin:6px 0 9px}
+.dark p{font-size:14.5px;line-height:1.55}.dark .why{margin-top:9px;border-top:1px solid #6b5a3a;padding-top:9px;font-style:italic}
+.life h3{font-family:'Playfair Display',serif;font-weight:900;font-size:25px;line-height:1.15;margin:0 2px 6px}
+.life .who{font-size:13px;line-height:1.5;color:var(--ink-soft);margin:0 2px 10px}
+.life p{font-size:15px;line-height:1.6;margin:0 2px 10px}
+.mom{margin:0 2px 14px;padding-top:10px;border-top:1px dashed #a08a5c}
+.mom time{font-family:'VT323',monospace;font-size:21px;color:var(--stamp);display:block}
+.mom p{margin:2px 0 0}
+.cost{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;margin-top:6px;background:#0000000f;padding:6px 9px;border-radius:3px}
+.cost span:last-child{white-space:nowrap;font-weight:700}
+.total{display:flex;justify-content:space-between;gap:12px;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:9px 2px;margin:6px 2px 12px;font-size:16px}
+.note{font-size:12px;line-height:1.5;color:var(--ink-soft);margin:0 2px 10px}
+.wait{font-size:14px;line-height:1.5;color:var(--ink-soft);margin:6px 2px 14px}
+.again{font-family:'Special Elite',monospace;font-size:15px;width:100%;min-height:46px;cursor:pointer;color:var(--paper);background:linear-gradient(180deg,#4d3a1c,#241804);border:1px solid var(--brass-lo);border-radius:6px;margin:4px 0 10px}
+.again:disabled{opacity:.55}
 .srcs{font-size:12px;line-height:1.5;color:var(--ink-soft);margin-top:14px}.srcs a{color:var(--ink);display:block;overflow-wrap:anywhere}.srcs iframe{width:100%;height:60px;border:0;margin-top:6px}
 .err{display:none;margin-top:20px;background:var(--paper);color:var(--stamp);
   border:3px solid var(--stamp);border-radius:6px;padding:14px;font-size:14px}
@@ -251,6 +273,17 @@ body{
     <div class="vibe" id="vibe"></div>
     <div class="sect">Clippings of the Day</div>
     <div id="clips"></div>
+    <div id="moreWait" class="wait" role="status"></div>
+    <div id="moreBox" hidden>
+      <div class="sect">The Dark Headline</div>
+      <div id="darkBox"></div>
+      <div class="sect">Song · TV · Ad</div>
+      <div id="hitsBox"></div>
+      <div class="sect">One Man, One Day</div>
+      <div id="lifeBox" class="life"></div>
+      <button class="again" id="again" type="button">Meet another man of this day</button>
+      <div class="srcs" id="refs"></div>
+    </div>
     <div class="sect">Era Meter · ਸਮੇਂ ਦਾ ਪੈਮਾਨਾ</div>
     <div class="params" id="params"></div>
     <div class="srcs" id="srcs"></div>
@@ -453,6 +486,7 @@ go.onclick=async()=>{
     +" "+MONTHS[Math.floor(Math.random()*12)]+" "+(Y_MIN+Math.floor(Math.random()*(Y_MAX-Y_MIN+1))); },70);
 
   try{
+    loadMore(d,m,y,at);
     const data=await ask(d,m,y,at);
     render(data,dateStr,at);
     ding();
@@ -469,8 +503,9 @@ go.onclick=async()=>{
 };
 
 /* The server (netlify/functions/page.mjs) writes the prompt and calls Gemini; the page sends only a date and a place. */
-async function ask(d,m,y,p){
-  const q=new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||""});
+const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",...x});
+async function ask(d,m,y,p){ return getPage(query(d,m,y,p), s=>status.textContent=s); }
+async function getPage(q,busy){
   /* Gemini is sometimes busy: try up to 3 times before giving up */
   for(let n=1;;n++){
     let r=null, j=null;
@@ -480,7 +515,7 @@ async function ask(d,m,y,p){
     if(r&&r.ok&&j) return j;
     if(r&&r.status<500||j&&!j.retry||n===3)
       throw new Error((j&&j.error)||(r.status===429?"Too many trips at once. Wait a minute.":"The archive did not answer. Try again in a few minutes."));
-    status.textContent="TIME STREAM BUSY · TRY "+(n+1)+" OF 3 …";
+    busy("TIME STREAM BUSY · TRY "+(n+1)+" OF 3 …");
     await new Promise(z=>setTimeout(z,2000));
   }
 }
@@ -509,6 +544,48 @@ function render(o,dateStr,p){
   paper.style.display="block";
   paper.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+/* ====== SECOND HALF: dark headline, song / TV / ad, one man's day. Loads beside the main page. ====== */
+let trip=0, more=null;
+function money(n,cur,india,early){
+  if(india&&early){                                   // rupees, annas, pies before 1 April 1957
+    let pies=Math.round(n*192); const r=Math.floor(pies/192); pies%=192; const a=Math.floor(pies/12), pi=pies%12, o=[];
+    if(r)o.push("\u20B9"+r); if(a)o.push(a+(a===1?" anna":" annas")); if(pi)o.push(pi+(pi===1?" pie":" pies")); return o.join(", ")||"nothing";
+  }
+  return (cur||"")+(n>=100?Math.round(n).toLocaleString("en-IN"):n.toFixed(2));
+}
+function showLife(l,x){
+  const day=(l.day||[]), sum=day.reduce((s,k)=>s+(+k.amt>0?+k.amt:0),0);
+  const india=x.at.cc==="in"||(x.y<1947&&(x.at.cc==="pk"||x.at.cc==="bd")), early=x.y*10000+x.m*100+x.d<19570401;
+  $("lifeBox").innerHTML=`<h3>${esc(l.title)}</h3>
+    <div class="who">${esc([l.name,l.age,l.work].filter(Boolean).join(", "))}<br>${esc(l.home)}${l.earns?"<br>Earns: "+esc(l.earns):""}</div>
+    <p>${esc(l.intro)}</p>`+day.map(k=>`<div class="mom"><time>${esc(k.time)}</time><p>${esc(k.text)}</p>${k.buy&&k.price?`<div class="cost"><span>${esc(k.buy)}</span><span>${esc(k.price)}</span></div>`:""}</div>`).join("")+
+    (sum>0?`<div class="total"><span>Spent in the day</span><b>about ${esc(money(sum,l.cur,india,early))}</b></div>`:"")+
+    `<p>${esc(l.close)}</p><div class="note">He is an imagined man. Prices are estimates for that time and place.</div>`;
+}
+function showRefs(list){
+  const R=$("refs"); R.innerHTML=""; if(!(list||[]).length) return; R.textContent="Background reading:";
+  list.forEach(k=>{ if(!/^https:/.test(k.uri))return; const a=document.createElement("a"); a.href=k.uri; a.target="_blank"; a.rel="noopener"; a.textContent=k.title+" (Wikipedia)"; R.appendChild(a); });
+}
+async function loadMore(d,m,y,at){
+  const id=++trip; more={d,m,y,at,v:1}; $("moreBox").hidden=true; $("moreWait").textContent="Setting the rest of the page: the big headline, song, TV and one man's day …";
+  try{
+    const o=await getPage(query(d,m,y,at,{part:"more",v:1}),()=>{}); if(id!==trip) return;
+    const k=o.dark||{};
+    $("darkBox").innerHTML=`<div class="dark"><span class="tag">${esc((at.state||at.country||"").toUpperCase())}</span><h3>${esc(k.title)}</h3><div class="when">${esc([k.date,k.where].filter(Boolean).join(" · "))}</div><p>${esc(k.story)}</p>${k.why?`<p class="why">${esc(k.why)}</p>`:""}</div>`;
+    $("hitsBox").innerHTML=(o.hits||[]).map(h=>`<div class="hit"><b>${esc(h.label)}</b><strong>${esc(h.title)}</strong><p>${esc([h.by,h.note].filter(Boolean).join(". "))}</p></div>`).join("");
+    showLife(o.life,more); showRefs(o.refs); $("moreWait").textContent=""; $("moreBox").hidden=false;
+  }catch(e){
+    if(id!==trip) return; const w=$("moreWait"); w.textContent="The rest of the page did not arrive. "+e.message;
+    const b=document.createElement("button"); b.type="button"; b.className="again"; b.textContent="Try again"; b.onclick=()=>loadMore(d,m,y,at); w.appendChild(b);
+  }
+}
+$("again").onclick=async()=>{
+  const id=trip,b=$("again"),x=more; b.disabled=true; b.textContent="Looking for him …";
+  try{ const o=await getPage(query(x.d,x.m,x.y,x.at,{part:"life",v:x.v%20+1}),()=>{}); if(id===trip){ x.v=x.v%20+1; showLife(o.life,x); $("lifeBox").scrollIntoView({behavior:"smooth",block:"start"}); } b.textContent="Meet another man of this day"; }
+  catch(e){ b.textContent="Could not find one. Tap to try again"; }
+  b.disabled=false;
+};
 </script>
 </body>
 </html>
