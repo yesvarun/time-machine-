@@ -527,7 +527,7 @@ go.onclick=async()=>{
     +" "+MONTHS[Math.floor(Math.random()*12)]+" "+(Y_MIN+Math.floor(Math.random()*(Y_MAX-Y_MIN+1))); },70);
 
   try{
-    loadMore(d,m,y,at);
+    meterSong=""; loadMore(d,m,y,at);
     const data=await ask(d,m,y,at);
     render(data,dateStr,at);
     ding();
@@ -575,6 +575,7 @@ function render(o,dateStr,p){
     `<div class="clip"><span class="tag">${esc(c.tag)}</span>
       <h3>${esc(c.headline)}</h3><p>${esc(c.body)}</p>
       <span class="src">— ${esc(c.source)}</span></div>`).join("");
+  meterSong=((o.params||[]).find(p=>/^(song on the radio|popular song)/i.test(p.label||""))||{}).value||"";
   document.getElementById("params").innerHTML=(o.params||[]).map(p=>
     `<div class="pm"><b>${esc(p.label)}</b><span>${esc(p.value)}</span></div>`).join("");
   const S=document.getElementById("srcs"); S.innerHTML="";
@@ -659,7 +660,7 @@ function songPlay(on){
 }
 function setOn(on){ R.on=on; $("rPlay").textContent=on?"❚❚":"▶"; $("rPlay").setAttribute("aria-label",on?"Pause":"Play"); songPlay(on); setScene(); }
 function pauseAll(){ if(!$("radio").hidden) setOn(false); }
-function radioOff(){ R.id++; if(R.yt){ try{ R.yt.destroy(); }catch(e){} } if(R.clip) R.clip.pause(); R.yt=null; R.ytOk=false; R.clip=null; R.songNote=R.credit=""; R.seen="bazaar"; $("tubeBox").innerHTML=""; $("soundNote").innerHTML=""; $("radio").hidden=true; document.body.classList.remove("on-air"); R.on=false; setScene(); }
+function radioOff(){ R.id++; dropTube(); if(R.clip) R.clip.pause(); R.clip=null; R.songNote=R.credit=""; R.seen="bazaar"; $("soundNote").innerHTML=""; $("radio").hidden=true; document.body.classList.remove("on-air"); R.on=false; setScene(); }
 $("rPlay").onclick=()=>{ if(!R.on&&muted) $("mute").onclick(); setOn(!R.on); };
 $("rScenes").onclick=e=>{ const s=e.target.dataset.s; if(!s) return; R.pick=s; try{ localStorage.setItem("tm_scene",s); }catch(x){} if(!R.on&&s!=="off") $("rPlay").onclick(); else setScene(); };
 
@@ -686,37 +687,47 @@ async function applePreview(t,by){
 }
 let ytApi=null;
 const loadYt=()=>ytApi||(ytApi=new Promise((ok,no)=>{ if(window.YT&&YT.Player) return ok(); window.onYouTubeIframeAPIReady=ok; const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api"; s.onerror=()=>{ ytApi=null; no(new Error("offline")); }; document.head.appendChild(s); setTimeout(()=>no(new Error("slow")),12000); }));
-function playTube(v,id){
-  return loadYt().then(()=>new Promise((ok,no)=>{
-    if(id!==R.id) return no(new Error("left"));
-    $("tubeBox").innerHTML='<div class="tube"><div id="tube"></div></div>';
-    R.yt=new YT.Player("tube",{width:"100%",height:"100%",videoId:v,playerVars:{autoplay:R.on?1:0,playsinline:1,rel:0,loop:1,playlist:v},events:{
-      onReady:e=>{ if(id!==R.id) return; R.ytOk=true; e.target.setVolume(70); if(R.on) e.target.playVideo(); ok(); },
-      onError:()=>{ if(id!==R.id) return; try{ R.yt.destroy(); }catch(e){} R.yt=null; R.ytOk=false; $("tubeBox").innerHTML=""; no(new Error("video")); if(R.fallback) R.fallback(); },
-      onStateChange:e=>{ if(id===R.id&&e.data===1&&!R.on) setOn(true); } }});
-  }));
-}
-async function radioOn(hit,y){
-  radioOff(); const id=R.id; R.year=y;
-  const t=hit&&hit.title&&!/not recorded/i.test(hit.title)?hit.title:"",by=(hit&&hit.by&&!/not recorded/i.test(hit.by)?hit.by:"");
-  const say=(a,b)=>{ $("rTitle").textContent=a; $("rBy").innerHTML=b; };
-  const how=y<1927?"Song of the time":"On the radio";
-  $("radio").hidden=false; document.body.classList.add("on-air"); say(t||"No song on record",t?"Tuning in …":"Only the sounds of the place");
-  watchDay(); setOn(!muted); if(!t) return;
-  R.fallback=async()=>{
-    R.fallback=null; const x=await applePreview(t,by); if(id!==R.id) return;
-    const yt="https://www.youtube.com/results?search_query="+encodeURIComponent(t+" "+by);
-    if(!x){ say(t,`No recording could be streamed. <a href="${esc(yt)}" target="_blank" rel="noopener">Look on YouTube</a>`); return; }
-    const c=R.clip=new Audio(x.previewUrl); c.volume=.8; c.onended=()=>setTimeout(()=>{ if(R.on&&R.clip===c) c.play().catch(()=>{}); },4000);
-    say(t,`${how} · 30-second preview · <a href="${esc(yt)}" target="_blank" rel="noopener">full song</a>`);
-    R.songNote=`Song: ${esc(x.trackName)}, ${esc(x.artistName)}, a preview from <a href="${esc(okLink(x.trackViewUrl))}" target="_blank" rel="noopener">Apple Music</a>.`; note();
-    if(R.on) c.play().catch(()=>{});
+function dropTube(){ if(R.yt){ try{ R.yt.destroy(); }catch(e){} } R.yt=null; R.ytOk=false; $("tubeBox").innerHTML=""; }
+/* Songs that were certainly out by then: [year, song, singer and film]. Played when the day's own song cannot be found. India only. */
+const STATION=[[1905,"Ras Ke Bhare Tore Nain","Gauhar Jaan"],[1935,"Balam Aayo Baso More Man Mein","K L Saigal, Devdas"],[1938,"Babul Mora","K L Saigal, Street Singer"],[1941,"Sawan Ke Nazare Hain","Shamshad Begum, Khazanchi"],[1944,"Ankhiyan Milake","Zohrabai Ambalewali, Rattan"],[1946,"Jawan Hai Mohabbat","Noor Jehan, Anmol Ghadi"],[1949,"Aayega Aanewala","Lata Mangeshkar, Mahal"],[1951,"Awaara Hoon","Mukesh, Awaara"],[1955,"Mera Joota Hai Japani","Mukesh, Shree 420"],[1960,"Pyar Kiya To Darna Kya","Lata Mangeshkar, Mughal-e-Azam"],[1967,"Mere Desh Ki Dharti","Mahendra Kapoor, Upkar"],[1973,"Main Shayar To Nahin","Shailendra Singh, Bobby"],[1975,"Yeh Dosti Hum Nahin Todenge","Kishore Kumar, Manna Dey, Sholay"],[1980,"Aap Jaisa Koi","Nazia Hassan, Qurbani"],[1988,"Ek Do Teen","Alka Yagnik, Tezaab"],[1995,"Bolo Ta Ra Ra","Daler Mehndi"],[1998,"Chaiyya Chaiyya","Sukhwinder Singh, Dil Se"],[2017,"Lahore","Guru Randhawa"],[2020,"Brown Munde","AP Dhillon"]];
+let meterSong="";                                       // the era meter names a second song of the day
+const real=s=>s&&!/not recorded|^n\/?a$|unknown/i.test(s)?s:"";
+async function radioOn(hit,x){
+  radioOff(); const id=R.id,y=R.year=x.y,list=[];
+  const add=(t,by)=>{ t=real(t); if(t&&!list.some(c=>alike(t,c.t)>=.6)) list.push({t,by:real(by)||""}); };
+  if(hit) add(hit.title,hit.by);
+  const said=(list[0]||{}).t||"",say=(a,b)=>{ $("rTitle").textContent=a; $("rBy").innerHTML=b; },how=y<1927?"Song of the time":"On the radio";
+  const tubeLink=c=>esc("https://www.youtube.com/results?search_query="+encodeURIComponent(c.t+" "+c.by));
+  $("radio").hidden=false; document.body.classList.add("on-air"); say(said||"The radio","Tuning in …"); watchDay(); setOn(!muted);
+  let i=0,more=true;
+  const step=async()=>{
+    if(id!==R.id) return; dropTube();
+    if(i>=list.length&&more){                           // the day's own song was not found: the era meter's song, then a sure one
+      more=false; const m=/^(.*?)\s*[(\-\u2013]\s*(.*?)\)?$/.exec(meterSong)||[0,meterSong,""]; add(m[1].replace(/["\u201C\u201D']/g,""),m[2]);
+      const k=x.at.cc==="in"||(y<1947&&(x.at.cc==="pk"||x.at.cc==="bd"))?STATION.filter(s=>s[0]<=y).pop():null; if(k) add(k[1],k[2]);
+    }
+    const c=list[i]; if(!c){ say(said||"No song on record",said?`No recording could be streamed. <a href="${tubeLink(list[0])}" target="_blank" rel="noopener">Look on YouTube</a>`:"Only the sounds of the place"); return; }
+    if(!c.asked&&!R.noKey){
+      c.asked=true; let v=null; try{ const r=await fetch("/api/song?"+new URLSearchParams({q:c.t,by:c.by,y})); v=r.ok?await r.json():null; }catch(e){}
+      if(id!==R.id) return; if(v&&v.noKey) R.noKey=true;
+      if(v&&v.id){
+        try{ await loadYt(); }catch(e){ return step(); }
+        if(id!==R.id) return; $("tubeBox").innerHTML='<div class="tube"><div id="tube"></div></div>';
+        const p=R.yt=new YT.Player("tube",{width:"100%",height:"100%",videoId:v.id,playerVars:{autoplay:R.on?1:0,playsinline:1,rel:0,loop:1,playlist:v.id},events:{
+          onReady:()=>{ if(R.yt!==p) return; R.ytOk=true; p.setVolume(70); if(R.on) p.playVideo(); say(c.t,esc(how+" · "+(c.by||v.channel))); R.songNote=`Song: ${esc(v.title)}, on YouTube (${esc(v.channel)}).`; note(); },
+          onError:()=>{ if(R.yt!==p) return; R.songNote=""; note(); step(); },
+          onStateChange:e=>{ if(R.yt===p&&e.data===1&&!R.on) setOn(true); }}});
+        return;
+      }
+    }
+    const a=await applePreview(c.t,c.by); if(id!==R.id) return;
+    if(!a){ i++; return step(); }
+    const q=R.clip=new Audio(a.previewUrl); q.volume=.8; q.onended=()=>setTimeout(()=>{ if(R.on&&R.clip===q) q.play().catch(()=>{}); },4000);
+    say(c.t,`${how} · 30-second preview · <a href="${tubeLink(c)}" target="_blank" rel="noopener">full song</a>`);
+    R.songNote=`Song: ${esc(a.trackName)}, ${esc(a.artistName)}, a preview from <a href="${esc(okLink(a.trackViewUrl))}" target="_blank" rel="noopener">Apple Music</a>.`; note();
+    if(R.on) q.play().catch(()=>{});
   };
-  let v=null; try{ const r=await fetch("/api/song?"+new URLSearchParams({q:t,by,y})); v=r.ok?await r.json():null; }catch(e){}
-  if(id!==R.id) return;
-  if(!v||!v.id){ R.fallback(); return; }
-  try{ await playTube(v.id,id); if(id===R.id&&R.ytOk){ say(t,esc(how+" · "+(by||v.channel))); R.songNote=`Song: ${esc(v.title)}, on YouTube (${esc(v.channel)}).`; note(); } }
-  catch(e){ if(id===R.id&&R.fallback) R.fallback(); }
+  step();
 }
 async function loadMore(d,m,y,at){
   const id=++trip; radioOff(); more={d,m,y,at,v:1}; $("moreBox").hidden=true; $("moreWait").textContent="Setting the rest of the page: the big headline, song, TV, cinema and one man's day …";
@@ -735,7 +746,7 @@ async function loadMore(d,m,y,at){
       <div class="note">${esc(c.hallNote||"")} ${c.hallSrc&&safe(c.hallSrc.uri)?`<a href="${esc(safe(c.hallSrc.uri))}" target="_blank" rel="noopener">Source: ${esc(c.hallSrc.title)}</a>.`:""} ${pic?`Original film poster, from <a href="${esc(safe(c.filmUri))}" target="_blank" rel="noopener">Wikipedia</a>.`:y<1916?"":"No original poster of this film was found."} The pairing of film and hall, show times and ticket rates are recreated.</div>`;
       const im=$("cineBox").querySelector(".poster"); if(im) im.onerror=()=>{ im.parentNode.classList.remove("pic"); im.remove(); };
     }
-    showLife(o.life,more); showRefs(o.refs); $("moreWait").textContent=""; $("moreBox").hidden=false; radioOn((o.hits||[])[0],y);
+    showLife(o.life,more); showRefs(o.refs); $("moreWait").textContent=""; $("moreBox").hidden=false; radioOn((o.hits||[])[0],more);
   }catch(e){
     if(id!==trip) return; const w=$("moreWait"); w.textContent="The rest of the page did not arrive. "+e.message;
     const b=document.createElement("button"); b.type="button"; b.className="again"; b.textContent="Try again"; b.onclick=()=>loadMore(d,m,y,at); w.appendChild(b);

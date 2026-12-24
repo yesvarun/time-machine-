@@ -13,7 +13,7 @@ const BAD = /karaoke|reaction|instrumental|tutorial|remix|\bdj\b|status|ringtone
 const plain = s => String(s || "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
 async function find(t, by) {
-  const q = new URLSearchParams({ part: "snippet", type: "video", videoEmbeddable: "true", maxResults: "15", regionCode: "IN", q: t + " " + by, key: env("YOUTUBE_API_KEY") || env("GEMINI_API_KEY") });
+  const q = new URLSearchParams({ part: "snippet", type: "video", videoEmbeddable: "true", maxResults: "15", regionCode: "IN", q: t + " " + by, key: env("YOUTUBE_API_KEY") });
   const r = await fetch("https://www.googleapis.com/youtube/v3/search?" + q, { signal: AbortSignal.timeout(8000) });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status + " " + ((j.error && j.error.message) || "").slice(0, 300));
   return (j.items || []).map((x, i) => {
@@ -26,10 +26,10 @@ const reply = (status, body, age) => new Response(JSON.stringify(body), { status
 export default async req => {
   const u = new URL(req.url).searchParams, t = clean(u.get("q"), 80), by = clean(u.get("by"), 80), y = parseInt(u.get("y"), 10);
   if (t.length < 2 || !(y >= 1890 && y <= 2100)) return reply(400, { id: null });
-  if (!env("YOUTUBE_API_KEY") && !env("GEMINI_API_KEY")) return reply(503, { id: null });
+  if (!env("YOUTUBE_API_KEY")) return reply(200, { id: null, noKey: true });
   try {
     const l = await find(t, by);
     return l.length ? reply(200, { id: l[0].id, title: l[0].title, channel: l[0].channel }, 2592000) : reply(200, { id: null }, 86400);
-  } catch (e) { console.log("song:", e.message); return reply(200, { id: null, why: e.message }); }
+  } catch (e) { console.log("song:", e.message); return reply(200, { id: null }); }
 };
 export const config = { path: "/api/song", method: "GET", rateLimit: { windowLimit: 10, windowSize: 60, aggregateBy: ["ip", "domain"] } };
