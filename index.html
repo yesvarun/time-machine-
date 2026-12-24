@@ -6,8 +6,8 @@
 <title>Time Machine · ਟਾਈਮ ਮਸ਼ੀਨ</title>
 <meta name="theme-color" content="#1f1209">
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="/icon-192.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -41,6 +41,7 @@ body{
 .screws b:nth-child(1){top:8px;left:8px}.screws b:nth-child(2){top:8px;right:8px}
 .screws b:nth-child(3){bottom:8px;left:8px}.screws b:nth-child(4){bottom:8px;right:8px}
 
+.logo{display:block;margin:0 auto 10px;border-radius:50%;border:2px solid var(--brass);box-shadow:0 3px 10px #000a,0 0 18px #ff9a3c55}
 .plate{
   text-align:center;
   background:linear-gradient(180deg,var(--brass-hi),var(--brass) 40%,var(--brass-lo));
@@ -275,6 +276,7 @@ body.on-air.sings{padding-bottom:146px}
   <div class="machine">
     <span class="screws"><b></b><b></b><b></b><b></b></span>
     <button class="mute" id="mute" title="Sound">🔊</button>
+    <img class="logo" src="/icon-192.png?v=2" width="72" height="72" alt="">
     <div class="plate">
       <h1 data-t="Time Machine">Time Machine</h1>
       <small><span data-t="">ਟਾਈਮ ਮਸ਼ੀਨ · </span>1890 – <span id="ymax"></span></small>
@@ -637,7 +639,7 @@ go.onclick=async()=>{
 /* The server (netlify/functions/page.mjs) writes the prompt and calls Gemini; the page sends only a date and a place. */
 /* every trip gets its own address, so a shared cache can never mix two of them up */
 const tripKey=s=>{ let a=2166136261,b=5381; for(const c of s){ const n=c.codePointAt(0); a=Math.imul(a^n,16777619)>>>0; b=(Math.imul(b,33)^n)>>>0; } return a.toString(36)+b.toString(36); };
-const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",r:x&&x.part?5:3,...(lang==="en"?{}:{lang}),...x});
+const query=(d,m,y,p,x)=>new URLSearchParams({d,m,y,n:p.name,t:p.district||"",s:p.state||"",c:p.country||"",cc:p.cc||"",ll:p.at||"",r:x&&x.part?6:3,...(lang==="en"?{}:{lang}),...x});
 async function ask(d,m,y,p){ return getPage(query(d,m,y,p), s=>status.textContent=s); }
 async function getPage(q,busy){
   /* Gemini is sometimes busy: try up to 3 times before giving up */
@@ -714,7 +716,7 @@ const priced=(t,cur)=>/^[\d.,]+$/.test(String(t).trim())&&cur?cur+String(t).trim
 const SIZES=[.85,1,1.15,1.3,1.5]; let zi=1; try{ const v=parseInt(localStorage.getItem("tm_size"),10); if(v>=0&&v<SIZES.length) zi=v; }catch(e){}
 function setSize(n){ zi=Math.max(0,Math.min(SIZES.length-1,n)); document.documentElement.style.setProperty("--z",SIZES[zi]); $("zLess").disabled=!zi; $("zMore").disabled=zi===SIZES.length-1; }
 [["zLess",-1],["zMore",1]].forEach(([b,n])=>{ $(b).onclick=()=>{ setSize(zi+n); try{ localStorage.setItem("tm_size",zi); }catch(e){} }; }); setSize(zi);
-/* The story runs as plain paragraphs. A place or a price is added in brackets only if the sentence itself leaves it out. */
+/* The story runs as plain paragraphs. A real place is named in the line once: by the sentence, or, if that leaves it out, right after the time. A price left out goes in brackets. */
 const says=(text,name)=>{ const w=String(name).toLowerCase().split(/[\s,.'\u2019()-]+/).filter(v=>v.length>2), s=String(text).toLowerCase(); return !w.length||w.filter(v=>s.includes(v)).length*2>=w.length; };
 /* "Mani Dhaba, Ajit Road, Bathinda, watching" reads as "Mani Dhaba, watching": the address after a place's name is left out */
 const rx=v=>v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
@@ -726,18 +728,19 @@ function plain(k,at){
   }
   return s;
 }
-function extra(k,cur,told){
-  const num=s=>(String(s).match(/\d[\d,.]*\d|\d/g)||[]).map(v=>v.replace(/,/g,"")), text=String(k.text||""), all=num(text), p=k.buy&&k.price?String(priced(k.price,cur)):"";
-  const l=(Array.isArray(k.places)?k.places:[]).map(q=>q.name).filter(n=>{ const old=told.has(n); told.add(n); return !old&&!says(text,n); }); if(p&&!num(p).some(v=>all.includes(v))) l.push(k.buy+" "+p);
-  return l.length?" ("+esc(l.join(", "))+")":"";
+function price(k,cur){
+  const num=s=>(String(s).match(/\d[\d,.]*\d|\d/g)||[]).map(v=>v.replace(/,/g,"")), all=num(k.text), p=k.buy&&k.price?String(priced(k.price,cur)):"";
+  return p&&!num(p).some(v=>all.includes(v))?" ("+esc(k.buy+" "+p)+")":"";
 }
+/* The places of this moment that no line has named yet, and that its own sentence leaves out */
+function unnamed(k,told){ return (Array.isArray(k.places)?k.places:[]).map(q=>q.name).filter(n=>{ const old=told.has(n); told.add(n); return n&&!old&&!says(k.text||"",n); }); }
 function showLife(l,x){
   if(/^(inr|rs\.?|rupees?)$/i.test(l.cur||"")) l.cur="\u20B9";
   const told=new Set(), day=(l.day||[]), sum=day.reduce((s,k)=>s+(+k.amt>0?+k.amt:0),0);
   const india=x.at.cc==="in"||(x.y<1947&&(x.at.cc==="pk"||x.at.cc==="bd")), early=x.y*10000+x.m*100+x.d<19570401;
   $("lifeBox").innerHTML=`<h3>${esc(l.title)}</h3>
     <div class="who">${esc([l.name,l.age,l.work].filter(Boolean).join(", "))}${l.earns?"<br>"+t("Earns:")+" "+esc(l.earns):""}</div>
-    <p>${esc(l.intro)}</p>`+day.map(k=>`<p><b>${esc(clock(k.time))}</b> \u00b7 ${esc(plain(k,x.at))}${extra(k,l.cur,told)}</p>`).join("")+
+    <p>${esc(l.intro)}</p>`+day.map(k=>`<p><b>${esc([clock(k.time),...unnamed(k,told)].join(", "))}</b> \u00b7 ${esc(plain(k,x.at))}${price(k,l.cur)}</p>`).join("")+
     (sum>0?`<div class="total"><span>${t("Spent in the day")}</span><b>${t("about {0}",esc(money(sum,l.cur,india,early)))}</b></div>`:"")+
     `<p>${esc(l.close)}</p><div class="note">${t(isFut(x.d,x.m,x.y)?"He is an imagined man in an imagined time.":"He is an imagined man. Prices are estimates for that time and place.")}${placeNote(day,x.y,isFut(x.d,x.m,x.y))}</div>`;
 }
