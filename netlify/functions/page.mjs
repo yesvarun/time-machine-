@@ -140,7 +140,8 @@ function knownDark(n, p) {
 /* Free background reading: short Wikipedia extracts the AI can lean on instead of guessing. */
 async function wiki(params, signal) {
   const q = new URLSearchParams({ action: "query", format: "json", formatversion: "2", prop: "extracts", explaintext: "1", redirects: "1", ...params });
-  const r = await fetch("https://en.wikipedia.org/w/api.php?" + q, { signal, headers: { "user-agent": "TimeMachine/1.0 (https://machinet.netlify.app)" } });
+  const ask = () => fetch("https://en.wikipedia.org/w/api.php?" + q, { signal, headers: { "user-agent": "TimeMachine/1.0 (https://machinet.netlify.app)" } });
+  let r = await ask(); if (r.status === 429 || r.status >= 500) { await new Promise(k => setTimeout(k, 900)); r = await ask(); }
   if (!r.ok) throw new Error("wiki " + r.status);
   return (((await r.json()).query || {}).pages || []).filter(x => x.extract).sort((a, b) => (a.index || 0) - (b.index || 0));
 }
@@ -191,14 +192,18 @@ async function findFilm(d, m, y, p) {
     return { poster, img, title: x.title, text: x.extract.replace(/\s+/g, " "), out: k ? +k[1] * 10000 + +k[2] * 100 + +(k[3] || 28) : yy < y ? yy * 10000 + 1231 : 0, local, uri: "https://en.wikipedia.org/wiki/" + encodeURIComponent(x.title.replace(/ /g, "_")) };
   });
   const cat = (yy, l) => 'incategory:"' + yy + ' films" incategory:"' + (l === "Punjabi" ? "Punjabi-language Indian films" : yy + " " + l + "-language films|" + Math.floor(yy / 10) * 10 + "s " + l + "-language films") + '"';
-  const jobs = [];
-  for (const yy of [y, y - 1]) {
-    jobs.push(!ind ? get('incategory:"' + yy + ' films"', yy) : yy >= 1931 ? get(cat(yy, "Hindi"), yy) : get('incategory:"' + yy + ' films" "Indian silent film"', yy));
-    if (lang && !/ or |,/.test(lang) && yy >= 1935) jobs.push(get(cat(yy, lang), yy, true));
-  }
   const web = /streaming|netflix|prime video|zee5|jiocinema|hotstar|sonyliv|television film|web film/i;   // never shown in a hall
-  const got = await Promise.allSettled(jobs); got.forEach(j => j.reason && console.log("film search:", j.reason.message));
-  const all = got.flatMap(j => j.status === "fulfilled" ? j.value : []).filter(x => x.out && x.out <= n && n - x.out < 15000 && !web.test(x.text));
+  const round = async years => {
+    const jobs = [];
+    for (const yy of years) {
+      jobs.push(!ind ? get('incategory:"' + yy + ' films"', yy) : yy >= 1931 ? get(cat(yy, "Hindi"), yy) : get('incategory:"' + yy + ' films" "Indian silent film"', yy));
+      if (lang && !/ or |,/.test(lang) && yy >= 1935) jobs.push(get(cat(yy, lang), yy, true));
+    }
+    const got = await Promise.allSettled(jobs); got.forEach(j => j.reason && console.log("film search:", j.reason.message));
+    return got.flatMap(j => j.status === "fulfilled" ? j.value : []).filter(x => x.out && x.out <= n && n - x.out < 45000 && !web.test(x.text) && (!ind || /indian?\b|hindi|punjabi|bollywood|pakistan/i.test(x.text)));
+  };
+  const all = await round([y, y - 1]);
+  if (!all.some(x => x.poster)) all.push(...await round([y - 2, y - 3]));   // small towns got old prints; go back until a real poster turns up
   const best = Math.max(0, ...all.map(x => x.poster)); for (let i = all.length; i--;) if (all[i].poster < best) all.splice(i, 1);   // a film whose original poster exists comes first
   const main = all.filter(x => !x.local), fresh = main.filter(x => Math.floor(x.out / 10000) === y).slice(0, 3), old = main.filter(x => Math.floor(x.out / 10000) < y).slice(0, 3), pool = [...fresh, ...old, ...all.filter(x => x.local).slice(0, 2)];
   return pool.length ? pool[(d * 7 + m * 31 + y) % pool.length] : null;
@@ -224,9 +229,9 @@ function hallNote(h, y, p) {
 }
 
 /* Punjab halls sold Dress Circle, then Balcony, then Box; the mall multiplexes later used other names. */
-const seats = (y, p) => isIndia(p, y) && y >= 1916 && y <= 2012 ? ["Dress Circle", "Balcony", "Box"] : null;
+const seats = (y, p, h) => isIndia(p, y) && y >= 1916 && !(h && /Mall/.test(h.hall)) ? ["Dress Circle", "Balcony", "Box"] : null;
 
-function morePrompt(d, m, y, p, man, notes, lifeOnly, known, film) {
+function morePrompt(d, m, y, p, man, notes, lifeOnly, known, film, hall) {
   const ind = isIndia(p, y), n = y * 10000 + m * 100 + d, st = p.state || p.country, L = hitLabels(y, p);
   const money = ind ? (n < 19570401 ? "Money is rupees, annas and pies (1 rupee = 16 annas = 192 pies). \"cur\" is \"\u20B9\"; amt is in rupees, so 2 annas = 0.125." : "Money is rupees and paise. \"cur\" is \"\u20B9\"; amt is in rupees.")
                     : "Use the money really used there then; \"cur\" is its symbol; amt is a decimal in the main unit.";
@@ -240,7 +245,7 @@ ${notes.map((x, i) => "[" + (i + 1) + "] " + x.title + ": " + x.text).join("\n")
 Write ${lifeOnly ? "ONE part" : "FOUR parts"}.
 ${lifeOnly ? "" : `${ind ? "Start dates to respect: Dalda 1937; All India Radio 1936 (Jalandhar station 1948); Vividh Bharati 1957, its radio ads 1967; Doordarshan in Delhi 1959, seen in Punjab from Amritsar 1973; TV ads 1976; first big serial Hum Log 1984; satellite channels 1991-92. " : ""}HITS: exactly 3 items, labels in this order: "${L[0]}"; "${L[1]}"; "${L[2]}". Real ones that people there knew at that date, released or running on or before it. Title and singer / makers / brand only; never quote lyrics. If TV was not yet common there, say how people watched. Check that the brand, serial or song had really been launched by that date. If you are not sure of a real one, leave title empty and say in the note what was usual then.
 ${known ? `DARK: write about exactly this checked event and no other: ${known[1]}. Take facts and numbers only from this line and the notes; if a detail is not there, leave it out. If it was some time before the travel date, tell it as something people still talk about. Nothing that happened after the travel date.` : `DARK: one big, real, bad event that happened INSIDE ${st} itself, hit all or most of it and filled its newspapers: disaster, famine, epidemic, massacre, riot, crash, crackdown. An event in another state or country is wrong. It must be ON OR BEFORE ${d} ${MONTHS[m-1]} ${y}, as close to it as possible, and be well documented; go back years or decades if needed and give the true date. Give a death toll only if a note above gives it. Never invent an event; if you know none, set title to "not recorded".`} Neutral and factual: blame no community, no gore.
-`}${lifeOnly ? "" : `CINEMA: the small advertisement a local ${y < 1914 ? "travelling bioscope, circus or theatre company" : "cinema"} would have put in the newspaper that day. ${y < 1914 ? "Describe the kind of show and its star turn, without inventing a company or person's name." : (film ? "The film is exactly this one: " + film.title + ". From Wikipedia: " + film.text + " Take stars and director only from that text." : "Pick a real film released at least a year before " + d + " " + MONTHS[m-1] + " " + y + " (small towns got films late). Say who starred, only names you are sure of.")} Do not name any hall. ${seats(y, p) ? "Exactly three seat classes, cheapest first: Dress Circle (the cheapest), then Balcony, then Box (the dearest)," : "The seat classes used there then, cheapest first,"} with believable prices for that exact time and town. Show times.
+`}${lifeOnly ? "" : `CINEMA: the small advertisement a local ${y < 1914 ? "travelling bioscope, circus or theatre company" : "cinema"} would have put in the newspaper that day. ${y < 1914 ? "Describe the kind of show and its star turn, without inventing a company or person's name." : (film ? "The film is exactly this one: " + film.title + ". From Wikipedia: " + film.text + " Take stars and director only from that text." : "Pick a real film released at least a year before " + d + " " + MONTHS[m-1] + " " + y + " (small towns got films late). Say who starred, only names you are sure of.")} Do not name any hall. ${seats(y, p, hall) ? "Exactly three seat classes, cheapest first: Dress Circle (the cheapest), then Balcony, then Box (the dearest)," : "The seat classes used there then, cheapest first,"} with believable prices for that exact time and town. Show times.
 `}LIFE: a newspaper feature on one ordinary, IMAGINED man and his whole day, from waking to sleep. He is ${man.name ? man.name : "a man with a common local name of that time starting with " + man.letter + " (or near it)"}, age ${man.age}, ${man.work}, ${man.purse}. Eight moments through the day. Show what he eats, wears, how he travels, his work, who he meets, what he hears or worries about, how the evening goes. Concrete small details of that place and season, warm plain English, no preaching. Most moments include something he pays for (or earns) with a believable price for that exact time. ${money}
 
 Respond with ONLY valid JSON:
@@ -343,7 +348,7 @@ export default async req => {
     const [notes, film] = await Promise.all([readUp(m, y, p, lifeOnly, known).catch(() => []), lifeOnly ? null : findFilm(d, m, y, p).catch(() => null)]);
     console.log("film:", film && film.title + " " + film.out, "notes:", notes.map(x => x.title).join(" | "));
     const okMore = x => x.life && Array.isArray(x.life.day) && x.life.day.length >= 5 && (lifeOnly || (Array.isArray(x.hits) && x.hits.length === 3 && x.dark && x.dark.title));
-    const res = await race(MODELS.map(x => [x, false]), morePrompt(d, m, y, p, drawMan(d, m, y, p, v), notes, lifeOnly, known, film), okMore, LIMIT - (Date.now() - t0));
+    const res = await race(MODELS.map(x => [x, false]), morePrompt(d, m, y, p, drawMan(d, m, y, p, v), notes, lifeOnly, known, film, mine), okMore, LIMIT - (Date.now() - t0));
     if (!res.win) return fail(res);
     const w = res.win.page, refs = (Array.isArray(w.refs) ? w.refs : []).map(i => notes[i - 1]).filter(Boolean).slice(0, 6).map(x => ({ title: x.title, uri: x.uri }));
     if (!lifeOnly) {
@@ -352,16 +357,17 @@ export default async req => {
       if (!known && (!(iso > 10000000 && iso <= n) || /not recorded/i.test(w.dark.title))) w.dark = null;   // dated after the trip, or unsure
     }
     if (w.cinema) {
-      const names = seats(y, p), t = w.cinema.tickets;
+      const names = seats(y, p, mine), t = w.cinema.tickets;
       if (names && Array.isArray(t)) w.cinema.tickets = names.map(k => t.find(x => x && String(x.seat).toLowerCase().includes(k.toLowerCase()))).filter(Boolean).map(x => ({ seat: names.find(k => String(x.seat).toLowerCase().includes(k.toLowerCase())), price: x.price }));
       const o = await other, h = o && (!mine || o.km < mine.km) ? o : mine;
       Object.assign(w.cinema, { strip: "", hall: h ? h.hall : "", town: h ? h.town : "", hallNote: hallNote(h, y, p), hallSrc: h ? h.src : null, poster: film ? film.img : null, filmUri: film ? film.uri : "" });
     }
+    if (w.cinema && isIndia(p, y) && Array.isArray(w.cinema.tickets)) for (const t of w.cinema.tickets) if (t && !/[a-z\u20B9]/i.test(String(t.price))) t.price = "\u20B9" + String(t.price).trim();
     if (!film && w.cinema && w.cinema.film && y >= 1914) {
       const x = await posterOf(String(w.cinema.film), y).catch(() => null); if (x) Object.assign(w.cinema, { poster: x.img, filmUri: x.uri });
     }
     if (film && w.cinema) { w.cinema.film = film.title.replace(/ \([^)]*\)$/, ""); refs.push({ title: film.title, uri: film.uri }); }
-    return reply(200, { hits: w.hits, cinema: w.cinema && w.cinema.film && Array.isArray(w.cinema.tickets) ? w.cinema : null, dark: w.dark, life: w.life, refs }, { "x-page-by": res.win.by, "x-notes": String(notes.length), "Netlify-CDN-Cache-Control": "public, durable, max-age=2592000", ...VARY });
+    return reply(200, { hits: w.hits, cinema: w.cinema && w.cinema.film && Array.isArray(w.cinema.tickets) ? w.cinema : null, dark: w.dark, life: w.life, refs }, { "x-page-by": res.win.by, "x-notes": String(notes.length) + (lifeOnly ? "" : film ? " film" : " nofilm"), "Netlify-CDN-Cache-Control": "public, durable, max-age=2592000", ...VARY });
   }
 
   const recent = y >= 2025, prompt = buildPrompt(d, m, y, recent, p);
