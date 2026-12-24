@@ -661,7 +661,7 @@ function songPlay(on){
 function setOn(on){ R.on=on; $("rPlay").textContent=on?"❚❚":"▶"; $("rPlay").setAttribute("aria-label",on?"Pause":"Play"); const b=$("rBy"); if(/^(Playing|Paused) /.test(b.textContent)) b.textContent=b.textContent.replace(/^\w+/,on?"Playing":"Paused"); songPlay(on); setScene(); }
 function pauseAll(){ if(!$("radio").hidden) setOn(false); }
 function radioOff(){ R.id++; dropTube(); if(R.clip) R.clip.pause(); R.clip=null; R.songNote=R.credit=""; R.seen="bazaar"; $("soundNote").innerHTML=""; $("radio").hidden=true; document.body.classList.remove("on-air"); R.on=false; setScene(); }
-$("rPlay").onclick=()=>{ if(!R.on&&muted) $("mute").onclick(); if(R.on&&R.ytOk&&!R.playing) songPlay(true); else setOn(!R.on); };
+$("rPlay").onclick=()=>{ if(!R.on&&muted) $("mute").onclick(); if(R.on&&(R.ytOk||(R.clip&&$("rPlay").textContent==="▶"))&&!R.playing){ $("rPlay").textContent="❚❚"; songPlay(true); } else setOn(!R.on); };
 $("rScenes").onclick=e=>{ const s=e.target.dataset.s; if(!s) return; R.pick=s; try{ localStorage.setItem("tm_scene",s); }catch(x){} if(!R.on&&s!=="off") $("rPlay").onclick(); else setScene(); };
 
 /* The sound follows the story: whichever moment of the day is on the screen decides the scene. */
@@ -714,7 +714,7 @@ const STATION=[
 [201308,"Proper Patola","Diljit Dosanjh, Badshah","2013",["GVhmynWOPoM"]],
 [201712,"Lahore","Guru Randhawa","2017",["dZ0fwJojhrs"]],
 [202009,"Brown Munde","AP Dhillon, Gurinder Gill","2020",["VNs_cCtdbPc","FM2ykrYbzqg"]],
-[202308,"Softly","Karan Aujla, Ikky","album Making Memories, 2023",["U4qD41gPQMU","XrKth6XXAfQ"]]];
+[202308,"Softly","Karan Aujla, Ikky","album Making Memories, 2023",["U4qD41gPQMU","3DCOBHgEipM"]]];
 const inIndia=x=>x.at.cc==="in"||(x.y<1947&&(x.at.cc==="pk"||x.at.cc==="bd"));
 /* The newest songs already out on that date, a different one first on different days. */
 function stationSongs(x){
@@ -732,6 +732,7 @@ async function radioOn(hit,x){
   const said=(list[0]||{}).t||"",say=(a,b)=>{ $("rTitle").textContent=a; $("rBy").innerHTML=b; },how=y<1927?"Song of the time":"On the radio";
   const tubeLink=c=>esc("https://www.youtube.com/results?search_query="+encodeURIComponent(c.t+" "+c.by));
   $("radio").hidden=false; document.body.classList.add("on-air"); say(said||"The radio","Tuning in …"); watchDay(); setOn(!muted);
+  const needTap=c=>{ say(c.t,"Tap ▶ to play the song"); $("rPlay").textContent="▶"; };
   let i=0,more=true; R.err=[];
   const step=async()=>{
     if(id!==R.id) return; dropTube();
@@ -750,18 +751,18 @@ async function radioOn(hit,x){
       if(id!==R.id) return; $("tubeBox").innerHTML='<div class="tube"><div id="tube"></div></div>';
       const p=R.yt=new YT.Player("tube",{width:"100%",height:"100%",videoId:v.id,playerVars:{autoplay:R.on?1:0,playsinline:1,rel:0,loop:1,playlist:v.id},events:{
         onReady:()=>{ if(R.yt!==p) return; R.ytOk=true; p.setVolume(100); R.songNote=`Song: ${esc(v.title)}, ${esc(v.channel)}, played by YouTube.`; note();
-          if(R.on) p.playVideo(); setTimeout(()=>{ if(R.yt===p&&!R.playing) needTap(); },R.on?5000:0); },
+          if(R.on) p.playVideo(); setTimeout(()=>{ if(R.yt===p&&!R.playing) needTap(c); },R.on?5000:0); },
         onError:e=>{ if(R.yt!==p) return; R.err.push(e.data); R.songNote=""; note(); step(); },
         onStateChange:e=>{ if(R.yt!==p) return; R.playing=e.data===1||e.data===3; if(e.data===1){ say(c.t,esc("Playing · "+[c.by||v.channel,c.from].filter(Boolean).join(" · "))); $("rPlay").textContent="❚❚"; if(!R.on) setOn(true); } }}});
-      const needTap=()=>{ say(c.t,"Tap ▶ to play the song"); $("rPlay").textContent="▶"; };
-      return;
+            return;
     }
     const a=await applePreview(c.t,c.by); if(id!==R.id) return;
     if(!a){ i++; return step(); }
     const q=R.clip=new Audio(a.previewUrl); q.volume=.8; q.onended=()=>setTimeout(()=>{ if(R.on&&R.clip===q) q.play().catch(()=>{}); },4000);
     say(c.t,`${how} · 30-second preview · <a href="${tubeLink(c)}" target="_blank" rel="noopener">full song</a>`);
     R.songNote=`Song: ${esc(a.trackName)}, ${esc(a.artistName)}, a preview from <a href="${esc(okLink(a.trackViewUrl))}" target="_blank" rel="noopener">Apple Music</a>.${R.err.length?` (YouTube refused the full song: error ${esc(R.err.join(", "))}.)`:""}`; note();
-    if(R.on) q.play().catch(()=>{});
+    q.onplaying=()=>{ R.playing=true; }; q.onpause=()=>{ R.playing=false; }; q.onerror=()=>{ if(R.clip===q){ R.clip=null; R.songNote=""; note(); i++; step(); } };
+    if(R.on) q.play().catch(e=>{ if(R.clip===q&&e.name==="NotAllowedError") needTap(c); });
   };
   step();
 }
