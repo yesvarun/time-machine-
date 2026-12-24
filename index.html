@@ -716,17 +716,28 @@ function setSize(n){ zi=Math.max(0,Math.min(SIZES.length-1,n)); document.documen
 [["zLess",-1],["zMore",1]].forEach(([b,n])=>{ $(b).onclick=()=>{ setSize(zi+n); try{ localStorage.setItem("tm_size",zi); }catch(e){} }; }); setSize(zi);
 /* The story runs as plain paragraphs. A place or a price is added in brackets only if the sentence itself leaves it out. */
 const says=(text,name)=>{ const w=String(name).toLowerCase().split(/[\s,.'\u2019()-]+/).filter(v=>v.length>2), s=String(text).toLowerCase(); return !w.length||w.filter(v=>s.includes(v)).length*2>=w.length; };
+/* "Mani Dhaba, Ajit Road, Bathinda, watching" reads as "Mani Dhaba, watching": the address after a place's name is left out */
+const rx=v=>v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function plain(k,at){
+  let s=String(k.text||"").trim();
+  for(const q of Array.isArray(k.places)?k.places:[]){
+    const bits=[...new Set([...String(q.addr||"").split(/\s*,\s*/),at.name,at.district])].filter(v=>v&&v.length>2&&v!==q.name).sort((a,b)=>b.length-a.length).map(rx);
+    if(q.name&&bits.length) s=s.replace(new RegExp("("+rx(q.name)+")(?:\\s*,\\s*(?:"+bits.join("|")+")(?![\\p{L}\\p{M}]))+","giu"),"$1");
+  }
+  return s;
+}
 function extra(k,cur,told){
   const num=s=>(String(s).match(/\d[\d,.]*\d|\d/g)||[]).map(v=>v.replace(/,/g,"")), text=String(k.text||""), all=num(text), p=k.buy&&k.price?String(priced(k.price,cur)):"";
   const l=(Array.isArray(k.places)?k.places:[]).map(q=>q.name).filter(n=>{ const old=told.has(n); told.add(n); return !old&&!says(text,n); }); if(p&&!num(p).some(v=>all.includes(v))) l.push(k.buy+" "+p);
   return l.length?" ("+esc(l.join(", "))+")":"";
 }
 function showLife(l,x){
+  if(/^(inr|rs\.?|rupees?)$/i.test(l.cur||"")) l.cur="\u20B9";
   const told=new Set(), day=(l.day||[]), sum=day.reduce((s,k)=>s+(+k.amt>0?+k.amt:0),0);
   const india=x.at.cc==="in"||(x.y<1947&&(x.at.cc==="pk"||x.at.cc==="bd")), early=x.y*10000+x.m*100+x.d<19570401;
   $("lifeBox").innerHTML=`<h3>${esc(l.title)}</h3>
     <div class="who">${esc([l.name,l.age,l.work].filter(Boolean).join(", "))}${l.earns?"<br>"+t("Earns:")+" "+esc(l.earns):""}</div>
-    <p>${esc(l.intro)}</p>`+day.map(k=>`<p><b>${esc(clock(k.time))}</b> \u00b7 ${esc(String(k.text||"").trim())}${extra(k,l.cur,told)}</p>`).join("")+
+    <p>${esc(l.intro)}</p>`+day.map(k=>`<p><b>${esc(clock(k.time))}</b> \u00b7 ${esc(plain(k,x.at))}${extra(k,l.cur,told)}</p>`).join("")+
     (sum>0?`<div class="total"><span>${t("Spent in the day")}</span><b>${t("about {0}",esc(money(sum,l.cur,india,early)))}</b></div>`:"")+
     `<p>${esc(l.close)}</p><div class="note">${t(isFut(x.d,x.m,x.y)?"He is an imagined man in an imagined time.":"He is an imagined man. Prices are estimates for that time and place.")}${placeNote(day,x.y,isFut(x.d,x.m,x.y))}</div>`;
 }
